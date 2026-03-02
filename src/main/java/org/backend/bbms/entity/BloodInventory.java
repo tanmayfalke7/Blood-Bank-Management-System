@@ -1,0 +1,29 @@
+package org.backend.bbms.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "blood_inventory")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class BloodInventory {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long inventoryId;
+
+    private String bloodGroup;
+    private int quantityUnits;
+
+    private LocalDate expiryDate;
+    private LocalDateTime lastUpdated;
+}
