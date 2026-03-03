@@ -8,7 +8,7 @@ public class BbmsApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(BbmsApplication.class, args);
-        System.out.println("Hello Hrushant!!");
+        System.out.println("Server running on http://localhost:8081");
     }
 
 }
