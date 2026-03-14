@@ -1,0 +1,67 @@
+# ==============================
+# Spring Boot / Maven (Backend)
+# ==============================
+Backend/target/
+*.log
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven wrapper
+Backend/.mvn/wrapper/maven-wrapper.jar
+
+# ==============================
+# React / Vite (Frontend)
+# ==============================
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# ==============================
+# IDE Files
+# ==============================
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# ==============================
+# STS / Eclipse
+# ==============================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# ==============================
+# NetBeans
+# ==============================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+# ==============================
+# OS Files
+# ==============================
+.DS_Store
+Thumbs.db
+
+# ==============================
+# Environment
+# ==============================
+.env
+
+# ==============================
+# Logs
+# ==============================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
