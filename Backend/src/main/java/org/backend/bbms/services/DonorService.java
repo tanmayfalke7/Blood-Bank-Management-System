@@ -2,6 +2,7 @@ package org.backend.bbms.services;
 
 import lombok.RequiredArgsConstructor;
 import org.backend.bbms.entity.Donor;
+import org.backend.bbms.entity.User;
 import org.backend.bbms.repositories.DonorRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,7 +13,8 @@ import java.util.List;
 public class DonorService {
     private final DonorRepository donorRepository;
     // Save Donor Info
-    public Donor createDonor(Donor donor){
+    public Donor createDonor(Donor donor, User user){
+        donor.setUser(user);
         return donorRepository.save(donor);
     }
 
@@ -33,7 +35,6 @@ public class DonorService {
         donor.setName(updatedDonor.getName());
         donor.setBloodGroup(updatedDonor.getBloodGroup());
         donor.setGender(updatedDonor.getGender());
-        donor.setPhone(updatedDonor.getPhone());
         donor.setAddress(updatedDonor.getAddress());
         donor.setLastDonationDate(updatedDonor.getLastDonationDate());
         donor.setDateOfBirth(updatedDonor.getDateOfBirth());

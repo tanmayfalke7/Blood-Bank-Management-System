@@ -1,10 +1,7 @@
 package org.backend.bbms.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Table(name = "users")
@@ -18,12 +15,27 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
 
+    @Column(nullable = false, unique = true)
     private String username;
-    private String password;
-    private String role;   // ADMIN, RECEPTIONIST, HOSPITAL
 
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    private Roles roles;
+
+    @Column(nullable = false, unique = true)
     private String email;
+
+    @Column(nullable = false, unique = true)
     private String phone;
 
     private boolean active;
+
+    public enum Roles {
+        ADMIN,
+        RECEPTIONIST,
+        HOSPITAL,
+        DONOR,
+        BLOOD_BANK
+    }
 }

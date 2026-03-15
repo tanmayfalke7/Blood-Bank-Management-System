@@ -1,8 +1,9 @@
 package org.backend.bbms.controllers;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.backend.bbms.entity.Donor;
+import org.backend.bbms.entity.User;
 import org.backend.bbms.services.DonorService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +17,11 @@ import java.util.List;
 public class DonorController {
     private final DonorService donorService;
 
+
     @PostMapping("/createDonor")
-    public ResponseEntity<?> createDonor(@RequestBody Donor donor){
-        Donor savedDonor = donorService.createDonor(donor);
+    public ResponseEntity<?> createDonor(@RequestBody Donor donor, HttpServletRequest request){
+        User currentUser = (User) request.getAttribute("user");
+        Donor savedDonor = donorService.createDonor(donor, currentUser);
         return ResponseEntity.status(201).body(savedDonor);
     }
 
