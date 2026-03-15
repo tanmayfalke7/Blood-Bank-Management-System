@@ -21,6 +21,10 @@ public class Donor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long donorId;
 
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
     private String name;
     @Enumerated(EnumType.STRING)
     private BloodGroup bloodGroup;
@@ -28,7 +32,6 @@ public class Donor {
     private Gender gender;
     private LocalDate dateOfBirth;
     private Integer age;
-    private String phone;
     private String address;
     private LocalDate lastDonationDate;
     private boolean eligible;
