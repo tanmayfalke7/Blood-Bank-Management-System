@@ -1,4 +1,4 @@
-package org.backend.bbms.Utils;
+package org.backend.bbms.utils;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -25,8 +25,8 @@ public class JwtFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+            HttpServletResponse response,
+            FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header != null && !header.isBlank()) {
             String token = header.startsWith("Bearer ") ? header.substring(7) : header;
@@ -34,10 +34,9 @@ public class JwtFilter extends OncePerRequestFilter {
                 String username = jwtUtil.extractUsername(token);
                 User user = userRepository.findByUsername(username);
                 if (user != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    SimpleGrantedAuthority authority =
-                            new SimpleGrantedAuthority("ROLE_" + user.getRoles().name());
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(username, null, List.of(authority));
+                    SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + user.getRoles().name());
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            username, null, List.of(authority));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                     request.setAttribute("user", user);
                 }
