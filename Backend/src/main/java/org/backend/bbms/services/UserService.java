@@ -1,7 +1,7 @@
 package org.backend.bbms.services;
 
 import lombok.RequiredArgsConstructor;
-import org.backend.bbms.Utils.JwtUtil;
+import org.backend.bbms.utils.JwtUtil;
 import org.backend.bbms.entity.User;
 import org.backend.bbms.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,16 +14,17 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
-    public User register(User user){
+
+    public User register(User user) {
         String encodedPass = passwordEncoder.encode(user.getPassword());
         user.setPassword(encodedPass);
         user.setActive(true);
         return userRepository.save(user);
     }
 
-    public String login(String username, String password){
+    public String login(String username, String password) {
         User user = userRepository.findByUsername(username);
-        if(user == null || !passwordEncoder.matches(password, user.getPassword())){
+        if (user == null || !passwordEncoder.matches(password, user.getPassword())) {
             throw new RuntimeException("Invalid username or password");
         }
         return jwtUtil.generateToken(user);
