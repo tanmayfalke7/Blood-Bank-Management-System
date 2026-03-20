@@ -1,0 +1,31 @@
+package org.backend.bbms.DTO.admin;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class InventoryDTO {
+    private Long inventoryId;
+
+    @NotBlank(message = "Blood group cannot be empty")
+    private String bloodGroup;
+
+    @Min(value = 0, message = "Quantity cannot be negative")
+    private int quantityUnits;
+
+    @NotNull(message = "Expiry date is required")
+    private LocalDate expiryDate;
+
+    private LocalDateTime lastUpdated;
+}

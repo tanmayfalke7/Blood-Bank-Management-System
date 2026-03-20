@@ -1,0 +1,117 @@
+### Variables
+@baseUrl = http://localhost:8081
+# Replace this with the token you get from the Login endpoint
+@token = your_jwt_token_here
+
+### ====================================================================
+### 1. REGISTER & LOGIN
+### ====================================================================
+
+### Register a new Admin User
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "yourpassword",
+  "email": "admin@bbms.com",
+  "phone": "9876543210",
+  "roles": "ADMIN",
+  "active": true
+}
+
+### Login to get your JWT token (Must be an ADMIN user)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@bbms.com",
+  "password": "yourpassword"
+}
+
+### ====================================================================
+### 2. ADMIN DASHBOARD
+### ====================================================================
+
+### Get Dashboard Statistics
+GET {{baseUrl}}/api/admin/dashboard
+Authorization: Bearer {{token}}
+
+
+### ====================================================================
+### 3. USER MANAGEMENT
+### ====================================================================
+
+### Get All Users
+GET {{baseUrl}}/api/admin/users
+Authorization: Bearer {{token}}
+
+### Update User Status (e.g., active = true or false)
+PUT {{baseUrl}}/api/admin/users/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "active": false
+}
+
+### Update User Role
+PUT {{baseUrl}}/api/admin/users/1/role
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+
+### ====================================================================
+### 4. BLOOD REQUESTS MANAGEMENT
+### ====================================================================
+
+### Get All Blood Requests
+GET {{baseUrl}}/api/admin/requests
+Authorization: Bearer {{token}}
+
+### Approve a Blood Request
+PUT {{baseUrl}}/api/admin/requests/1/approve
+Authorization: Bearer {{token}}
+
+### Reject a Blood Request
+PUT {{baseUrl}}/api/admin/requests/1/reject
+Authorization: Bearer {{token}}
+
+
+### ====================================================================
+### 5. INVENTORY MANAGEMENT
+### ====================================================================
+
+### Get All Inventory
+GET {{baseUrl}}/api/admin/inventory
+Authorization: Bearer {{token}}
+
+### Add New Blood Inventory
+POST {{baseUrl}}/api/admin/inventory
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "bloodGroup": "O+",
+  "quantityUnits": 50,
+  "expiryDate": "2026-12-31T23:59:59"
+}
+
+### Update Existing Inventory (e.g., updating Inventory ID 1)
+PUT {{baseUrl}}/api/admin/inventory/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "bloodGroup": "O+",
+  "quantityUnits": 45,
+  "expiryDate": "2026-12-31T23:59:59"
+}
+
+### Delete Inventory (e.g., deleting Inventory ID 1)
+DELETE {{baseUrl}}/api/admin/inventory/1
+Authorization: Bearer {{token}}

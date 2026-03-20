@@ -1,4 +1,4 @@
-package org.backend.bbms.Utils;
+package org.backend.bbms.utils;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -18,22 +18,22 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long expiration;
 
-    private Key getKey(){
+    private Key getKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    public String generateToken(User user){
+    public String generateToken(User user) {
 
         return Jwts.builder()
                 .setSubject(user.getUsername())
                 .claim("role", user.getRoles().name())
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis()+expiration))
+                .setExpiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getKey())
                 .compact();
     }
 
-    public String extractUsername(String token){
+    public String extractUsername(String token) {
 
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())
@@ -43,16 +43,15 @@ public class JwtUtil {
                 .getSubject();
     }
 
-    public boolean validateToken(String token){
+    public boolean validateToken(String token) {
 
-        try{
+        try {
             Jwts.parserBuilder()
                     .setSigningKey(getKey())
                     .build()
                     .parseClaimsJws(token);
             return true;
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             return false;
         }
     }

@@ -1,4 +1,4 @@
-package org.backend.bbms.DTO;
+package org.backend.bbms.dto;
 
 import lombok.Data;
 
