@@ -1,7 +1,7 @@
 package org.backend.bbms.services;
 
 import lombok.RequiredArgsConstructor;
-import org.backend.bbms.utils.JwtUtil;
+import org.backend.bbms.Utils.JwtUtil;
 import org.backend.bbms.entity.User;
 import org.backend.bbms.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
