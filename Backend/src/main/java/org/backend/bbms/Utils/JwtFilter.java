@@ -1,10 +1,11 @@
-package org.backend.bbms.utils;
+package org.backend.bbms.Utils;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.backend.bbms.Utils.JwtUtil;
 import org.backend.bbms.entity.User;
 import org.backend.bbms.repositories.UserRepository;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

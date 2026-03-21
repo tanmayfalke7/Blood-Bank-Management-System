@@ -1,8 +1,8 @@
 package org.backend.bbms.controllers;
 
 import lombok.RequiredArgsConstructor;
-import org.backend.bbms.dto.AuthResponse;
-import org.backend.bbms.dto.LoginRequest;
+import org.backend.bbms.DTO.AuthResponse;
+import org.backend.bbms.DTO.LoginRequest;
 import org.backend.bbms.entity.User;
 import org.backend.bbms.services.UserService;
 import org.springframework.http.ResponseEntity;
