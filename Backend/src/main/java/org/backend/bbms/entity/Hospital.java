@@ -18,10 +18,6 @@ public class Hospital {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long hospitalId;
 
-    @OneToOne
-    @JoinColumn(name = "user_id")
-    private User user;
-
     private String hospitalName;
     private String contactPerson;
     private String phone;

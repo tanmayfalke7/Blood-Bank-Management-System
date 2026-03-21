@@ -3,6 +3,7 @@ package org.backend.bbms.services;
 import lombok.RequiredArgsConstructor;
 import org.backend.bbms.Utils.JwtUtil;
 import org.backend.bbms.entity.User;
+import org.backend.bbms.exception.ResourceNotFoundException;
 import org.backend.bbms.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,5 +29,27 @@ public class UserService {
             throw new RuntimeException("Invalid email or password");
         }
         return jwtUtil.generateToken(user);
+    }
+
+    /**
+     * Find user by email
+     */
+    public User findByEmail(String email) {
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            throw new ResourceNotFoundException("User not found with email: " + email);
+        }
+        return user;
+    }
+
+    /**
+     * Find user by username
+     */
+    public User findByUsername(String username) {
+        User user = userRepository.findByUsername(username);
+        if (user == null) {
+            throw new ResourceNotFoundException("User not found with username: " + username);
+        }
+        return user;
     }
 }
