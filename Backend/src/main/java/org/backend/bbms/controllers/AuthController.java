@@ -28,7 +28,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         try {
-            String token = userService.login(request.getUsername(), request.getPassword());
+            String token = userService.login(request.getEmail(), request.getPassword());
             return ResponseEntity.ok(new AuthResponse(token, "Login successful"));
         } catch (RuntimeException e) {
             return ResponseEntity.status(401).body(Map.of("error", e.getMessage()));
