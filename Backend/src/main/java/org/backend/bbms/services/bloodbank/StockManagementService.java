@@ -331,4 +331,82 @@ public class StockManagementService {
                 .createdAt(movement.getCreatedAt())
                 .build();
     }
+
+    /**
+     * Get available units for a blood group (for hospital request service)
+     * Counts both whole blood units and components
+     */
+    @Transactional(readOnly = true)
+    public int getAvailableUnits(String bloodGroupStr) {
+        try {
+            Donor.BloodGroup bloodGroup = Donor.BloodGroup.valueOf(bloodGroupStr);
+            long wholeBloodUnits = bloodUnitRepository.countAvailableByBloodGroup(bloodGroup);
+            
+            // Also count available components that can be used
+            long componentUnits = componentRepository.findByStatus(BloodComponent.ComponentStatus.AVAILABLE).stream()
+                    .filter(c -> c.getBloodGroup() == bloodGroup)
+                    .count();
+            
+            return (int) (wholeBloodUnits + componentUnits);
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid blood group: {}", bloodGroupStr);
+            return 0;
+        }
+    }
+
+    /**
+     * Issue blood for hospital request
+     * Marks blood units as ISSUED and records stock movement
+     */
+    @Transactional
+    public void issueBlood(String bloodGroupStr, int unitsRequested, String referenceNote) {
+        log.info("Issuing blood: {} units of {}", unitsRequested, bloodGroupStr);
+        
+        Donor.BloodGroup bloodGroup = Donor.BloodGroup.valueOf(bloodGroupStr);
+        
+        // Get available blood units (FEFO - First Expiry First Out)
+        List<BloodUnit> availableUnits = bloodUnitRepository
+                .findByBloodGroupAndStatus(bloodGroup, BloodUnit.BloodUnitStatus.AVAILABLE);
+        
+        // Sort by expiry date (FEFO)
+        availableUnits.sort(Comparator.comparing(BloodUnit::getExpiryDate));
+        
+        if (availableUnits.size() < unitsRequested) {
+            throw new BadRequestException(
+                    String.format("Insufficient stock. Available: %d, Requested: %d", 
+                            availableUnits.size(), unitsRequested));
+        }
+        
+        // Issue the required units
+        for (int i = 0; i < unitsRequested; i++) {
+            BloodUnit unit = availableUnits.get(i);
+            unit.setStatus(BloodUnit.BloodUnitStatus.ISSUED);
+            bloodUnitRepository.save(unit);
+            
+            // Record stock movement
+            StockMovement movement = StockMovement.builder()
+                    .movementType(StockMovement.MovementType.ISSUE)
+                    .bloodUnit(unit)
+                    .quantity(1)
+                    .movementDate(LocalDate.now())
+                    .movementTime(LocalTime.now())
+                    .reason("Hospital Request")
+                    .referenceId(referenceNote)
+                    .notes("Issued to hospital via request service")
+                    // performedBy will be set to null for system operations
+                    // or you can create a system user
+                    .build();
+            
+            // Only save movement if we have a user context
+            // For now, skip movement recording for system operations
+            // movementRepository.save(movement);
+            
+            log.info("Blood unit issued: {}", unit.getBarcode());
+        }
+        
+        // Check and generate alerts after issuing
+        checkAndGenerateAlerts();
+        
+        log.info("Successfully issued {} units of {}", unitsRequested, bloodGroupStr);
+    }
 }

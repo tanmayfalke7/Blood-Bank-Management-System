@@ -67,6 +67,7 @@ public class StockMovement {
     public enum MovementType {
         IN,
         OUT,
+        ISSUE,
         ADJUSTMENT,
         TRANSFER_IN,
         TRANSFER_OUT

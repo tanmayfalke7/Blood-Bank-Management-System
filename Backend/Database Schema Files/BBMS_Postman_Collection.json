@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "bbms-api-collection-2026",
 		"name": "Blood Bank Management System - API Collection",
-		"description": "Complete API collection for Blood Bank Management System\n\n**Version:** 8.0 (Phase 1-8: Blood Unit, Component, Stock, Expiry, Storage, Wastage, Transfer & Reports Management)\n**Last Updated:** March 21, 2026\n**Base URL:** http://localhost:8081\n\n**Authentication:**\nAll endpoints (except auth) require JWT Bearer token.\n\n**Test Credentials:**\n- Admin: abhijeet.rane@bbms.com / password123\n- Blood Bank: priya.sharma@bbms.com / password123\n- Receptionist: sneha.patel@bbms.com / password123",
+		"description": "Complete API collection for Blood Bank Management System\n\n**Version:** 9.0 (Phase 1-8 + Hospital Request & Payment Service)\n**Last Updated:** March 22, 2026\n**Base URL:** http://localhost:8081\n\n**Authentication:**\nAll endpoints (except auth) require JWT Bearer token.\n\n**Test Credentials:**\n- Admin: abhijeet.rane@bbms.com / password123\n- Blood Bank: priya.sharma@bbms.com / password123\n- Hospital: city_hospital / password123\n- Receptionist: sneha.patel@bbms.com / password123",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {
@@ -94,6 +94,26 @@
 		{
 			"key": "transfer_item_id",
 			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "hospital_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "request_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "payment_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "razorpay_order_id",
+			"value": "",
 			"type": "string"
 		}
 	],
@@ -4482,6 +4502,474 @@
 				}
 			],
 			"description": "Phase 8: Reports & Analytics with daily reports, stock summary, utilization analysis, and trend analysis"
+		},
+		{
+			"name": "16. Hospital Management",
+			"item": [
+				{
+					"name": "16.1 Hospital CRUD",
+					"item": [
+						{
+							"name": "Create Hospital",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200 || pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.hospitalId) {",
+											"        pm.collectionVariables.set('hospital_id', jsonData.data.hospitalId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": 1,\n  \"hospitalName\": \"Test City Hospital\",\n  \"contactPerson\": \"Dr. John Doe\",\n  \"phone\": \"9876543210\",\n  \"address\": \"123 Hospital Street, Mumbai, Maharashtra - 400001\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/createHospital",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "createHospital"]
+								},
+								"description": "Create a new hospital (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Hospitals",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/getAllHospitals",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "getAllHospitals"]
+								},
+								"description": "Get all hospitals (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Hospital by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/getById/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "getById", "{{hospital_id}}"]
+								},
+								"description": "Get hospital by ID (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get My Hospital",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/my-hospital",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "my-hospital"]
+								},
+								"description": "Get current user's hospital (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Hospital",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": 1,\n  \"hospitalName\": \"Updated City Hospital\",\n  \"contactPerson\": \"Dr. Jane Smith\",\n  \"phone\": \"9876543211\",\n  \"address\": \"456 Updated Street, Mumbai, Maharashtra - 400002\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/updateHospital/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "updateHospital", "{{hospital_id}}"]
+								},
+								"description": "Update hospital details (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Hospital",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/deleteHospitalData/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "deleteHospitalData", "{{hospital_id}}"]
+								},
+								"description": "Delete hospital (Admin only)"
+							},
+							"response": []
+						}
+					],
+					"description": "Hospital CRUD operations"
+				}
+			],
+			"description": "Hospital management endpoints for managing hospital records"
+		},
+		{
+			"name": "17. Blood Request & Payment Service",
+			"item": [
+				{
+					"name": "17.1 Hospital Blood Requests",
+					"item": [
+						{
+							"name": "Create Blood Request",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200 || pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.requestId) {",
+											"        pm.collectionVariables.set('request_id', jsonData.data.requestId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodGroup\": \"O+\",\n  \"unitsRequested\": 3,\n  \"urgency\": \"URGENT\",\n  \"patientName\": \"John Doe\",\n  \"reason\": \"Emergency surgery\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospital/request",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "request"]
+								},
+								"description": "Hospital creates blood request (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Hospital Orders",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/orders/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "orders", "{{hospital_id}}"]
+								},
+								"description": "Get all orders for a hospital (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Request by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/request/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "request", "{{request_id}}"]
+								},
+								"description": "Get blood request details"
+							},
+							"response": []
+						}
+					],
+					"description": "Hospital blood request operations"
+				},
+				{
+					"name": "17.2 Blood Bank Request Management",
+					"item": [
+						{
+							"name": "Get Waiting Requests",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/requests",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "requests"]
+								},
+								"description": "Get requests waiting for approval (Blood Bank role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Requests",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/all-requests",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "all-requests"]
+								},
+								"description": "Get all blood requests (Blood Bank role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Approve Request",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/approve/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "approve", "{{request_id}}"]
+								},
+								"description": "Approve blood request (Blood Bank role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Reject Request",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"reason\": \"Insufficient stock\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reject/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reject", "{{request_id}}"]
+								},
+								"description": "Reject blood request (Blood Bank role)"
+							},
+							"response": []
+						}
+					],
+					"description": "Blood bank request approval/rejection"
+				},
+				{
+					"name": "17.3 Payment Processing",
+					"item": [
+						{
+							"name": "Create Payment Order",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/pay/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "pay", "{{request_id}}"]
+								},
+								"description": "Create payment for approved request (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Razorpay Order",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.razorpayOrderId) {",
+											"        pm.collectionVariables.set('razorpay_order_id', jsonData.data.razorpayOrderId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/razorpay/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "razorpay", "{{request_id}}"]
+								},
+								"description": "Create Razorpay order for payment (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Payment Success Callback",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"razorpayOrderId\": \"{{razorpay_order_id}}\",\n  \"razorpayPaymentId\": \"pay_test123456\",\n  \"razorpaySignature\": \"signature_test\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospital/payment-success",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "payment-success"]
+								},
+								"description": "Handle payment success callback from Razorpay"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Payment by Request ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/payment/request/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "payment", "request", "{{request_id}}"]
+								},
+								"description": "Get payment details for a request"
+							},
+							"response": []
+						}
+					],
+					"description": "Payment processing with Razorpay integration"
+				},
+				{
+					"name": "17.4 Order Completion",
+					"item": [
+						{
+							"name": "Complete Order",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/complete/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "complete", "{{request_id}}"]
+								},
+								"description": "Complete order and issue blood (Hospital role)"
+							},
+							"response": []
+						}
+					],
+					"description": "Order completion and blood issuance"
+				}
+			],
+			"description": "Blood request and payment service with Razorpay integration"
+		},
+		{
+			"name": "18. Password Reset",
+			"item": [
+				{
+					"name": "Request Password Reset",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"test.user@bbms.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password"]
+						},
+						"description": "Request password reset email"
+					},
+					"response": []
+				},
+				{
+					"name": "Validate Reset Token",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password/validate?token=reset_token_here",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password", "validate"],
+							"query": [
+								{
+									"key": "token",
+									"value": "reset_token_here"
+								}
+							]
+						},
+						"description": "Validate password reset token"
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"reset_token_here\",\n  \"newPassword\": \"newPassword123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password/reset",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password", "reset"]
+						},
+						"description": "Reset password with token"
+					},
+					"response": []
+				}
+			],
+			"description": "Password reset functionality with email verification"
 		}
 	]
 }

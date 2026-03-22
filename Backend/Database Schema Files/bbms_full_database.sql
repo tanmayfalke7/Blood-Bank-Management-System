@@ -119,8 +119,11 @@ CREATE TABLE `blood_requests` (
   `hospital_id` bigint DEFAULT NULL,
   PRIMARY KEY (`request_id`),
   KEY `FKswydepcbbl3h93np3gmyac1sf` (`hospital_id`),
+  KEY `idx_blood_request_status` (`status`),
+  KEY `idx_blood_request_hospital` (`hospital_id`),
+  KEY `idx_blood_request_date` (`request_date`),
   CONSTRAINT `FKswydepcbbl3h93np3gmyac1sf` FOREIGN KEY (`hospital_id`) REFERENCES `hospitals` (`hospital_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -129,7 +132,7 @@ CREATE TABLE `blood_requests` (
 
 LOCK TABLES `blood_requests` WRITE;
 /*!40000 ALTER TABLE `blood_requests` DISABLE KEYS */;
-INSERT INTO `blood_requests` VALUES (1,'O+','2026-03-20 10:00:00.000000','APPROVED',5,1),(2,'A+','2026-03-20 11:00:00.000000','PENDING',3,2),(3,'B-','2026-03-19 09:00:00.000000','APPROVED',2,3),(4,'O-','2026-03-19 10:00:00.000000','APPROVED',4,1),(5,'AB+','2026-03-18 14:00:00.000000','COMPLETED',2,4),(6,'A-','2026-03-18 15:00:00.000000','REJECTED',1,5);
+INSERT INTO `blood_requests` VALUES (1,'O+','2026-03-20 10:00:00.000000','APPROVED',5,1),(2,'A+','2026-03-20 11:00:00.000000','PENDING',3,2),(3,'B-','2026-03-19 09:00:00.000000','APPROVED',2,3),(4,'O-','2026-03-19 10:00:00.000000','APPROVED',4,1),(5,'AB+','2026-03-18 14:00:00.000000','COMPLETED',2,4),(6,'A-','2026-03-18 15:00:00.000000','REJECTED',1,5),(7,'A+','2026-03-15 10:00:00.000000','COMPLETED',3,6),(8,'O+','2026-03-16 14:00:00.000000','COMPLETED',2,7),(9,'B+','2026-03-17 09:30:00.000000','COMPLETED',5,6),(10,'AB+','2026-03-18 11:00:00.000000','READY_FOR_PAYMENT',4,8),(11,'A-','2026-03-19 16:00:00.000000','READY_FOR_PAYMENT',1,7),(12,'O-','2026-03-20 13:00:00.000000','COMPLETED',6,8),(13,'B-','2026-03-21 08:00:00.000000','COMPLETED',2,6),(14,'AB-','2026-03-22 09:30:00.000000','COMPLETED',3,7);
 /*!40000 ALTER TABLE `blood_requests` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -389,12 +392,18 @@ DROP TABLE IF EXISTS `hospitals`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `hospitals` (
   `hospital_id` bigint NOT NULL AUTO_INCREMENT,
+  `user_id` bigint DEFAULT NULL,
   `address` varchar(255) DEFAULT NULL,
   `contact_person` varchar(255) DEFAULT NULL,
   `hospital_name` varchar(255) DEFAULT NULL,
   `phone` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`hospital_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`hospital_id`),
+  UNIQUE KEY `user_id` (`user_id`),
+  KEY `idx_hospital_name` (`hospital_name`),
+  CONSTRAINT `fk_hospital_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -403,8 +412,45 @@ CREATE TABLE `hospitals` (
 
 LOCK TABLES `hospitals` WRITE;
 /*!40000 ALTER TABLE `hospitals` DISABLE KEYS */;
-INSERT INTO `hospitals` VALUES (1,'Shivaji Nagar, Pune, Maharashtra - 411005','Dr. Ramesh Kulkarni','City Hospital Pune','020-25123456'),(2,'Baner Road, Pune, Maharashtra - 411045','Dr. Sunita Deshmukh','Apollo Hospital Pune','020-26234567'),(3,'Grant Road, Pune, Maharashtra - 411001','Dr. Prakash Joshi','Ruby Hall Clinic','020-26345678'),(4,'Deccan Gymkhana, Pune, Maharashtra - 411004','Dr. Meera Patil','Sahyadri Hospital','020-27456789'),(5,'Erandwane, Pune, Maharashtra - 411004','Dr. Anil Sharma','Deenanath Mangeshkar Hospital','020-28567890');
+INSERT INTO `hospitals` VALUES (1,24,'Shivaji Nagar, Pune, Maharashtra - 411005','Dr. Ramesh Kulkarni','City Hospital Pune','020-25123456','2026-03-22 10:29:01','2026-03-22 10:34:17'),(2,17,'Baner Road, Pune, Maharashtra - 411045','Dr. Sunita Deshmukh','Apollo Hospital Pune','020-26234567','2026-03-22 10:29:01','2026-03-22 10:35:38'),(3,NULL,'Grant Road, Pune, Maharashtra - 411001','Dr. Prakash Joshi','Ruby Hall Clinic','020-26345678','2026-03-22 10:29:01','2026-03-22 10:29:01'),(4,NULL,'Deccan Gymkhana, Pune, Maharashtra - 411004','Dr. Meera Patil','Sahyadri Hospital','020-27456789','2026-03-22 10:29:01','2026-03-22 10:29:01'),(5,NULL,'Erandwane, Pune, Maharashtra - 411004','Dr. Anil Sharma','Deenanath Mangeshkar Hospital','020-28567890','2026-03-22 10:29:01','2026-03-22 10:29:01'),(6,27,'123 MG Road, Bangalore, Karnataka - 560001','Dr. Rajesh Kumar','City General Hospital','9876543210','2026-03-22 10:50:02','2026-03-22 10:50:02'),(7,28,'456 Park Street, Mumbai, Maharashtra - 400001','Dr. Priya Sharma','Metro Medical Center','9876543211','2026-03-22 10:50:02','2026-03-22 10:50:02'),(8,NULL,'789 Ring Road, Delhi - 110001','Dr. Amit Patel','General Hospital & Research Center','9876543212','2026-03-22 10:50:02','2026-03-22 10:50:02');
 /*!40000 ALTER TABLE `hospitals` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `payments`
+--
+
+DROP TABLE IF EXISTS `payments`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `payments` (
+  `payment_id` bigint NOT NULL AUTO_INCREMENT,
+  `request_id` bigint NOT NULL,
+  `amount` double NOT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CREATED',
+  `razorpay_order_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `razorpay_payment_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payment_date` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`payment_id`),
+  KEY `fk_payment_request` (`request_id`),
+  KEY `idx_payment_status` (`status`),
+  KEY `idx_payment_date` (`payment_date`),
+  KEY `idx_razorpay_order` (`razorpay_order_id`),
+  KEY `idx_razorpay_payment` (`razorpay_payment_id`),
+  CONSTRAINT `fk_payment_request` FOREIGN KEY (`request_id`) REFERENCES `blood_requests` (`request_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `payments`
+--
+
+LOCK TABLES `payments` WRITE;
+/*!40000 ALTER TABLE `payments` DISABLE KEYS */;
+INSERT INTO `payments` VALUES (1,1,2400,'PAID','order_MxYz1234567890','pay_MxYz1234567890ABC','2026-03-15 10:30:00','2026-03-15 10:25:00','2026-03-15 10:30:00'),(2,2,1600,'PAID','order_NxYz2345678901','pay_NxYz2345678901DEF','2026-03-16 14:20:00','2026-03-16 14:15:00','2026-03-16 14:20:00'),(3,3,4000,'PAID','order_OxYz3456789012','pay_OxYz3456789012GHI','2026-03-17 09:45:00','2026-03-17 09:40:00','2026-03-17 09:45:00'),(4,4,3200,'CREATED','order_PxYz4567890123',NULL,NULL,'2026-03-18 11:00:00','2026-03-18 11:00:00'),(5,5,800,'FAILED','order_QxYz5678901234',NULL,NULL,'2026-03-19 16:30:00','2026-03-19 16:35:00'),(6,6,4800,'PAID','order_RxYz6789012345','pay_RxYz6789012345JKL','2026-03-20 13:15:00','2026-03-20 13:10:00','2026-03-20 13:15:00'),(8,7,2400,'PAID','order_MxYz1234567890','pay_MxYz1234567890ABC','2026-03-15 10:30:00','2026-03-15 10:25:00','2026-03-15 10:30:00'),(9,8,1600,'PAID','order_NxYz2345678901','pay_NxYz2345678901DEF','2026-03-16 14:20:00','2026-03-16 14:15:00','2026-03-16 14:20:00'),(10,9,4000,'PAID','order_OxYz3456789012','pay_OxYz3456789012GHI','2026-03-17 09:45:00','2026-03-17 09:40:00','2026-03-17 09:45:00'),(11,10,3200,'CREATED','order_PxYz4567890123',NULL,NULL,'2026-03-18 11:00:00','2026-03-18 11:00:00'),(12,11,800,'FAILED','order_QxYz5678901234',NULL,NULL,'2026-03-19 16:30:00','2026-03-19 16:35:00'),(13,12,4800,'PAID','order_RxYz6789012345','pay_RxYz6789012345JKL','2026-03-20 13:15:00','2026-03-20 13:10:00','2026-03-20 13:15:00'),(14,13,1600,'PAID','order_SxYz7890123456','pay_SxYz7890123456MNO','2026-03-21 08:30:00','2026-03-21 08:25:00','2026-03-21 08:30:00'),(15,14,2400,'PAID','order_TxYz8901234567','pay_TxYz8901234567PQR','2026-03-22 10:00:00','2026-03-22 09:55:00','2026-03-22 10:00:00');
+/*!40000 ALTER TABLE `payments` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -429,7 +475,7 @@ CREATE TABLE `refresh_tokens` (
   UNIQUE KEY `UKghpmfn23vmxfu3spu3lfg4r2d` (`token`),
   KEY `FK1lih5y2npsf8u5o3vhdb9y0os` (`user_id`),
   CONSTRAINT `FK1lih5y2npsf8u5o3vhdb9y0os` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -438,7 +484,7 @@ CREATE TABLE `refresh_tokens` (
 
 LOCK TABLES `refresh_tokens` WRITE;
 /*!40000 ALTER TABLE `refresh_tokens` DISABLE KEYS */;
-INSERT INTO `refresh_tokens` VALUES (1,'2026-03-21 14:36:01.081869',NULL,'2026-03-28 14:36:01.077062','0:0:0:0:0:0:0:1',_binary '\0',NULL,'7bf4f608-0584-4998-a1e2-0878d2be8fc5-31484101-9f73-4ced-8391-1f913b67ea9b','PostmanRuntime/7.39.1',17),(2,'2026-03-21 14:57:07.417835',NULL,'2026-03-28 14:57:07.417835','0:0:0:0:0:0:0:1',_binary '\0',NULL,'6ccdd414-7d77-447f-954d-b9fccf8d3b12-d512f884-cd8f-4821-ba7c-6f8bdb978f47','PostmanRuntime/7.39.1',17),(3,'2026-03-21 14:57:07.710782',NULL,'2026-03-28 14:57:07.704729','0:0:0:0:0:0:0:1',_binary '\0',NULL,'473b6a2e-96a0-4c24-85be-4f6c078c6b8b-c150ec97-297b-499a-b53c-fef36612b0d8','PostmanRuntime/7.39.1',24),(4,'2026-03-21 15:00:27.198782',NULL,'2026-03-28 15:00:27.194991','0:0:0:0:0:0:0:1',_binary '\0',NULL,'2b47e5d6-164e-4fa4-9b13-517038261904-a4f28f4e-6d4a-4b8f-ad19-593be7394807','PostmanRuntime/7.39.1',17),(5,'2026-03-21 15:00:27.503785',NULL,'2026-03-28 15:00:27.503785','0:0:0:0:0:0:0:1',_binary '\0',NULL,'6e625a07-bf69-438d-b8e2-c7d545d45dce-0578cdeb-0a5f-43ad-8f0c-cf9eea13bd87','PostmanRuntime/7.39.1',24);
+INSERT INTO `refresh_tokens` VALUES (1,'2026-03-21 14:36:01.081869',NULL,'2026-03-28 14:36:01.077062','0:0:0:0:0:0:0:1',_binary '','2026-03-22 05:43:11.900703','7bf4f608-0584-4998-a1e2-0878d2be8fc5-31484101-9f73-4ced-8391-1f913b67ea9b','PostmanRuntime/7.39.1',17),(2,'2026-03-21 14:57:07.417835',NULL,'2026-03-28 14:57:07.417835','0:0:0:0:0:0:0:1',_binary '\0',NULL,'6ccdd414-7d77-447f-954d-b9fccf8d3b12-d512f884-cd8f-4821-ba7c-6f8bdb978f47','PostmanRuntime/7.39.1',17),(3,'2026-03-21 14:57:07.710782',NULL,'2026-03-28 14:57:07.704729','0:0:0:0:0:0:0:1',_binary '\0',NULL,'473b6a2e-96a0-4c24-85be-4f6c078c6b8b-c150ec97-297b-499a-b53c-fef36612b0d8','PostmanRuntime/7.39.1',24),(4,'2026-03-21 15:00:27.198782',NULL,'2026-03-28 15:00:27.194991','0:0:0:0:0:0:0:1',_binary '\0',NULL,'2b47e5d6-164e-4fa4-9b13-517038261904-a4f28f4e-6d4a-4b8f-ad19-593be7394807','PostmanRuntime/7.39.1',17),(5,'2026-03-21 15:00:27.503785',NULL,'2026-03-28 15:00:27.503785','0:0:0:0:0:0:0:1',_binary '\0',NULL,'6e625a07-bf69-438d-b8e2-c7d545d45dce-0578cdeb-0a5f-43ad-8f0c-cf9eea13bd87','PostmanRuntime/7.39.1',24),(6,'2026-03-22 05:35:43.774482',NULL,'2026-03-29 05:35:43.766113','0:0:0:0:0:0:0:1',_binary '\0',NULL,'7233b1f6-3654-4842-9865-18192d15a953-1e9aab28-d590-4b97-b37c-43eff1b09d29','PostmanRuntime/7.39.1',17),(7,'2026-03-22 05:35:44.048513',NULL,'2026-03-29 05:35:44.048513','0:0:0:0:0:0:0:1',_binary '\0',NULL,'23f60544-7215-46cb-94f5-bb9022ba592e-46d5c7cf-b55d-448c-96ec-065f82e5a2aa','PostmanRuntime/7.39.1',24),(8,'2026-03-22 05:38:00.057840',NULL,'2026-03-29 05:38:00.050951','0:0:0:0:0:0:0:1',_binary '\0',NULL,'39000601-4d83-4771-be01-006718f3aad8-859be950-8eef-4625-a7e8-1aa5aea7c11c','PostmanRuntime/7.39.1',17),(9,'2026-03-22 05:38:00.340665',NULL,'2026-03-29 05:38:00.340665','0:0:0:0:0:0:0:1',_binary '\0',NULL,'6080ecb7-2c93-42ec-b963-4e64fce9894c-63ccee0a-e766-45b1-b608-60d083931860','PostmanRuntime/7.39.1',24),(10,'2026-03-22 05:43:11.935015',NULL,'2026-03-29 05:43:11.932504','0:0:0:0:0:0:0:1',_binary '\0',NULL,'20f21809-244e-45e9-8561-17599a3d6946-7e208475-58d2-4a25-a6b3-753a52fb0107','PostmanRuntime/7.39.1',17),(11,'2026-03-22 05:43:12.214781',NULL,'2026-03-29 05:43:12.214781','0:0:0:0:0:0:0:1',_binary '\0',NULL,'d177d5b0-0578-4591-b542-4c79f6689f6a-c3ca24b5-aac1-4e12-8386-a7c9f2433a5d','PostmanRuntime/7.39.1',24);
 /*!40000 ALTER TABLE `refresh_tokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -714,7 +760,7 @@ CREATE TABLE `users` (
   UNIQUE KEY `UK6dotkott2kjsp8vw4d0m25fb7` (`email`),
   UNIQUE KEY `UKdu5v5sr43g5bfnji4vb8hg5s3` (`phone`),
   UNIQUE KEY `UKr43af9ap4edm43mmtq01oddj6` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -723,7 +769,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (5,_binary '','rajesh.kumar@bbms.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543212','BLOOD_BANK','rajesh.kumar'),(6,_binary '','sneha.patel@bbms.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543213','RECEPTIONIST','sneha.patel'),(7,_binary '','amit.verma@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543214','DONOR','amit.verma'),(8,_binary '','kavita.singh@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543215','DONOR','kavita.singh'),(9,_binary '','rahul.desai@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543216','DONOR','rahul.desai'),(10,_binary '','anita.joshi@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543217','DONOR','anita.joshi'),(11,_binary '','vikram.mehta@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543218','DONOR','vikram.mehta'),(12,_binary '','pooja.nair@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543219','DONOR','pooja.nair'),(13,_binary '','suresh.reddy@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543220','DONOR','suresh.reddy'),(14,_binary '','deepa.iyer@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543221','DONOR','deepa.iyer'),(15,_binary '','admin@cityhospital.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543222','HOSPITAL','city.hospital'),(16,_binary '','admin@apollohospital.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543223','HOSPITAL','apollo.hospital'),(17,_binary '','abhijeet.rane@bbms.com','$2a$10$GeWLJQAf/IP8llrY6EqoueGqf/KmjNBmaE/lKfXL.zpx4pX.Np1ty','1234567890','ADMIN','abhijeet.rane'),(24,_binary '','priya.sharma@bbms.com','$2a$10$24eAHfAih4ohIUql0jyTxelTQiLu1nc0MhnXAofX0QuuhVb./eC6C','9876543258','BLOOD_BANK','priya.sharma'),(26,_binary '','test.user@bbms.com','$2a$10$tHoCStQhH.qHzY3Xapmn6.7bONs1G72ItTHoefvNyNDwTyHcvv/ly','9999999999','DONOR','test.user');
+INSERT INTO `users` VALUES (5,_binary '','rajesh.kumar@bbms.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543212','BLOOD_BANK','rajesh.kumar'),(6,_binary '','sneha.patel@bbms.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543213','RECEPTIONIST','sneha.patel'),(7,_binary '','amit.verma@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543214','DONOR','amit.verma'),(8,_binary '','kavita.singh@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543215','DONOR','kavita.singh'),(9,_binary '','rahul.desai@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543216','DONOR','rahul.desai'),(10,_binary '','anita.joshi@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543217','DONOR','anita.joshi'),(11,_binary '','vikram.mehta@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543218','DONOR','vikram.mehta'),(12,_binary '','pooja.nair@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543219','DONOR','pooja.nair'),(13,_binary '','suresh.reddy@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543220','DONOR','suresh.reddy'),(14,_binary '','deepa.iyer@gmail.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543221','DONOR','deepa.iyer'),(15,_binary '','admin@cityhospital.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543222','HOSPITAL','city.hospital'),(16,_binary '','admin@apollohospital.com','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhkO','9876543223','HOSPITAL','apollo.hospital'),(17,_binary '','abhijeet.rane@bbms.com','$2a$10$GeWLJQAf/IP8llrY6EqoueGqf/KmjNBmaE/lKfXL.zpx4pX.Np1ty','1234567890','ADMIN','abhijeet.rane'),(24,_binary '','priya.sharma@bbms.com','$2a$10$24eAHfAih4ohIUql0jyTxelTQiLu1nc0MhnXAofX0QuuhVb./eC6C','9876543258','BLOOD_BANK','priya.sharma'),(27,_binary '','city.hospital@test.com','$2a$10$dXJ3SW6G7P2lh8RlXPSPqeuyvy8KJqfsRTvnhXpbBF7zQz1V7L6Oi','9876543210','HOSPITAL','city_hospital'),(28,_binary '','metro.hospital@test.com','$2a$10$dXJ3SW6G7P2lh8RlXPSPqeuyvy8KJqfsRTvnhXpbBF7zQz1V7L6Oi','9876543211','HOSPITAL','metro_hospital'),(30,_binary '','test.user@bbms.com','$2a$10$NkOiFVT2jK9D1Tez0h8/QOIcSZDdP8jPKV4qIhyoK/fYGjhZf6aJu','9999999999','DONOR','test.user');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -785,4 +831,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-03-21 20:46:49
+-- Dump completed on 2026-03-22 11:17:12
