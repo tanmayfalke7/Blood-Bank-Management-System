@@ -1,0 +1,4975 @@
+{
+	"info": {
+		"_postman_id": "bbms-api-collection-2026",
+		"name": "Blood Bank Management System - API Collection",
+		"description": "Complete API collection for Blood Bank Management System\n\n**Version:** 9.0 (Phase 1-8 + Hospital Request & Payment Service)\n**Last Updated:** March 22, 2026\n**Base URL:** http://localhost:8081\n\n**Authentication:**\nAll endpoints (except auth) require JWT Bearer token.\n\n**Test Credentials:**\n- Admin: abhijeet.rane@bbms.com / password123\n- Blood Bank: priya.sharma@bbms.com / password123\n- Hospital: city_hospital / password123\n- Receptionist: sneha.patel@bbms.com / password123",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{jwt_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8081",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "donor_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "blood_unit_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "barcode",
+			"value": "BU-2026-001",
+			"type": "string"
+		},
+		{
+			"key": "component_type_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "component_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "component_code",
+			"value": "PRBC-2026-001",
+			"type": "string"
+		},
+		{
+			"key": "threshold_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "alert_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "movement_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "storage_location_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "temp_log_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "wastage_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "transfer_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "transfer_item_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "hospital_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "request_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "payment_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "razorpay_order_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Login - Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('jwt_token', jsonData.token);",
+									"    pm.environment.set('jwt_token', jsonData.token);",
+									"    console.log('Token saved:', jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"abhijeet.rane@bbms.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Login with admin credentials to get JWT token"
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Blood Bank Staff",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('jwt_token', jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"priya.sharma@bbms.com\",\n  \"password\": \"password123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register User",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"test.user\",\n  \"password\": \"password123\",\n  \"email\": \"test.user@bbms.com\",\n  \"phone\": \"9999999999\",\n  \"roles\": \"DONOR\",\n  \"active\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for login and registration"
+		},
+		{
+			"name": "2. Blood Unit Management (Phase 1)",
+			"item": [
+				{
+					"name": "2.1 Register Blood Unit",
+					"item": [
+						{
+							"name": "Register Blood Unit - O+",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('blood_unit_id', jsonData.data.bloodUnitId);",
+											"    pm.collectionVariables.set('barcode', jsonData.data.barcode);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"barcode\": \"BU-TEST-{{$randomInt}}\",\n  \"donorId\": {{donor_id}},\n  \"bloodGroup\": \"O_POSITIVE\",\n  \"rhFactor\": \"POSITIVE\",\n  \"volumeMl\": 450,\n  \"collectionDate\": \"2026-03-21\",\n  \"collectionTime\": \"10:30:00\",\n  \"expiryDate\": \"2026-05-05\",\n  \"notes\": \"Test blood unit registration\",\n  \"isWholeBlood\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Register Blood Unit - A-",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"barcode\": \"BU-TEST-A-NEG-{{$randomInt}}\",\n  \"donorId\": {{donor_id}},\n  \"bloodGroup\": \"A_NEGATIVE\",\n  \"rhFactor\": \"NEGATIVE\",\n  \"volumeMl\": 450,\n  \"collectionDate\": \"2026-03-21\",\n  \"collectionTime\": \"11:00:00\",\n  \"expiryDate\": \"2026-05-05\",\n  \"notes\": \"Rare blood type donation\",\n  \"isWholeBlood\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "2.2 Get Blood Units",
+					"item": [
+						{
+							"name": "Get All Blood Units (Paginated)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units?page=0&size=10&sortBy=createdAt&sortDir=DESC",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sortBy",
+											"value": "createdAt"
+										},
+										{
+											"key": "sortDir",
+											"value": "DESC"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Blood Unit by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Blood Unit by Barcode",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/barcode/{{barcode}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "barcode", "{{barcode}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Blood Units by Blood Group",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/blood-group/O_POSITIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "blood-group", "O_POSITIVE"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Blood Units by Status",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/status/AVAILABLE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "status", "AVAILABLE"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Blood Units by Blood Group AND Status",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/filter?bloodGroup=O_POSITIVE&status=AVAILABLE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "filter"],
+									"query": [
+										{
+											"key": "bloodGroup",
+											"value": "O_POSITIVE"
+										},
+										{
+											"key": "status",
+											"value": "AVAILABLE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Blood Units by Donor",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/donor/{{donor_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "donor", "{{donor_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Expiring Units (7 days)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/expiring?days=7",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "expiring"],
+									"query": [
+										{
+											"key": "days",
+											"value": "7"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Blood Units by Collection Date Range",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/collection-range?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "collection-range"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "2.3 Update Blood Unit",
+					"item": [
+						{
+							"name": "Update Blood Unit Details",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"volumeMl\": 440,\n  \"expiryDate\": \"2026-05-10\",\n  \"notes\": \"Volume adjusted after processing\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "2.4 Update Blood Unit Status",
+					"item": [
+						{
+							"name": "Update Status to TESTING",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"TESTING\",\n  \"notes\": \"Blood unit sent for testing\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Status to TESTED_NEGATIVE",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"TESTED_NEGATIVE\",\n  \"notes\": \"All tests passed successfully\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Status to AVAILABLE",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"AVAILABLE\",\n  \"notes\": \"Blood unit ready for distribution\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Status to RESERVED",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"RESERVED\",\n  \"notes\": \"Reserved for hospital request\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Status to ISSUED",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"ISSUED\",\n  \"notes\": \"Issued to City Hospital\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "2.5 Blood Unit History",
+					"item": [
+						{
+							"name": "Get Blood Unit History",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}/history",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}", "history"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "2.6 Statistics",
+					"item": [
+						{
+							"name": "Count by Status",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/stats/count-by-status?status=AVAILABLE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "stats", "count-by-status"],
+									"query": [
+										{
+											"key": "status",
+											"value": "AVAILABLE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Count Available by Blood Group",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/stats/available-by-blood-group?bloodGroup=O_POSITIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "stats", "available-by-blood-group"],
+									"query": [
+										{
+											"key": "bloodGroup",
+											"value": "O_POSITIVE"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "2.7 Delete Blood Unit",
+					"item": [
+						{
+							"name": "Delete Blood Unit (Soft Delete)",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{blood_unit_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{blood_unit_id}}"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 1: Blood Unit Management - Complete CRUD operations and lifecycle management"
+		},
+		{
+			"name": "3. Admin Module",
+			"item": [
+				{
+					"name": "3.1 Dashboard",
+					"item": [
+						{
+							"name": "Get Dashboard Statistics",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/dashboard",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "dashboard"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "3.2 User Management",
+					"item": [
+						{
+							"name": "Get All Users",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/users",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "users"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update User Status",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"active\": false\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/1/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "users", "1", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update User Role",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"role\": \"BLOOD_BANK\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/1/role",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "users", "1", "role"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "3.3 Blood Requests",
+					"item": [
+						{
+							"name": "Get All Blood Requests",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/requests",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "requests"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Approve Blood Request",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/requests/1/approve",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "requests", "1", "approve"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Reject Blood Request",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/requests/1/reject",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "requests", "1", "reject"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "3.4 Inventory Management",
+					"item": [
+						{
+							"name": "Get All Inventory",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/inventory",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "inventory"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Inventory",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodGroup\": \"O+\",\n  \"quantityUnits\": 50,\n  \"expiryDate\": \"2026-12-31\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/inventory",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "inventory"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Inventory",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodGroup\": \"O+\",\n  \"quantityUnits\": 45,\n  \"expiryDate\": \"2026-12-31\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/inventory/1",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "inventory", "1"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Inventory",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/inventory/1",
+									"host": ["{{base_url}}"],
+									"path": ["api", "admin", "inventory", "1"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Admin module for managing users, blood requests, and inventory"
+		},
+		{
+			"name": "4. Donor Module",
+			"item": [
+				{
+					"name": "Create Donor",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test Donor\",\n  \"bloodGroup\": \"O_POSITIVE\",\n  \"gender\": \"MALE\",\n  \"dateOfBirth\": \"1990-01-01\",\n  \"address\": \"Test Address, Pune\",\n  \"eligible\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/donors/createDonor",
+							"host": ["{{base_url}}"],
+							"path": ["api", "donors", "createDonor"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Donors",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/donors/getAllDonors",
+							"host": ["{{base_url}}"],
+							"path": ["api", "donors", "getAllDonors"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Donor by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/donors/getById/{{donor_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "donors", "getById", "{{donor_id}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Eligible Donors",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/donors/getElligibleDonors",
+							"host": ["{{base_url}}"],
+							"path": ["api", "donors", "getElligibleDonors"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Donors by Blood Group",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/donors/getByBloodGroup/O_POSITIVE",
+							"host": ["{{base_url}}"],
+							"path": ["api", "donors", "getByBloodGroup", "O_POSITIVE"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Donor",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Donor Name\",\n  \"bloodGroup\": \"O_POSITIVE\",\n  \"gender\": \"MALE\",\n  \"dateOfBirth\": \"1990-01-01\",\n  \"address\": \"Updated Address\",\n  \"eligible\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/donors/updateDonor/{{donor_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "donors", "updateDonor", "{{donor_id}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Donor",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/donors/deleteDonorData/{{donor_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "donors", "deleteDonorData", "{{donor_id}}"]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Donor management endpoints"
+		},
+		{
+			"name": "5. Complete Workflows",
+			"item": [
+				{
+					"name": "Workflow 1: Blood Unit Lifecycle",
+					"item": [
+						{
+							"name": "Step 1: Register Blood Unit",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('workflow_blood_unit_id', jsonData.data.bloodUnitId);",
+											"    console.log('Blood Unit ID:', jsonData.data.bloodUnitId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"barcode\": \"BU-WORKFLOW-{{$timestamp}}\",\n  \"donorId\": {{donor_id}},\n  \"bloodGroup\": \"A_POSITIVE\",\n  \"rhFactor\": \"POSITIVE\",\n  \"volumeMl\": 450,\n  \"collectionDate\": \"2026-03-21\",\n  \"collectionTime\": \"14:00:00\",\n  \"expiryDate\": \"2026-05-05\",\n  \"notes\": \"Workflow test unit\",\n  \"isWholeBlood\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Step 2: Move to TESTING",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"TESTING\",\n  \"notes\": \"Sent for screening\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{workflow_blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{workflow_blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Step 3: Mark as TESTED_NEGATIVE",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"TESTED_NEGATIVE\",\n  \"notes\": \"All tests passed\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{workflow_blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{workflow_blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Step 4: Make AVAILABLE",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"AVAILABLE\",\n  \"notes\": \"Ready for use\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{workflow_blood_unit_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{workflow_blood_unit_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Step 5: View Complete History",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/units/{{workflow_blood_unit_id}}/history",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "units", "{{workflow_blood_unit_id}}", "history"]
+								}
+							},
+							"response": []
+						}
+					],
+					"description": "Complete workflow from blood collection to availability"
+				}
+			],
+			"description": "End-to-end workflow examples"
+		},
+		{
+			"name": "6. Component Type Management (Phase 2)",
+			"item": [
+				{
+					"name": "6.1 Create Component Types",
+					"item": [
+						{
+							"name": "Create Component Type - PRBC",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('component_type_id', jsonData.data.componentTypeId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Packed Red Blood Cells (PRBC)\",\n  \"description\": \"Red blood cells separated from whole blood, used for treating anemia and blood loss\",\n  \"storageTempMin\": 2.00,\n  \"storageTempMax\": 6.00,\n  \"defaultExpiryDays\": 42,\n  \"storageRequirements\": \"Store in blood bank refrigerator at 2-6°C\",\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Component Type - FFP",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Fresh Frozen Plasma (FFP)\",\n  \"description\": \"Plasma separated and frozen within 8 hours of collection, contains clotting factors\",\n  \"storageTempMin\": -25.00,\n  \"storageTempMax\": -18.00,\n  \"defaultExpiryDays\": 365,\n  \"storageRequirements\": \"Store in freezer at -18°C or below, thaw before use\",\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Component Type - Platelets",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Platelet Concentrate\",\n  \"description\": \"Platelets separated from whole blood, used for treating thrombocytopenia\",\n  \"storageTempMin\": 20.00,\n  \"storageTempMax\": 24.00,\n  \"defaultExpiryDays\": 5,\n  \"storageRequirements\": \"Store at room temperature (20-24°C) with continuous agitation\",\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "6.2 Get Component Types",
+					"item": [
+						{
+							"name": "Get All Component Types",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Active Component Types",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types/active",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types", "active"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Component Type by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types/{{component_type_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types", "{{component_type_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Component Type by Name",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types/name/Packed Red Blood Cells (PRBC)",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types", "name", "Packed Red Blood Cells (PRBC)"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "6.3 Update Component Type",
+					"item": [
+						{
+							"name": "Update Component Type",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Packed Red Blood Cells (PRBC)\",\n  \"description\": \"Updated description for PRBC\",\n  \"storageTempMin\": 2.00,\n  \"storageTempMax\": 6.00,\n  \"defaultExpiryDays\": 42,\n  \"storageRequirements\": \"Store in blood bank refrigerator at 2-6°C with temperature monitoring\",\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types/{{component_type_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types", "{{component_type_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Component Type",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/component-types/{{component_type_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "component-types", "{{component_type_id}}"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 2: Component Type configuration and management"
+		},
+		{
+			"name": "7. Blood Component Management (Phase 2)",
+			"item": [
+				{
+					"name": "7.1 Component Separation",
+					"item": [
+						{
+							"name": "Separate Blood Unit into Components",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.length > 0) {",
+											"        pm.collectionVariables.set('component_id', jsonData.data[0].componentId);",
+											"        pm.collectionVariables.set('component_code', jsonData.data[0].componentCode);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodUnitId\": {{blood_unit_id}},\n  \"separationDate\": \"2026-03-21\",\n  \"separationTime\": \"10:30:00\",\n  \"notes\": \"Standard component separation\",\n  \"components\": [\n    {\n      \"componentTypeId\": 1,\n      \"componentCode\": \"PRBC-{{$timestamp}}\",\n      \"volumeMl\": 250,\n      \"notes\": \"PRBC component\"\n    },\n    {\n      \"componentTypeId\": 2,\n      \"componentCode\": \"FFP-{{$timestamp}}\",\n      \"volumeMl\": 200,\n      \"notes\": \"FFP component\"\n    }\n  ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/separate",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "separate"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "7.2 Get Components",
+					"item": [
+						{
+							"name": "Get All Components (Paginated)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components?page=0&size=20&sortBy=componentId&sortDir=DESC",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sortBy",
+											"value": "componentId"
+										},
+										{
+											"key": "sortDir",
+											"value": "DESC"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Component by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/{{component_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "{{component_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Component by Code",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/code/{{component_code}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "code", "{{component_code}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Components by Blood Unit",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/blood-unit/{{blood_unit_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "blood-unit", "{{blood_unit_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Components by Type",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/type/1",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "type", "1"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Components by Status",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/status/AVAILABLE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "status", "AVAILABLE"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Components by Blood Group",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/blood-group/O_POSITIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "blood-group", "O_POSITIVE"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Filter Components by Blood Group and Status",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/filter?bloodGroup=O_POSITIVE&status=AVAILABLE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "filter"],
+									"query": [
+										{
+											"key": "bloodGroup",
+											"value": "O_POSITIVE"
+										},
+										{
+											"key": "status",
+											"value": "AVAILABLE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Expiring Components (7 days)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/expiring?days=7",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "expiring"],
+									"query": [
+										{
+											"key": "days",
+											"value": "7"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "7.3 Update Component Status",
+					"item": [
+						{
+							"name": "Update Status to RESERVED",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"RESERVED\",\n  \"notes\": \"Reserved for Hospital XYZ\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/{{component_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "{{component_id}}", "status"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Status to ISSUED",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"ISSUED\",\n  \"notes\": \"Issued to Hospital XYZ for patient treatment\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/{{component_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "{{component_id}}", "status"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "7.4 Component Inventory & Statistics",
+					"item": [
+						{
+							"name": "Get Component Inventory Summary",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/inventory",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "inventory"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Count Components by Status",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/statistics/count-by-status?status=AVAILABLE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "statistics", "count-by-status"],
+									"query": [
+										{
+											"key": "status",
+											"value": "AVAILABLE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Count Available by Blood Group",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/statistics/available-by-blood-group?bloodGroup=O_POSITIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "statistics", "available-by-blood-group"],
+									"query": [
+										{
+											"key": "bloodGroup",
+											"value": "O_POSITIVE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Count Available by Component Type",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/components/statistics/available-by-type?componentTypeId=1",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "components", "statistics", "available-by-type"],
+									"query": [
+										{
+											"key": "componentTypeId",
+											"value": "1"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 2: Blood component separation, tracking, and inventory management"
+		},
+		{
+			"name": "8. Stock Management (Phase 3)",
+			"item": [
+				{
+					"name": "8.1 Stock Dashboard & Summary",
+					"item": [
+						{
+							"name": "Get Stock Dashboard",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/dashboard",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "dashboard"]
+								},
+								"description": "Get comprehensive stock dashboard with metrics, low stock items, expiring items, and recent movements"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Stock Summary",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/summary",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "summary"]
+								},
+								"description": "Get stock summary grouped by blood group and component type"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "8.2 Stock Movements",
+					"item": [
+						{
+							"name": "Record Stock Movement - IN",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('movement_id', jsonData.data.movementId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"movementType\": \"IN\",\n  \"bloodUnitId\": {{blood_unit_id}},\n  \"quantity\": 1,\n  \"movementDate\": \"2026-03-21\",\n  \"movementTime\": \"10:30:00\",\n  \"reason\": \"New blood collection from donor\",\n  \"referenceId\": \"COL-2026-TEST-001\",\n  \"notes\": \"Test blood collection movement\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/movements",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "movements"]
+								},
+								"description": "Record incoming stock movement (blood collection)"
+							},
+							"response": []
+						},
+						{
+							"name": "Record Stock Movement - OUT",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"movementType\": \"OUT\",\n  \"componentId\": {{component_id}},\n  \"quantity\": 1,\n  \"movementDate\": \"2026-03-21\",\n  \"movementTime\": \"14:00:00\",\n  \"reason\": \"Component issued to hospital\",\n  \"referenceId\": \"REQ-2026-TEST-001\",\n  \"notes\": \"Issued to City Hospital for emergency\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/movements",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "movements"]
+								},
+								"description": "Record outgoing stock movement (component issued)"
+							},
+							"response": []
+						},
+						{
+							"name": "Record Stock Movement - ADJUSTMENT",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"movementType\": \"ADJUSTMENT\",\n  \"quantity\": 0,\n  \"movementDate\": \"2026-03-21\",\n  \"movementTime\": \"16:00:00\",\n  \"reason\": \"Monthly inventory reconciliation\",\n  \"referenceId\": \"ADJ-2026-TEST-001\",\n  \"notes\": \"Stock audit completed\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/movements",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "movements"]
+								},
+								"description": "Record stock adjustment (inventory reconciliation)"
+							},
+							"response": []
+						},
+						{
+							"name": "Record Stock Movement - TRANSFER_IN",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"movementType\": \"TRANSFER_IN\",\n  \"quantity\": 2,\n  \"movementDate\": \"2026-03-21\",\n  \"movementTime\": \"11:00:00\",\n  \"reason\": \"Transfer from Regional Blood Bank\",\n  \"referenceId\": \"TRF-IN-2026-TEST-001\",\n  \"notes\": \"Emergency transfer - O- blood\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/movements",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "movements"]
+								},
+								"description": "Record incoming transfer from another blood bank"
+							},
+							"response": []
+						},
+						{
+							"name": "Record Stock Movement - TRANSFER_OUT",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"movementType\": \"TRANSFER_OUT\",\n  \"quantity\": 1,\n  \"movementDate\": \"2026-03-21\",\n  \"movementTime\": \"15:00:00\",\n  \"reason\": \"Transfer to District Hospital Blood Bank\",\n  \"referenceId\": \"TRF-OUT-2026-TEST-001\",\n  \"notes\": \"Surplus AB+ blood transferred\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/movements",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "movements"]
+								},
+								"description": "Record outgoing transfer to another blood bank"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Stock Movements by Date Range",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/movements?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "movements"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get all stock movements within a date range"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "8.3 Stock Thresholds",
+					"item": [
+						{
+							"name": "Create Stock Threshold - Whole Blood",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('threshold_id', jsonData.data.thresholdId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodGroup\": \"O_POSITIVE\",\n  \"minimumLevel\": 25,\n  \"criticalLevel\": 10,\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/thresholds",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "thresholds"]
+								},
+								"description": "Create stock threshold for whole blood"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Stock Threshold - Component",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodGroup\": \"A_NEGATIVE\",\n  \"componentTypeId\": 1,\n  \"minimumLevel\": 15,\n  \"criticalLevel\": 5,\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/thresholds",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "thresholds"]
+								},
+								"description": "Create stock threshold for blood component"
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Thresholds",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/thresholds",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "thresholds"]
+								},
+								"description": "Get all stock thresholds (whole blood and components)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Whole Blood Thresholds",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/thresholds/whole-blood",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "thresholds", "whole-blood"]
+								},
+								"description": "Get thresholds for whole blood only"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Component Thresholds by Type",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/thresholds/component/1",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "thresholds", "component", "1"]
+								},
+								"description": "Get thresholds for specific component type (e.g., PRBC)"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Stock Threshold",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodGroup\": \"O_POSITIVE\",\n  \"minimumLevel\": 30,\n  \"criticalLevel\": 12,\n  \"isActive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/thresholds/{{threshold_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "thresholds", "{{threshold_id}}"]
+								},
+								"description": "Update existing stock threshold"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Stock Threshold",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/thresholds/{{threshold_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "thresholds", "{{threshold_id}}"]
+								},
+								"description": "Delete stock threshold"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "8.4 Stock Alerts",
+					"item": [
+						{
+							"name": "Get All Alerts",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/alerts",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "alerts"]
+								},
+								"description": "Get all stock alerts (acknowledged and unacknowledged)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Unacknowledged Alerts",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/alerts/unacknowledged",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "alerts", "unacknowledged"]
+								},
+								"description": "Get only unacknowledged alerts that need attention"
+							},
+							"response": []
+						},
+						{
+							"name": "Acknowledge Alert",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/alerts/{{alert_id}}/acknowledge",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "alerts", "{{alert_id}}", "acknowledge"]
+								},
+								"description": "Acknowledge an alert to mark it as reviewed"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Alert",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/alerts/{{alert_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "alerts", "{{alert_id}}"]
+								},
+								"description": "Delete an alert"
+							},
+							"response": []
+						},
+						{
+							"name": "Check and Generate Alerts",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/stock/check-alerts",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "stock", "check-alerts"]
+								},
+								"description": "Manually trigger alert generation based on current stock levels and thresholds"
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 3: Stock management with real-time dashboard, movements tracking, threshold configuration, and automated alerts"
+		},
+		{
+			"name": "9. Expiry Management (Phase 4)",
+			"item": [
+				{
+					"name": "9.1 Expiry Reports",
+					"item": [
+						{
+							"name": "Get Units Expiring Today",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/today",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "today"]
+								},
+								"description": "Get all blood units and components expiring today"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Units Expiring in X Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/days/3",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "days", "3"]
+								},
+								"description": "Get units expiring in specified number of days (e.g., 3 days)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Units Expiring This Week",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/week",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "week"]
+								},
+								"description": "Get all units expiring in the next 7 days"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Units Expiring This Month",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/month",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "month"]
+								},
+								"description": "Get all units expiring in the next 30 days"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Already Expired Units",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/expired",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "expired"]
+								},
+								"description": "Get all units that have already expired"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "9.2 Expiry Management",
+					"item": [
+						{
+							"name": "Process Expired Units (Manual)",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/process",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "process"]
+								},
+								"description": "Manually trigger expiry processing to mark expired units"
+							},
+							"response": []
+						},
+						{
+							"name": "Generate Expiry Alerts (Manual)",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/generate-alerts",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "generate-alerts"]
+								},
+								"description": "Manually trigger expiry alert generation"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "9.3 FEFO Recommendations",
+					"item": [
+						{
+							"name": "Get FEFO Recommendations - Whole Blood",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/fefo?bloodGroup=O_POSITIVE&limit=10",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "fefo"],
+									"query": [
+										{
+											"key": "bloodGroup",
+											"value": "O_POSITIVE"
+										},
+										{
+											"key": "limit",
+											"value": "10"
+										}
+									]
+								},
+								"description": "Get FEFO (First Expiry First Out) recommendations for whole blood"
+							},
+							"response": []
+						},
+						{
+							"name": "Get FEFO Recommendations - Component",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/fefo?bloodGroup=A_NEGATIVE&componentTypeId=1&limit=5",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "fefo"],
+									"query": [
+										{
+											"key": "bloodGroup",
+											"value": "A_NEGATIVE"
+										},
+										{
+											"key": "componentTypeId",
+											"value": "1",
+											"description": "1=PRBC, 2=FFP, 3=Platelets"
+										},
+										{
+											"key": "limit",
+											"value": "5"
+										}
+									]
+								},
+								"description": "Get FEFO recommendations for specific component type"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "9.4 Expiry Statistics",
+					"item": [
+						{
+							"name": "Get Expiry Statistics",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/expiry/statistics?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "expiry", "statistics"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get expiry statistics and analytics for a date range"
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 4: Expiry management with FEFO recommendations, expiry reports, automated processing, and analytics"
+		},
+		{
+			"name": "10. Storage Location Management (Phase 5)",
+			"item": [
+				{
+					"name": "10.1 Create Storage Location",
+					"item": [
+						{
+							"name": "Create Refrigerator",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('storage_location_id', jsonData.data.storageLocationId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"locationCode\": \"REF-TEST-{{$randomInt}}\",\n  \"locationName\": \"Test Refrigerator\",\n  \"locationType\": \"REFRIGERATOR\",\n  \"temperatureMin\": 2.00,\n  \"temperatureMax\": 6.00,\n  \"capacityUnits\": 100,\n  \"notes\": \"Test refrigerator for whole blood and PRBC\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Freezer",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"locationCode\": \"FRZ-TEST-{{$randomInt}}\",\n  \"locationName\": \"Test Freezer\",\n  \"locationType\": \"FREEZER\",\n  \"temperatureMin\": -25.00,\n  \"temperatureMax\": -18.00,\n  \"capacityUnits\": 150,\n  \"notes\": \"Test freezer for FFP and Cryoprecipitate\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Platelet Incubator",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"locationCode\": \"PLT-TEST-{{$randomInt}}\",\n  \"locationName\": \"Test Platelet Incubator\",\n  \"locationType\": \"PLATELET_INCUBATOR\",\n  \"temperatureMin\": 20.00,\n  \"temperatureMax\": 24.00,\n  \"capacityUnits\": 50,\n  \"notes\": \"Test platelet incubator with agitation\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "10.2 Get Storage Locations",
+					"item": [
+						{
+							"name": "Get All Storage Locations",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage?page=0&size=20&sortBy=locationCode&sortDir=ASC",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sortBy",
+											"value": "locationCode"
+										},
+										{
+											"key": "sortDir",
+											"value": "ASC"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Storage Location by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Storage Locations by Type",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/type/REFRIGERATOR",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "type", "REFRIGERATOR"]
+								},
+								"description": "Types: REFRIGERATOR, FREEZER, PLATELET_INCUBATOR, ROOM_TEMP"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Storage Locations by Status",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/status/OPERATIONAL",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "status", "OPERATIONAL"]
+								},
+								"description": "Status: OPERATIONAL, MAINTENANCE, FAULTY"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Available Capacity",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/capacity",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "capacity"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "10.3 Update Storage Location",
+					"item": [
+						{
+							"name": "Update Storage Location",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"locationCode\": \"REF-01\",\n  \"locationName\": \"Refrigerator 1 - Updated\",\n  \"locationType\": \"REFRIGERATOR\",\n  \"temperatureMin\": 2.00,\n  \"temperatureMax\": 6.00,\n  \"capacityUnits\": 120,\n  \"notes\": \"Capacity increased after maintenance\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Equipment Status",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/status?status=MAINTENANCE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "status"],
+									"query": [
+										{
+											"key": "status",
+											"value": "MAINTENANCE",
+											"description": "OPERATIONAL, MAINTENANCE, FAULTY"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Storage Location",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "10.4 Storage Dashboard",
+					"item": [
+						{
+							"name": "Get Storage Dashboard",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/dashboard",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "dashboard"]
+								},
+								"description": "Get comprehensive storage dashboard with metrics, capacity, temperature deviations"
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 5: Storage location management with capacity tracking and equipment status monitoring"
+		},
+		{
+			"name": "11. Temperature Monitoring (Phase 5)",
+			"item": [
+				{
+					"name": "11.1 Record Temperature",
+					"item": [
+						{
+							"name": "Record Normal Temperature",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('temp_log_id', jsonData.data.tempLogId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"recordedTemperature\": 4.00,\n  \"notes\": \"Regular temperature check\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/temperature",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "temperature"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Record Temperature - Above Max (Deviation)",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"recordedTemperature\": 8.50,\n  \"notes\": \"ALERT: Temperature above maximum threshold!\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/temperature",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "temperature"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Record Temperature - Below Min (Deviation)",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"recordedTemperature\": 0.50,\n  \"notes\": \"ALERT: Temperature below minimum threshold!\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/temperature",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "temperature"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "11.2 Get Temperature Logs",
+					"item": [
+						{
+							"name": "Get Temperature Logs for Location",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/temperature?page=0&size=50",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "temperature"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "50"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Latest Temperature Logs",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/temperature/latest?limit=10",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "temperature", "latest"],
+									"query": [
+										{
+											"key": "limit",
+											"value": "10"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Recent Temperature Logs (All Locations)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/temperature/recent?limit=50",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "temperature", "recent"],
+									"query": [
+										{
+											"key": "limit",
+											"value": "50"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "11.3 Temperature Deviations",
+					"item": [
+						{
+							"name": "Get Temperature Deviations by Date Range",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/temperature/deviations?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "temperature", "deviations"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Deviations Today",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/temperature/deviations/today",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "temperature", "deviations", "today"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Deviations This Week",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/temperature/deviations/week",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "temperature", "deviations", "week"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 5: Temperature monitoring with automatic deviation detection and alert generation"
+		},
+		{
+			"name": "12. Storage Assignment (Phase 5)",
+			"item": [
+				{
+					"name": "12.1 Assign to Storage",
+					"item": [
+						{
+							"name": "Assign Blood Unit to Storage",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"itemId\": {{blood_unit_id}},\n  \"itemType\": \"BLOOD_UNIT\",\n  \"storageLocationId\": {{storage_location_id}},\n  \"notes\": \"Assigned to refrigerator after testing\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/assign",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "assign"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Assign Component to Storage",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"itemId\": {{component_id}},\n  \"itemType\": \"COMPONENT\",\n  \"storageLocationId\": {{storage_location_id}},\n  \"notes\": \"PRBC component assigned to refrigerator\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/assign",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "assign"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "12.2 Storage Operations",
+					"item": [
+						{
+							"name": "Remove from Storage",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/assign?itemId={{blood_unit_id}}&itemType=BLOOD_UNIT",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "assign"],
+									"query": [
+										{
+											"key": "itemId",
+											"value": "{{blood_unit_id}}"
+										},
+										{
+											"key": "itemType",
+											"value": "BLOOD_UNIT"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Move to New Storage",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/move?itemId={{blood_unit_id}}&itemType=BLOOD_UNIT&newLocationId=2",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "move"],
+									"query": [
+										{
+											"key": "itemId",
+											"value": "{{blood_unit_id}}"
+										},
+										{
+											"key": "itemType",
+											"value": "BLOOD_UNIT"
+										},
+										{
+											"key": "newLocationId",
+											"value": "2"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Items in Storage",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/items",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "items"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Storage for Item",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/item?itemId={{blood_unit_id}}&itemType=BLOOD_UNIT",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "item"],
+									"query": [
+										{
+											"key": "itemId",
+											"value": "{{blood_unit_id}}"
+										},
+										{
+											"key": "itemType",
+											"value": "BLOOD_UNIT"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "12.3 Storage Recommendations",
+					"item": [
+						{
+							"name": "Recommend Storage for Whole Blood",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/recommend?componentType=WHOLE_BLOOD&bloodGroup=O_POSITIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "recommend"],
+									"query": [
+										{
+											"key": "componentType",
+											"value": "WHOLE_BLOOD"
+										},
+										{
+											"key": "bloodGroup",
+											"value": "O_POSITIVE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Recommend Storage for PRBC",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/recommend?componentType=PRBC&bloodGroup=A_NEGATIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "recommend"],
+									"query": [
+										{
+											"key": "componentType",
+											"value": "PRBC"
+										},
+										{
+											"key": "bloodGroup",
+											"value": "A_NEGATIVE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Recommend Storage for FFP",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/recommend?componentType=FFP&bloodGroup=B_POSITIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "recommend"],
+									"query": [
+										{
+											"key": "componentType",
+											"value": "FFP"
+										},
+										{
+											"key": "bloodGroup",
+											"value": "B_POSITIVE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Recommend Storage for Platelets",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/recommend?componentType=PLATELETS&bloodGroup=AB_POSITIVE",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "recommend"],
+									"query": [
+										{
+											"key": "componentType",
+											"value": "PLATELETS"
+										},
+										{
+											"key": "bloodGroup",
+											"value": "AB_POSITIVE"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Validate Storage Assignment",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/validate?locationId={{storage_location_id}}&componentType=PRBC",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "validate"],
+									"query": [
+										{
+											"key": "locationId",
+											"value": "{{storage_location_id}}"
+										},
+										{
+											"key": "componentType",
+											"value": "PRBC"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Check Capacity Available",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/storage/{{storage_location_id}}/capacity/check",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "storage", "{{storage_location_id}}", "capacity", "check"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"description": "Phase 5: Storage assignment with automatic occupancy tracking, recommendations, and validation"
+		},
+		{
+			"name": "13. Wastage Management (Phase 6)",
+			"item": [
+				{
+					"name": "13.1 Record Wastage",
+					"item": [
+						{
+							"name": "Record Wastage - Blood Unit (Expired)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200 || pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.wastageId) {",
+											"        pm.collectionVariables.set('wastage_id', jsonData.data.wastageId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodUnitId\": {{blood_unit_id}},\n  \"wastageReason\": \"EXPIRED\",\n  \"wastageDate\": \"2026-03-21\",\n  \"disposalMethod\": \"Incineration\",\n  \"disposalDate\": \"2026-03-22\",\n  \"quantityMl\": 450,\n  \"costValue\": 500.00,\n  \"notes\": \"Blood unit expired - disposed as per protocol\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage"]
+								},
+								"description": "Record wastage for an expired blood unit"
+							},
+							"response": []
+						},
+						{
+							"name": "Record Wastage - Component (Expired)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"componentId\": {{component_id}},\n  \"wastageReason\": \"EXPIRED\",\n  \"wastageDate\": \"2026-03-21\",\n  \"disposalMethod\": \"Incineration\",\n  \"disposalDate\": \"2026-03-22\",\n  \"quantityMl\": 250,\n  \"costValue\": 400.00,\n  \"notes\": \"PRBC component expired\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage"]
+								},
+								"description": "Record wastage for an expired blood component"
+							},
+							"response": []
+						},
+						{
+							"name": "Record Wastage - Contaminated",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodUnitId\": 2,\n  \"wastageReason\": \"CONTAMINATED\",\n  \"wastageDate\": \"2026-03-21\",\n  \"disposalMethod\": \"Incineration\",\n  \"disposalDate\": \"2026-03-22\",\n  \"quantityMl\": 450,\n  \"notes\": \"Bacterial contamination detected\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage"]
+								},
+								"description": "Record wastage for contaminated blood unit"
+							},
+							"response": []
+						},
+						{
+							"name": "Record Wastage - Temperature Deviation",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"componentId\": 2,\n  \"wastageReason\": \"TEMPERATURE_DEVIATION\",\n  \"wastageDate\": \"2026-03-21\",\n  \"disposalMethod\": \"Incineration\",\n  \"disposalDate\": \"2026-03-22\",\n  \"quantityMl\": 50,\n  \"notes\": \"Platelet incubator temperature exceeded limits\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage"]
+								},
+								"description": "Record wastage due to temperature deviation"
+							},
+							"response": []
+						}
+					],
+					"description": "Record wastage for blood units and components with various reasons"
+				},
+				{
+					"name": "13.2 Get Wastage Records",
+					"item": [
+						{
+							"name": "Get All Wastage Records (Paginated)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage?page=0&size=20&sortBy=wastageDate&sortDir=DESC",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sortBy",
+											"value": "wastageDate"
+										},
+										{
+											"key": "sortDir",
+											"value": "DESC"
+										}
+									]
+								},
+								"description": "Get all wastage records with pagination and sorting"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage Records by Reason",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage?reason=EXPIRED&page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage"],
+									"query": [
+										{
+											"key": "reason",
+											"value": "EXPIRED"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Filter wastage records by reason"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage Records by Date Range",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage?startDate=2026-03-01&endDate=2026-03-31&page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Filter wastage records by date range"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage Record by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/{{wastage_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "{{wastage_id}}"]
+								},
+								"description": "Get a specific wastage record by ID"
+							},
+							"response": []
+						}
+					],
+					"description": "Retrieve wastage records with filtering and pagination"
+				},
+				{
+					"name": "13.3 Update Wastage",
+					"item": [
+						{
+							"name": "Update Wastage Record",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodUnitId\": {{blood_unit_id}},\n  \"wastageReason\": \"EXPIRED\",\n  \"wastageDate\": \"2026-03-21\",\n  \"disposalMethod\": \"Incineration\",\n  \"disposalDate\": \"2026-03-22\",\n  \"quantityMl\": 450,\n  \"costValue\": 500.00,\n  \"notes\": \"Updated notes - Blood unit expired and disposed properly\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/{{wastage_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "{{wastage_id}}"]
+								},
+								"description": "Update an existing wastage record"
+							},
+							"response": []
+						}
+					],
+					"description": "Update wastage record details"
+				},
+				{
+					"name": "13.4 Wastage Analytics",
+					"item": [
+						{
+							"name": "Get Wastage Analytics Dashboard",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/analytics?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "analytics"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get comprehensive wastage analytics for a date range"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage Analytics - Last 7 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/analytics?startDate=2026-03-14&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "analytics"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-14"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get wastage analytics for the last 7 days"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage Analytics - Last 30 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/analytics?startDate=2026-02-20&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "analytics"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-02-20"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get wastage analytics for the last 30 days"
+							},
+							"response": []
+						}
+					],
+					"description": "Comprehensive wastage analytics and statistics"
+				},
+				{
+					"name": "13.5 Wastage by Reason",
+					"item": [
+						{
+							"name": "Get Wastage Grouped by Reason",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/by-reason?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "by-reason"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get wastage statistics grouped by reason"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage by Reason - Last 7 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/by-reason?startDate=2026-03-14&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "by-reason"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-14"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get wastage by reason for the last 7 days"
+							},
+							"response": []
+						}
+					],
+					"description": "Wastage analysis grouped by reason (EXPIRED, CONTAMINATED, etc.)"
+				},
+				{
+					"name": "13.6 Wastage by Blood Group",
+					"item": [
+						{
+							"name": "Get Wastage Grouped by Blood Group",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/by-blood-group?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "by-blood-group"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get wastage statistics grouped by blood group"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage by Blood Group - Last 30 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/by-blood-group?startDate=2026-02-20&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "by-blood-group"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-02-20"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get wastage by blood group for the last 30 days"
+							},
+							"response": []
+						}
+					],
+					"description": "Wastage analysis grouped by blood group (A+, B+, O-, etc.)"
+				},
+				{
+					"name": "13.7 Wastage by Component Type",
+					"item": [
+						{
+							"name": "Get Wastage Grouped by Component Type",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/by-component?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "by-component"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get wastage statistics grouped by component type"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage by Component - Last 3 Months",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/by-component?startDate=2026-01-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "by-component"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-01-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get wastage by component for the last 3 months"
+							},
+							"response": []
+						}
+					],
+					"description": "Wastage analysis grouped by component type (PRBC, Platelets, etc.)"
+				},
+				{
+					"name": "13.8 Wastage Trends",
+					"item": [
+						{
+							"name": "Get Wastage Trends (Monthly)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/trends?startDate=2026-01-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "trends"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-01-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get wastage trends over time (monthly aggregation)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Wastage Trends - Last 6 Months",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/trends?startDate=2025-10-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "trends"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2025-10-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get wastage trends for the last 6 months"
+							},
+							"response": []
+						}
+					],
+					"description": "Wastage trends over time for identifying patterns"
+				},
+				{
+					"name": "13.9 Wastage Cost Analysis",
+					"item": [
+						{
+							"name": "Get Total Wastage Cost",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/total-cost?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "total-cost"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get total wastage cost for a date range"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Total Wastage Cost - Last 7 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/total-cost?startDate=2026-03-14&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "total-cost"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-14"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get total wastage cost for the last 7 days"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Total Wastage Cost - Last 30 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/wastage/total-cost?startDate=2026-02-20&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "wastage", "total-cost"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-02-20"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get total wastage cost for the last 30 days"
+							},
+							"response": []
+						}
+					],
+					"description": "Financial impact analysis of wastage"
+				}
+			],
+			"description": "Phase 6: Wastage management with comprehensive tracking, analytics, and cost analysis"
+		},
+		{
+			"name": "14. Blood Transfer Management (Phase 7)",
+			"item": [
+				{
+					"name": "14.1 Create Transfer",
+					"item": [
+						{
+							"name": "Create Outgoing Transfer - Blood Units",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.transferId) {",
+											"        pm.collectionVariables.set('transfer_id', jsonData.data.transferId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"transferType\": \"OUTGOING\",\n  \"sourceBloodBank\": \"Mumbai Central Blood Bank\",\n  \"destinationBloodBank\": \"Pune City Blood Bank\",\n  \"transferDate\": \"2026-03-23\",\n  \"transferTime\": \"10:00:00\",\n  \"transportConditions\": \"Temperature controlled vehicle, 2-6°C maintained\",\n  \"notes\": \"Urgent transfer for emergency requirement\",\n  \"transferItems\": [\n    {\n      \"bloodUnitId\": {{blood_unit_id}},\n      \"quantity\": 1,\n      \"notes\": \"O+ Whole Blood unit\"\n    }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers"]
+								},
+								"description": "Create outgoing transfer with blood units"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Outgoing Transfer - Components",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"transferType\": \"OUTGOING\",\n  \"sourceBloodBank\": \"Mumbai Central Blood Bank\",\n  \"destinationBloodBank\": \"Nashik Blood Bank\",\n  \"transferDate\": \"2026-03-23\",\n  \"transferTime\": \"14:00:00\",\n  \"transportConditions\": \"Refrigerated transport, GPS tracked\",\n  \"notes\": \"Regular scheduled transfer\",\n  \"transferItems\": [\n    {\n      \"componentId\": {{component_id}},\n      \"quantity\": 1,\n      \"notes\": \"PRBC component\"\n    }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers"]
+								},
+								"description": "Create outgoing transfer with components"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Incoming Transfer",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"transferType\": \"INCOMING\",\n  \"sourceBloodBank\": \"Delhi Blood Bank\",\n  \"destinationBloodBank\": \"Mumbai Central Blood Bank\",\n  \"transferDate\": \"2026-03-23\",\n  \"transferTime\": \"08:00:00\",\n  \"transportConditions\": \"Air cargo, temperature monitored\",\n  \"notes\": \"Expected delivery from Delhi\",\n  \"transferItems\": [\n    {\n      \"bloodUnitId\": 3,\n      \"quantity\": 1,\n      \"notes\": \"O- Whole Blood unit\"\n    }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers"]
+								},
+								"description": "Create incoming transfer"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Mixed Transfer (Units + Components)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"transferType\": \"OUTGOING\",\n  \"sourceBloodBank\": \"Mumbai Central Blood Bank\",\n  \"destinationBloodBank\": \"Thane Blood Bank\",\n  \"transferDate\": \"2026-03-24\",\n  \"transferTime\": \"11:00:00\",\n  \"transportConditions\": \"Standard transport with temperature monitoring\",\n  \"notes\": \"Mixed transfer - units and components\",\n  \"transferItems\": [\n    {\n      \"bloodUnitId\": 4,\n      \"quantity\": 1,\n      \"notes\": \"B+ Whole Blood unit\"\n    },\n    {\n      \"componentId\": 3,\n      \"quantity\": 1,\n      \"notes\": \"Platelets component\"\n    }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers"]
+								},
+								"description": "Create transfer with both blood units and components"
+							},
+							"response": []
+						}
+					],
+					"description": "Create blood transfers between blood banks"
+				},
+				{
+					"name": "14.2 Get Transfers",
+					"item": [
+						{
+							"name": "Get All Transfers (Paginated)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers?page=0&size=20&sortBy=transferDate&sortDir=DESC",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sortBy",
+											"value": "transferDate"
+										},
+										{
+											"key": "sortDir",
+											"value": "DESC"
+										}
+									]
+								},
+								"description": "Get all transfers with pagination"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Transfer by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/{{transfer_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "{{transfer_id}}"]
+								},
+								"description": "Get specific transfer details"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Transfers by Type - Outgoing",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/type/OUTGOING?page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "type", "OUTGOING"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Get all outgoing transfers"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Transfers by Type - Incoming",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/type/INCOMING?page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "type", "INCOMING"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Get all incoming transfers"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Transfers by Status - Pending",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/status/PENDING?page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "status", "PENDING"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Get pending transfers"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Transfers by Status - In Transit",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/status/IN_TRANSIT?page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "status", "IN_TRANSIT"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Get in-transit transfers"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Transfers by Date Range",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/date-range?startDate=2026-03-01&endDate=2026-03-31&page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "date-range"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Get transfers within date range"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Outgoing Transfers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/outgoing?page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "outgoing"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Get all outgoing transfers"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Incoming Transfers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/incoming?page=0&size=20",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "incoming"],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Get all incoming transfers"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Pending Transfers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/pending",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "pending"]
+								},
+								"description": "Get all pending transfers (not paginated)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get In-Transit Transfers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/in-transit",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "in-transit"]
+								},
+								"description": "Get all in-transit transfers (not paginated)"
+							},
+							"response": []
+						}
+					],
+					"description": "Retrieve transfer records with various filters"
+				},
+				{
+					"name": "14.3 Update Transfer Status",
+					"item": [
+						{
+							"name": "Update Status to IN_TRANSIT",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"IN_TRANSIT\",\n  \"notes\": \"Transfer dispatched, vehicle departed at 10:15 AM\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/{{transfer_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "{{transfer_id}}", "status"]
+								},
+								"description": "Mark transfer as in transit"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Status to REJECTED",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"REJECTED\",\n  \"notes\": \"Temperature deviation detected during transport\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/{{transfer_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "{{transfer_id}}", "status"]
+								},
+								"description": "Reject transfer"
+							},
+							"response": []
+						}
+					],
+					"description": "Update transfer status (PENDING → IN_TRANSIT → RECEIVED/REJECTED)"
+				},
+				{
+					"name": "14.4 Receive Transfer",
+					"item": [
+						{
+							"name": "Receive Transfer - Good Condition",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"receivedDate\": \"2026-03-23\",\n  \"itemConditions\": [\n    {\n      \"transferItemId\": {{transfer_item_id}},\n      \"conditionOnReceipt\": \"Good condition, temperature maintained\",\n      \"notes\": \"Blood unit in excellent condition\"\n    }\n  ],\n  \"notes\": \"All items received in good condition, temperature logs verified\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/{{transfer_id}}/receive",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "{{transfer_id}}", "receive"]
+								},
+								"description": "Receive transfer with item conditions"
+							},
+							"response": []
+						},
+						{
+							"name": "Receive Transfer - With Issues",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"receivedDate\": \"2026-03-23\",\n  \"itemConditions\": [\n    {\n      \"transferItemId\": 1,\n      \"conditionOnReceipt\": \"Minor temperature deviation\",\n      \"notes\": \"Temperature was 8°C for 10 minutes during transport\"\n    },\n    {\n      \"transferItemId\": 2,\n      \"conditionOnReceipt\": \"Good condition\",\n      \"notes\": \"No issues\"\n    }\n  ],\n  \"notes\": \"One item had minor temperature deviation, quality check recommended\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/{{transfer_id}}/receive",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "{{transfer_id}}", "receive"]
+								},
+								"description": "Receive transfer with some items having issues"
+							},
+							"response": []
+						}
+					],
+					"description": "Receive and inspect transferred items"
+				},
+				{
+					"name": "14.5 Transfer Statistics",
+					"item": [
+						{
+							"name": "Get Transfer Statistics",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/transfers/statistics",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "transfers", "statistics"]
+								},
+								"description": "Get comprehensive transfer statistics"
+							},
+							"response": []
+						}
+					],
+					"description": "Transfer analytics and statistics"
+				}
+			],
+			"description": "Phase 7: Blood transfer management for inter-blood bank transfers with status tracking and receiving process"
+		},
+		{
+			"name": "15. Reports & Analytics (Phase 8)",
+			"item": [
+				{
+					"name": "15.1 Daily Reports",
+					"item": [
+						{
+							"name": "Get Daily Collection Report - Today",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/daily-collection",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "daily-collection"]
+								},
+								"description": "Get daily collection report for today"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Daily Collection Report - Specific Date",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/daily-collection?reportDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "daily-collection"],
+									"query": [
+										{
+											"key": "reportDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get daily collection report for specific date"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Daily Issue Report - Today",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/daily-issue",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "daily-issue"]
+								},
+								"description": "Get daily issue report for today"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Daily Issue Report - Specific Date",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/daily-issue?reportDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "daily-issue"],
+									"query": [
+										{
+											"key": "reportDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get daily issue report for specific date"
+							},
+							"response": []
+						}
+					],
+					"description": "Daily collection and issue reports"
+				},
+				{
+					"name": "15.2 Stock Summary Report",
+					"item": [
+						{
+							"name": "Get Stock Summary Report",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/stock-summary",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "stock-summary"]
+								},
+								"description": "Get current stock summary with low stock and expiring items"
+							},
+							"response": []
+						}
+					],
+					"description": "Current stock summary with alerts"
+				},
+				{
+					"name": "15.3 Utilization Report",
+					"item": [
+						{
+							"name": "Get Utilization Report - This Month",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/utilization?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "utilization"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get utilization report for current month"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Utilization Report - Last 7 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/utilization?startDate=2026-03-14&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "utilization"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-14"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get utilization report for last 7 days"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Utilization Report - Last 30 Days",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/utilization?startDate=2026-02-20&endDate=2026-03-21",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "utilization"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-02-20"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										}
+									]
+								},
+								"description": "Get utilization report for last 30 days"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Utilization Report - Last 3 Months",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/utilization?startDate=2026-01-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "utilization"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-01-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Get utilization report for last 3 months"
+							},
+							"response": []
+						}
+					],
+					"description": "Blood utilization and wastage rate analysis"
+				},
+				{
+					"name": "15.4 Trend Analysis",
+					"item": [
+						{
+							"name": "Get Trend Analysis - Monthly (Last 3 Months)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/trends?startDate=2026-01-01&endDate=2026-03-31&period=MONTHLY",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "trends"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-01-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										},
+										{
+											"key": "period",
+											"value": "MONTHLY"
+										}
+									]
+								},
+								"description": "Get monthly trend analysis for last 3 months"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Trend Analysis - Monthly (Last 6 Months)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/trends?startDate=2025-10-01&endDate=2026-03-31&period=MONTHLY",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "trends"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2025-10-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										},
+										{
+											"key": "period",
+											"value": "MONTHLY"
+										}
+									]
+								},
+								"description": "Get monthly trend analysis for last 6 months"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Trend Analysis - Daily (Last 7 Days)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/trends?startDate=2026-03-14&endDate=2026-03-21&period=DAILY",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "trends"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-14"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										},
+										{
+											"key": "period",
+											"value": "DAILY"
+										}
+									]
+								},
+								"description": "Get daily trend analysis for last 7 days"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Trend Analysis - Daily (Last 30 Days)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/trends?startDate=2026-02-20&endDate=2026-03-21&period=DAILY",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "trends"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-02-20"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-21"
+										},
+										{
+											"key": "period",
+											"value": "DAILY"
+										}
+									]
+								},
+								"description": "Get daily trend analysis for last 30 days"
+							},
+							"response": []
+						}
+					],
+					"description": "Collection, issue, wastage, and stock trends over time"
+				},
+				{
+					"name": "15.5 Wastage Report",
+					"item": [
+						{
+							"name": "Get Wastage Report (Redirect)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reports/wastage?startDate=2026-03-01&endDate=2026-03-31",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reports", "wastage"],
+									"query": [
+										{
+											"key": "startDate",
+											"value": "2026-03-01"
+										},
+										{
+											"key": "endDate",
+											"value": "2026-03-31"
+										}
+									]
+								},
+								"description": "Redirects to wastage analytics endpoint"
+							},
+							"response": []
+						}
+					],
+					"description": "Wastage report (redirects to Phase 6 wastage analytics)"
+				}
+			],
+			"description": "Phase 8: Reports & Analytics with daily reports, stock summary, utilization analysis, and trend analysis"
+		},
+		{
+			"name": "16. Hospital Management",
+			"item": [
+				{
+					"name": "16.1 Hospital CRUD",
+					"item": [
+						{
+							"name": "Create Hospital",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200 || pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.hospitalId) {",
+											"        pm.collectionVariables.set('hospital_id', jsonData.data.hospitalId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": 1,\n  \"hospitalName\": \"Test City Hospital\",\n  \"contactPerson\": \"Dr. John Doe\",\n  \"phone\": \"9876543210\",\n  \"address\": \"123 Hospital Street, Mumbai, Maharashtra - 400001\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/createHospital",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "createHospital"]
+								},
+								"description": "Create a new hospital (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Hospitals",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/getAllHospitals",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "getAllHospitals"]
+								},
+								"description": "Get all hospitals (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Hospital by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/getById/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "getById", "{{hospital_id}}"]
+								},
+								"description": "Get hospital by ID (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get My Hospital",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/my-hospital",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "my-hospital"]
+								},
+								"description": "Get current user's hospital (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Hospital",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"userId\": 1,\n  \"hospitalName\": \"Updated City Hospital\",\n  \"contactPerson\": \"Dr. Jane Smith\",\n  \"phone\": \"9876543211\",\n  \"address\": \"456 Updated Street, Mumbai, Maharashtra - 400002\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/updateHospital/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "updateHospital", "{{hospital_id}}"]
+								},
+								"description": "Update hospital details (Admin/Blood Bank only)"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Hospital",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospitals/deleteHospitalData/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospitals", "deleteHospitalData", "{{hospital_id}}"]
+								},
+								"description": "Delete hospital (Admin only)"
+							},
+							"response": []
+						}
+					],
+					"description": "Hospital CRUD operations"
+				}
+			],
+			"description": "Hospital management endpoints for managing hospital records"
+		},
+		{
+			"name": "17. Blood Request & Payment Service",
+			"item": [
+				{
+					"name": "17.1 Hospital Blood Requests",
+					"item": [
+						{
+							"name": "Create Blood Request",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200 || pm.response.code === 201) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.requestId) {",
+											"        pm.collectionVariables.set('request_id', jsonData.data.requestId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"bloodGroup\": \"O+\",\n  \"unitsRequested\": 3,\n  \"urgency\": \"URGENT\",\n  \"patientName\": \"John Doe\",\n  \"reason\": \"Emergency surgery\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospital/request",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "request"]
+								},
+								"description": "Hospital creates blood request (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Hospital Orders",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/orders/{{hospital_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "orders", "{{hospital_id}}"]
+								},
+								"description": "Get all orders for a hospital (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Request by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/request/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "request", "{{request_id}}"]
+								},
+								"description": "Get blood request details"
+							},
+							"response": []
+						}
+					],
+					"description": "Hospital blood request operations"
+				},
+				{
+					"name": "17.2 Blood Bank Request Management",
+					"item": [
+						{
+							"name": "Get Waiting Requests",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/requests",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "requests"]
+								},
+								"description": "Get requests waiting for approval (Blood Bank role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Requests",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/all-requests",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "all-requests"]
+								},
+								"description": "Get all blood requests (Blood Bank role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Approve Request",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/approve/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "approve", "{{request_id}}"]
+								},
+								"description": "Approve blood request (Blood Bank role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Reject Request",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"reason\": \"Insufficient stock\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bloodbank/reject/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bloodbank", "reject", "{{request_id}}"]
+								},
+								"description": "Reject blood request (Blood Bank role)"
+							},
+							"response": []
+						}
+					],
+					"description": "Blood bank request approval/rejection"
+				},
+				{
+					"name": "17.3 Payment Processing",
+					"item": [
+						{
+							"name": "Create Payment Order",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/pay/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "pay", "{{request_id}}"]
+								},
+								"description": "Create payment for approved request (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Razorpay Order",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    var jsonData = pm.response.json();",
+											"    if (jsonData.data && jsonData.data.razorpayOrderId) {",
+											"        pm.collectionVariables.set('razorpay_order_id', jsonData.data.razorpayOrderId);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/razorpay/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "razorpay", "{{request_id}}"]
+								},
+								"description": "Create Razorpay order for payment (Hospital role)"
+							},
+							"response": []
+						},
+						{
+							"name": "Payment Success Callback",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"razorpayOrderId\": \"{{razorpay_order_id}}\",\n  \"razorpayPaymentId\": \"pay_test123456\",\n  \"razorpaySignature\": \"signature_test\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/hospital/payment-success",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "payment-success"]
+								},
+								"description": "Handle payment success callback from Razorpay"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Payment by Request ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/payment/request/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "payment", "request", "{{request_id}}"]
+								},
+								"description": "Get payment details for a request"
+							},
+							"response": []
+						}
+					],
+					"description": "Payment processing with Razorpay integration"
+				},
+				{
+					"name": "17.4 Order Completion",
+					"item": [
+						{
+							"name": "Complete Order",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/hospital/complete/{{request_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "hospital", "complete", "{{request_id}}"]
+								},
+								"description": "Complete order and issue blood (Hospital role)"
+							},
+							"response": []
+						}
+					],
+					"description": "Order completion and blood issuance"
+				}
+			],
+			"description": "Blood request and payment service with Razorpay integration"
+		},
+		{
+			"name": "18. Password Reset",
+			"item": [
+				{
+					"name": "Request Password Reset",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"test.user@bbms.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password"]
+						},
+						"description": "Request password reset email"
+					},
+					"response": []
+				},
+				{
+					"name": "Validate Reset Token",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password/validate?token=reset_token_here",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password", "validate"],
+							"query": [
+								{
+									"key": "token",
+									"value": "reset_token_here"
+								}
+							]
+						},
+						"description": "Validate password reset token"
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"reset_token_here\",\n  \"newPassword\": \"newPassword123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password/reset",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "forgot-password", "reset"]
+						},
+						"description": "Reset password with token"
+					},
+					"response": []
+				}
+			],
+			"description": "Password reset functionality with email verification"
+		}
+	]
+}

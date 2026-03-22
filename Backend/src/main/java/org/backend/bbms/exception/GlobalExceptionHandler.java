@@ -2,6 +2,7 @@ package org.backend.bbms.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -54,6 +55,43 @@ public class GlobalExceptionHandler {
                 .path(request.getRequestURI())
                 .build();
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+        
+        String message = "Data integrity violation occurred";
+        
+        // Extract user-friendly message from the exception
+        if (ex.getMessage() != null) {
+            String exMessage = ex.getMessage().toLowerCase();
+            
+            if (exMessage.contains("duplicate entry") && exMessage.contains("email")) {
+                message = "Email address already exists. Please use a different email.";
+            } else if (exMessage.contains("duplicate entry") && exMessage.contains("username")) {
+                message = "Username already exists. Please choose a different username.";
+            } else if (exMessage.contains("duplicate entry") && exMessage.contains("phone")) {
+                message = "Phone number already exists. Please use a different phone number.";
+            } else if (exMessage.contains("duplicate entry")) {
+                message = "This record already exists in the system.";
+            } else if (exMessage.contains("foreign key constraint")) {
+                message = "Cannot perform this operation due to related data constraints.";
+            } else if (exMessage.contains("cannot be null")) {
+                message = "Required field is missing. Please provide all required information.";
+            }
+        }
+        
+        log.warn("Data integrity violation: {}", message);
+        
+        ErrorResponse error = ErrorResponse.builder()
+                .success(false)
+                .message(message)
+                .timestamp(LocalDateTime.now())
+                .path(request.getRequestURI())
+                .build();
+        
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(Exception.class)

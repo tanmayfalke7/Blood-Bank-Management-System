@@ -19,55 +19,52 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long expiration;
 
-    // 🔥 NEW: Reset token expiry (5 min)
-    private final long RESET_TOKEN_EXPIRATION = 5 * 60 * 1000;
+    // Password reset token expiry (5 minutes)
+    private static final long RESET_TOKEN_EXPIRATION = 5 * 60 * 1000;
 
     private Key getKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    // =========================
-    // 1. Normal Login Token
-    // =========================
+    /**
+     * Generate authentication token for user login
+     */
     public String generateToken(User user) {
-
         return Jwts.builder()
                 .setSubject(user.getUsername())
                 .claim("role", user.getRoles().name())
-                .claim("type", "AUTH") // normal token
+                .claim("type", "AUTH") // Authentication token
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getKey())
                 .compact();
     }
 
-    // =========================
-    // 2. Password Reset Token
-    // =========================
+    /**
+     * Generate password reset token
+     * Valid for 5 minutes only
+     */
     public String generatePasswordResetToken(User user) {
-
         return Jwts.builder()
                 .setSubject(user.getUsername())
-                .claim("type", "PASSWORD_RESET") // 🔥 important
+                .claim("type", "PASSWORD_RESET") // Password reset token
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + RESET_TOKEN_EXPIRATION))
                 .signWith(getKey())
                 .compact();
     }
 
-    // =========================
-    // 3. Extract Username
-    // =========================
+    /**
+     * Extract username from token
+     */
     public String extractUsername(String token) {
-
         return getClaims(token).getSubject();
     }
 
-    // =========================
-    // 4. Validate Token
-    // =========================
+    /**
+     * Validate token (check signature and expiration)
+     */
     public boolean validateToken(String token) {
-
         try {
             getClaims(token);
             return true;
@@ -76,22 +73,36 @@ public class JwtUtil {
         }
     }
 
-    // =========================
-    // 5. Check Reset Token
-    // =========================
+    /**
+     * Check if token is a password reset token
+     */
     public boolean isPasswordResetToken(String token) {
-
-        Claims claims = getClaims(token);
-        String type = claims.get("type", String.class);
-
-        return "PASSWORD_RESET".equals(type);
+        try {
+            Claims claims = getClaims(token);
+            String type = claims.get("type", String.class);
+            return "PASSWORD_RESET".equals(type);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    // =========================
-    // 6. Common Claims Method
-    // =========================
-    private Claims getClaims(String token) {
+    /**
+     * Check if token is an authentication token
+     */
+    public boolean isAuthToken(String token) {
+        try {
+            Claims claims = getClaims(token);
+            String type = claims.get("type", String.class);
+            return "AUTH".equals(type) || type == null; // null for backward compatibility
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
+    /**
+     * Get claims from token
+     */
+    private Claims getClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())
                 .build()
