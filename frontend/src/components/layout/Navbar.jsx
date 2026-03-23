@@ -19,12 +19,12 @@ const Navbar = () => {
 
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-16">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link to="/" className="flex flex-shrink-0 items-center gap-2">
-              <Droplet className="h-8 w-8 text-primary fill-primary" />
-              <span className="font-bold text-xl text-gray-900">BloodBankMS</span>
+              <img src="/logo.png" alt="RedCatalyst Logo" className="h-8 w-8 object-contain" />
+              <span className="font-bold text-xl text-gray-900">RedCatalyst</span>
             </Link>
           </div>
 

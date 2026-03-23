@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { User, Mail, Phone, Lock, Hash, Activity } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
@@ -15,6 +16,9 @@ const SignUpPage = () => {
   });
 
   const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState({ type: '', text: '' });
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const validatePassword = (pass) => {
     let strength = 0;
@@ -27,8 +31,9 @@ const SignUpPage = () => {
 
   const passStrength = validatePassword(formData.password);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage({ type: '', text: '' });
     const newErrors = {};
     if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
@@ -37,19 +42,53 @@ const SignUpPage = () => {
       setErrors(newErrors);
       return;
     }
-    console.log('Register attempt:', formData);
+
+    setIsLoading(true);
+    try {
+      // Map formData to the expected backend User object
+      const payload = {
+        username: formData.email.split('@')[0], // Generate a simple username
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
+        roles: formData.role.toUpperCase() === 'HOSPITAL STAFF' ? 'HOSPITAL' : formData.role.toUpperCase(),
+        active: true
+      };
+
+      await axios.post('http://localhost:8081/api/auth/register', payload);
+      setMessage({ type: 'success', text: 'Registration successful! Redirecting to login...' });
+      
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
+      
+    } catch (error) {
+      console.error(error);
+      if (!error.response) {
+        setMessage({ type: 'error', text: 'Network error: Unable to reach the server. Please ensure the backend is running.' });
+      } else {
+        setMessage({ type: 'error', text: error.response.data?.message || error.response.data?.error || 'Registration failed due to invalid data.' });
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-secondary">
-      <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+      <div className="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
         <div className="bg-primary px-8 py-6 text-center">
           <Activity className="w-12 h-12 text-white mx-auto mb-2 opacity-90" />
           <h2 className="text-3xl font-extrabold text-white">Create Your Account</h2>
-          <p className="mt-2 text-highlight">Register to access the Blood Bank Management System</p>
+          <p className="mt-2 text-highlight">Register to access RedCatalyst Management System</p>
         </div>
 
         <div className="p-8 sm:p-10">
+          {message.text && (
+            <div className={`mb-6 p-4 rounded-md ${message.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+              {message.text}
+            </div>
+          )}
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
               <Input
@@ -150,8 +189,8 @@ const SignUpPage = () => {
               />
             </div>
 
-            <Button type="submit" variant="primary" fullWidth size="lg" className="mt-8">
-              Create Account
+            <Button type="submit" variant="primary" fullWidth size="lg" className="mt-8" disabled={isLoading}>
+              {isLoading ? 'Creating Account...' : 'Create Account'}
             </Button>
           </form>
 
