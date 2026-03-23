@@ -130,7 +130,9 @@ public class SecurityConfig {
         // Allowed origins - Configure based on environment
         // In production, specify exact domains
         configuration.setAllowedOrigins(Arrays.asList(
-                "http://localhost:3000",  // React dev server
+                "http://localhost:3000",  // React dev server (CRA)
+                "http://localhost:5173",  // Vite React dev server
+                "http://127.0.0.1:5173",  // Vite local IP
                 "http://localhost:4200",  // Angular dev server
                 "https://bloodbank.example.com"  // Production domain
         ));

@@ -1,27 +1,43 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { Users, Droplets, Activity, Building2, ChevronRight, Heart } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Card, { CardContent } from '../components/ui/Card';
 
 const HomePage = () => {
+  const [dashboardData, setDashboardData] = useState({
+    stats: {
+      totalUsers: 0,
+      totalDonors: 0,
+      totalBloodUnits: 0,
+      totalPendingRequests: 0
+    },
+    bloodGroups: []
+  });
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await axios.get('http://localhost:8081/api/public/home-stats');
+        if (response.data && response.data.data) {
+          setDashboardData(response.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching homepage stats:", error);
+      }
+    };
+    fetchStats();
+  }, []);
+
   const stats = [
-    { label: 'Total Donors', value: '4,521', icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' },
-    { label: 'Available Blood Units', value: '1,284', icon: Droplets, color: 'text-primary', bg: 'bg-highlight' },
-    { label: 'Pending Requests', value: '43', icon: Activity, color: 'text-amber-600', bg: 'bg-amber-100' },
-    { label: 'Hospitals Connected', value: '128', icon: Building2, color: 'text-emerald-600', bg: 'bg-emerald-100' }
+    { label: 'Total Donors', value: dashboardData.stats.totalDonors.toLocaleString(), icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' },
+    { label: 'Available Blood Units', value: dashboardData.stats.totalBloodUnits.toLocaleString(), icon: Droplets, color: 'text-primary', bg: 'bg-highlight' },
+    { label: 'Pending Requests', value: dashboardData.stats.totalPendingRequests.toLocaleString(), icon: Activity, color: 'text-amber-600', bg: 'bg-amber-100' },
+    { label: 'Platform Users', value: dashboardData.stats.totalUsers.toLocaleString(), icon: Building2, color: 'text-emerald-600', bg: 'bg-emerald-100' }
   ];
 
-  const bloodGroups = [
-    { type: 'A+', units: 245, status: 'sufficient' },
-    { type: 'A-', units: 45, status: 'low' },
-    { type: 'B+', units: 312, status: 'sufficient' },
-    { type: 'B-', units: 38, status: 'low' },
-    { type: 'O+', units: 456, status: 'sufficient' },
-    { type: 'O-', units: 24, status: 'critical' },
-    { type: 'AB+', units: 132, status: 'sufficient' },
-    { type: 'AB-', units: 32, status: 'low' }
-  ];
+  const bloodGroups = dashboardData.bloodGroups && dashboardData.bloodGroups.length > 0 ? dashboardData.bloodGroups : [];
 
   const getStatusColor = (status) => {
     switch(status) {
@@ -36,13 +52,13 @@ const HomePage = () => {
     <div className="flex flex-col flex-grow">
       {/* Hero Section */}
       <section className="relative bg-white overflow-hidden">
-        <div className="max-w-7xl mx-auto">
-          <div className="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32 pt-20 px-4 sm:px-6 lg:px-8">
-            <main className="mt-10 mx-auto max-w-7xl sm:mt-12 md:mt-16 lg:mt-20 xl:mt-28">
+        <div className="w-full">
+          <div className="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:w-1/2 lg:pb-28 xl:pb-32 pt-20 px-4 sm:px-6 lg:px-8 xl:px-16">
+            <main className="mt-10 mx-auto w-full sm:mt-12 md:mt-16 lg:mt-20 xl:mt-28">
               <div className="sm:text-center lg:text-left">
                 <h1 className="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
                   <span className="block xl:inline">Save Lives with</span>{' '}
-                  <span className="block text-primary xl:inline">Smart Blood Management</span>
+                  <span className="block text-primary xl:inline">RedCatalyst</span>
                 </h1>
                 <p className="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
                   A digital platform to seamlessly manage blood donations, donors, and critical hospital requests efficiently. Be a hero today.
@@ -74,7 +90,7 @@ const HomePage = () => {
 
       {/* Statistics Section */}
       <section className="py-16 bg-secondary">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-16">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat, index) => {
               const Icon = stat.icon;
@@ -98,7 +114,7 @@ const HomePage = () => {
 
       {/* Blood Availability Section */}
       <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-16">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-extrabold text-gray-900">Current Blood Availability</h2>
             <p className="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">

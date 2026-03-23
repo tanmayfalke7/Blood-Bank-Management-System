@@ -7,12 +7,12 @@ const Footer = () => {
 
   return (
     <footer className="bg-gray-900 border-t border-gray-200 text-gray-300">
-      <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8">
+      <div className="w-full mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 xl:px-16">
         <div className="xl:grid xl:grid-cols-3 xl:gap-8">
           <div className="space-y-8 xl:col-span-1">
             <Link to="/" className="flex items-center gap-2">
-              <Droplet className="h-8 w-8 text-primary fill-primary" />
-              <span className="font-bold text-xl text-white">BloodBankMS</span>
+              <img src="/logo.png" alt="RedCatalyst Logo" className="h-8 w-8 object-contain" />
+              <span className="font-bold text-xl text-white">RedCatalyst</span>
             </Link>
             <p className="text-gray-400 text-sm max-w-xs">
               Connecting donors with those in need. A digital platform to manage blood donations, donors, and hospital requests efficiently.
@@ -46,7 +46,7 @@ const Footer = () => {
                 <ul className="mt-4 space-y-4">
                   <li className="flex items-center gap-2 text-sm">
                     <Mail className="h-4 w-4 text-primary" />
-                    <a href="mailto:support@bloodbankms.com" className="hover:text-white transition-colors">support@bloodbankMS.com</a>
+                    <a href="mailto:support@redcatalyst.com" className="hover:text-white transition-colors">support@redcatalyst.com</a>
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <Phone className="h-4 w-4 text-primary" />
@@ -63,7 +63,7 @@ const Footer = () => {
         </div>
         <div className="mt-12 border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-base text-gray-400 xl:text-center">
-            &copy; {currentYear} Blood Bank Management System. All rights reserved.
+            &copy; {currentYear} RedCatalyst. All rights reserved.
           </p>
         </div>
       </div>

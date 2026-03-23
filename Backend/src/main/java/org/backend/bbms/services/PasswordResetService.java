@@ -11,8 +11,10 @@ import org.backend.bbms.exception.ResourceNotFoundException;
 import org.backend.bbms.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,13 +72,15 @@ public class PasswordResetService {
 
         // Send email
         try {
-            SimpleMailMessage mail = new SimpleMailMessage();
-            mail.setFrom(fromEmail);
-            mail.setTo(user.getEmail());
-            mail.setSubject("BBMS - Password Reset Request");
-            mail.setText(message);
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
 
-            mailSender.send(mail);
+            helper.setFrom(fromEmail);
+            helper.setTo(user.getEmail());
+            helper.setSubject("RedCatalyst - Password Reset Request");
+            helper.setText(message, true); // set to true for HTML
+
+            mailSender.send(mimeMessage);
 
             // Audit log
             auditService.logSecurityEvent("PASSWORD_RESET_EMAIL_SENT", user.getUsername(),
@@ -84,7 +88,7 @@ public class PasswordResetService {
 
             log.info("Password reset email sent successfully to: {}", email);
 
-        } catch (MailException e) {
+        } catch (MailException | MessagingException e) {
             log.error("Failed to send password reset email to {}: {}", email, e.getMessage());
             auditService.logSecurityEvent("PASSWORD_RESET_EMAIL_FAILED", user.getUsername(),
                     "Failed to send password reset email: " + e.getMessage(), "ERROR");
@@ -152,37 +156,35 @@ public class PasswordResetService {
      */
     private String buildResetEmailMessage(String username, String token, String resetLink) {
         return String.format("""
-                Hello %s,
-                
-                We received a request to reset your password for your Blood Bank Management System account.
-                
-                To reset your password, click the link below or copy and paste it into your browser:
-                %s
-                
-                This link will expire in 5 minutes for security reasons.
-                
-                If you prefer to use the API directly, you can send a POST request to:
-                http://localhost:8081/api/auth/forgot-password/reset
-                
-                With the following JSON body:
-                {
-                  "token": "%s",
-                  "newPassword": "your-new-password"
-                }
-                
-                Password Requirements:
-                - Minimum 12 characters
-                - At least one uppercase letter
-                - At least one lowercase letter
-                - At least one number
-                - At least one special character
-                
-                If you did not request a password reset, please ignore this email and your password will remain unchanged.
-                For security reasons, please do not share this email with anyone.
-                
-                Best regards,
-                Blood Bank Management System Team
-                """, username, resetLink, token);
+                <html>
+                <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; padding: 20px; background-color: #f9fafb;">
+                    <div style="max-w-xl margin: auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <div style="background-color: #dc2626; padding: 20px; text-align: center;">
+                            <h1 style="color: white; margin: 0;">RedCatalyst</h1>
+                        </div>
+                        <div style="padding: 30px;">
+                            <h2>Hello %s,</h2>
+                            <p>We received a request to reset your password for your RedCatalyst account.</p>
+                            <p>To set a new password, please click the button below:</p>
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="%s" style="background-color: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Reset Password</a>
+                            </div>
+                            <p style="font-size: 14px; color: #6b7280;">This link will expire in 5 minutes for security reasons.</p>
+                            <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
+                            <h4 style="margin-bottom: 5px;">Password Requirements:</h4>
+                            <ul style="font-size: 14px; color: #4b5563; margin-top: 0; padding-left: 20px;">
+                                <li>Minimum 12 characters</li>
+                                <li>At least one uppercase and one lowercase letter</li>
+                                <li>At least one number and one special character</li>
+                            </ul>
+                            <p style="font-size: 14px; color: #6b7280; margin-top: 20px;">
+                                If you did not request a password reset, please ignore this email. Your password will remain unchanged.
+                            </p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+                """, username, resetLink);
     }
 
     /**

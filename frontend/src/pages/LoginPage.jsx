@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { Eye, EyeOff, Mail, Lock, HeartPulse } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
@@ -8,23 +9,53 @@ import Card, { CardContent } from '../components/ui/Card';
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({ email: '', password: '', rememberMe: false });
+  const [message, setMessage] = useState({ type: '', text: '' });
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Login attempt:', formData);
-    // Add auth logic here
+    setMessage({ type: '', text: '' });
+    setIsLoading(true);
+
+    try {
+      const response = await axios.post('http://localhost:8081/api/auth/login', {
+        email: formData.email,
+        password: formData.password
+      });
+
+      if (response.data && response.data.data) {
+        // Store tokens
+        localStorage.setItem('accessToken', response.data.data.accessToken);
+        localStorage.setItem('refreshToken', response.data.data.refreshToken);
+        
+        setMessage({ type: 'success', text: 'Login successful! Redirecting...' });
+        setTimeout(() => {
+          navigate('/'); // Redirect to dashboard or home
+        }, 1000);
+      }
+    } catch (error) {
+       console.error(error);
+       if (!error.response) {
+         setMessage({ type: 'error', text: 'Network error: Server is unreachable.' });
+       } else {
+         setMessage({ type: 'error', text: error.response.data?.message || 'Invalid email or password.' });
+       }
+    } finally {
+       setIsLoading(false);
+    }
   };
 
   return (
     <div className="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-secondary">
-      <div className="max-w-4xl w-full flex bg-white rounded-2xl shadow-xl overflow-hidden min-h-[600px]">
+      <div className="max-w-5xl w-full flex bg-white rounded-2xl shadow-xl overflow-hidden min-h-[600px]">
         {/* Left Side - Illustration/Branding (Hidden on mobile) */}
         <div className="hidden md:flex md:w-1/2 bg-primary flex-col items-center justify-center p-12 text-center relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white to-transparent" />
           <HeartPulse className="w-32 h-32 text-white mb-8 animate-pulse" />
           <h2 className="text-3xl font-bold text-white mb-4 z-10">Connecting Donors, Saving Lives</h2>
           <p className="text-primary-100 mb-8 z-10 text-highlight">
-            Join our network of healthcare professionals and life-saving donors today.
+            Join the RedCatalyst network of healthcare professionals and life-saving donors today.
           </p>
         </div>
 
@@ -33,9 +64,15 @@ const LoginPage = () => {
           <div className="text-center mb-10">
             <h2 className="text-3xl font-extrabold text-gray-900">Welcome Back</h2>
             <p className="mt-2 text-sm text-gray-600">
-              Login to the Blood Bank Management System
+              Login to RedCatalyst
             </p>
           </div>
+
+          {message.text && (
+            <div className={`mb-6 p-4 rounded-md ${message.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+              {message.text}
+            </div>
+          )}
 
           <form className="space-y-6" onSubmit={handleSubmit}>
             <Input
@@ -85,14 +122,14 @@ const LoginPage = () => {
               </div>
 
               <div className="text-sm">
-                <a href="#" className="font-medium text-primary hover:text-primary-hover transition-colors">
+                <Link to="/forgot-password" className="font-medium text-primary hover:text-primary-hover transition-colors">
                   Forgot Password?
-                </a>
+                </Link>
               </div>
             </div>
 
-            <Button type="submit" variant="primary" fullWidth size="lg" className="mt-4">
-              Login
+            <Button type="submit" variant="primary" fullWidth size="lg" className="mt-4" disabled={isLoading}>
+              {isLoading ? 'Logging In...' : 'Login'}
             </Button>
           </form>
 
