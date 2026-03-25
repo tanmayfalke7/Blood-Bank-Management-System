@@ -136,11 +136,12 @@ export default function DonorDashboard() {
               { label: 'Blood Units',     value: publicStats.totalBloodUnits,      icon: Droplets, color: 'text-primary',     bg: 'bg-highlight' },
               { label: 'Platform Users',  value: publicStats.totalUsers,           icon: Users,    color: 'text-violet-600',  bg: 'bg-violet-100' },
               { label: 'Pending Requests',value: publicStats.totalPendingRequests, icon: Activity, color: 'text-amber-600',   bg: 'bg-amber-100' },
-            ].map(({ label, value, icon: Icon, color, bg }) => (
+            {/* eslint-disable-next-line no-unused-vars */}
+            ].map(({ label, value, icon: IconComp, color, bg }) => (
               <Card key={label}>
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className={`p-2.5 rounded-xl ${bg} ${color} shrink-0`}>
-                    <Icon className="w-5 h-5" />
+                    <IconComp className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">{label}</p>

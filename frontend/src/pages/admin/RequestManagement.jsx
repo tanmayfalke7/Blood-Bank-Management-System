@@ -17,20 +17,17 @@ const STATUSES = ['ALL', 'WAITING_APPROVAL', 'APPROVED', 'REJECTED', 'COMPLETED'
 
 export default function RequestManagement() {
   const [requests, setRequests] = useState([]);
-  const [filtered, setFiltered] = useState([]);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     axios.get(`${BASE}/api/admin/requests`, { headers: getAuthHeaders() })
-      .then(res => { setRequests(res.data?.data || []); setFiltered(res.data?.data || []); })
+      .then(res => setRequests(res.data?.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    setFiltered(statusFilter === 'ALL' ? requests : requests.filter(r => r.status === statusFilter));
-  }, [statusFilter, requests]);
+  const filtered = statusFilter === 'ALL' ? requests : requests.filter(r => r.status === statusFilter);
 
   const approve = async (id) => {
     try {

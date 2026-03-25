@@ -72,7 +72,8 @@ export default function DashboardLayout() {
 
         {/* Nav Links */}
         <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
-          {navItems.map(({ label, to, icon: Icon }) => (
+          {/* eslint-disable-next-line no-unused-vars */}
+          {navItems.map(({ label, to, icon: IconComp }) => (
             <NavLink
               key={to}
               to={to}
@@ -85,7 +86,7 @@ export default function DashboardLayout() {
                 }`
               }
             >
-              <Icon className="w-5 h-5 shrink-0" />
+              <IconComp className="w-5 h-5 shrink-0" />
               {sidebarOpen && <span className="truncate">{label}</span>}
             </NavLink>
           ))}

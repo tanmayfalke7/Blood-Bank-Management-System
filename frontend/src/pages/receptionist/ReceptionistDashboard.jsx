@@ -72,11 +72,12 @@ export default function ReceptionistDashboard() {
           { label: 'Pending Requests', value: pending.length, icon: Clock,          color: 'text-amber-600',   bg: 'bg-amber-100' },
           { label: 'Approved Today',   value: approvedToday,  icon: CheckCircle,     color: 'text-blue-600',    bg: 'bg-blue-100' },
           { label: 'Eligible Donors',  value: eligibleDonors.length, icon: Users,   color: 'text-emerald-600', bg: 'bg-emerald-100' },
-        ].map(({ label, value, icon: Icon, color, bg }) => (
+        {/* eslint-disable-next-line no-unused-vars */}
+        ].map(({ label, value, icon: IconComp, color, bg }) => (
           <Card key={label} hoverable>
             <CardContent className="flex items-center gap-4 p-5">
               <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
-                <Icon className="w-6 h-6" />
+                <IconComp className="w-6 h-6" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-500">{label}</p>

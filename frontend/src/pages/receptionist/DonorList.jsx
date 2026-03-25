@@ -10,7 +10,6 @@ const BLOOD_GROUPS = ['ALL', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 
 export default function DonorList() {
   const [donors, setDonors] = useState([]);
-  const [filtered, setFiltered] = useState([]);
   const [search, setSearch] = useState('');
   const [bgFilter, setBgFilter] = useState('ALL');
   const [eligFilter, setEligFilter] = useState('ALL');
@@ -18,22 +17,19 @@ export default function DonorList() {
 
   useEffect(() => {
     axios.get(`${BASE}/api/donors/getAllDonors`, { headers: getAuthHeaders() })
-      .then(res => { const d = res.data || []; setDonors(d); setFiltered(d); })
+      .then(res => setDonors(res.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    let r = donors;
-    if (bgFilter !== 'ALL') r = r.filter(d => d.bloodGroup === bgFilter);
-    if (eligFilter === 'ELIGIBLE') r = r.filter(d => d.eligible !== false);
-    if (eligFilter === 'INELIGIBLE') r = r.filter(d => d.eligible === false);
-    if (search) r = r.filter(d =>
-      d.name?.toLowerCase().includes(search.toLowerCase()) ||
-      d.email?.toLowerCase().includes(search.toLowerCase())
-    );
-    setFiltered(r);
-  }, [search, bgFilter, eligFilter, donors]);
+  let filtered = donors;
+  if (bgFilter !== 'ALL') filtered = filtered.filter(d => d.bloodGroup === bgFilter);
+  if (eligFilter === 'ELIGIBLE') filtered = filtered.filter(d => d.eligible !== false);
+  if (eligFilter === 'INELIGIBLE') filtered = filtered.filter(d => d.eligible === false);
+  if (search) filtered = filtered.filter(d =>
+    d.name?.toLowerCase().includes(search.toLowerCase()) ||
+    d.email?.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="space-y-6">

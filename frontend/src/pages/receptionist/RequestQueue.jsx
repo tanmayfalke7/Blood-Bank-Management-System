@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { CheckCircle, XCircle, MessageSquare, Filter } from 'lucide-react';
+import { CheckCircle, XCircle, MessageSquare } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import { getAuthHeaders } from '../../utils/auth';
 
@@ -12,15 +12,12 @@ export default function RequestQueue() {
   const [rejectModal, setRejectModal] = useState(null); // requestId
   const [rejectReason, setRejectReason] = useState('');
 
-  const fetchRequests = () => {
-    setLoading(true);
+  useEffect(() => {
     axios.get(`${BASE}/api/bloodbank/requests`, { headers: getAuthHeaders() })
       .then(res => setRequests(res.data?.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
-  };
-
-  useEffect(fetchRequests, []);
+  }, []);
 
   const approve = async (id) => {
     try {

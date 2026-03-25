@@ -74,11 +74,12 @@ export default function AdminDashboard() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map(({ label, value, icon: Icon, color, bg }) => (
+        {/* eslint-disable-next-line no-unused-vars */}
+        {statCards.map(({ label, value, icon: IconComp, color, bg }) => (
           <Card key={label} hoverable>
             <CardContent className="flex items-center gap-4 p-5">
               <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
-                <Icon className="w-6 h-6" />
+                <IconComp className="w-6 h-6" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-500">{label}</p>
