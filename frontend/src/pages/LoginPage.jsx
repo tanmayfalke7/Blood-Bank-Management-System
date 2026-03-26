@@ -5,6 +5,7 @@ import { Eye, EyeOff, Mail, Lock, HeartPulse } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Card, { CardContent } from '../components/ui/Card';
+import { getUserRole, getDashboardPath } from '../utils/auth';
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -28,10 +29,14 @@ const LoginPage = () => {
         // Store tokens
         localStorage.setItem('accessToken', response.data.data.accessToken);
         localStorage.setItem('refreshToken', response.data.data.refreshToken);
-        
+
+        // Decode role and redirect to correct dashboard
+        const role = getUserRole();
+        const dashboardPath = getDashboardPath(role);
+
         setMessage({ type: 'success', text: 'Login successful! Redirecting...' });
         setTimeout(() => {
-          navigate('/'); // Redirect to dashboard or home
+          navigate(dashboardPath);
         }, 1000);
       }
     } catch (error) {
