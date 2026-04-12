@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { Eye, EyeOff, Mail, Lock, HeartPulse } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Card, { CardContent } from '../components/ui/Card';
 import { getUserRole, getDashboardPath } from '../utils/auth';
+import apiClient from '../utils/apiClient';
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -20,19 +20,22 @@ const LoginPage = () => {
     setIsLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:8081/api/auth/login', {
+      const response = await apiClient.post('/api/auth/login', {
         email: formData.email,
         password: formData.password
       });
 
-      if (response.data && response.data.data) {
-        // Store tokens
+      if (response.data?.data?.accessToken) {
+        // Store tokens - apiClient interceptor will use them
         localStorage.setItem('accessToken', response.data.data.accessToken);
         localStorage.setItem('refreshToken', response.data.data.refreshToken);
 
         // Decode role and redirect to correct dashboard
         const role = getUserRole();
+        console.log("ROLE:", role);
+
         const dashboardPath = getDashboardPath(role);
+        console.log("PATH:", dashboardPath);
 
         setMessage({ type: 'success', text: 'Login successful! Redirecting...' });
         setTimeout(() => {
@@ -40,14 +43,16 @@ const LoginPage = () => {
         }, 1000);
       }
     } catch (error) {
-       console.error(error);
-       if (!error.response) {
-         setMessage({ type: 'error', text: 'Network error: Server is unreachable.' });
-       } else {
-         setMessage({ type: 'error', text: error.response.data?.message || 'Invalid email or password.' });
-       }
+      console.error('Login error:', error);
+      if (!error.response) {
+        setMessage({ type: 'error', text: 'Network error: Server is unreachable.' });
+      } else if (error.response?.status === 401) {
+        setMessage({ type: 'error', text: 'Invalid email or password.' });
+      } else {
+        setMessage({ type: 'error', text: error.response?.data?.message || 'Login failed. Please try again.' });
+      }
     } finally {
-       setIsLoading(false);
+      setIsLoading(false);
     }
   };
 

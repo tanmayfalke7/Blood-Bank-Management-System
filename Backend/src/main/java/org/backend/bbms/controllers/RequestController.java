@@ -154,7 +154,7 @@ public class RequestController {
      * Get all waiting requests (for blood bank approval)
      */
     @GetMapping("/bloodbank/requests")
-    @PreAuthorize("hasRole('BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('BLOOD_BANK','RECEPTIONIST')")
     public ResponseEntity<?> getWaitingRequests() {
         log.info("Fetching waiting approval requests");
         
@@ -168,7 +168,7 @@ public class RequestController {
      * Get all requests (for blood bank)
      */
     @GetMapping("/bloodbank/all-requests")
-    @PreAuthorize("hasRole('BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('BLOOD_BANK','RECEPTIONIST')")
     public ResponseEntity<?> getAllRequests() {
         log.info("Fetching all blood requests");
         
@@ -182,7 +182,7 @@ public class RequestController {
      * Approve blood request
      */
     @PostMapping("/bloodbank/approve/{id}")
-    @PreAuthorize("hasRole('BLOOD_BANK')")
+    @PreAuthorize("hasAnyAuthority('BLOOD_BANK','RECEPTIONIST')")
     public ResponseEntity<?> approveRequest(@PathVariable Long id) {
         log.info("Approving request ID: {}", id);
         
@@ -196,7 +196,7 @@ public class RequestController {
      * Reject blood request
      */
     @PostMapping("/bloodbank/reject/{id}")
-    @PreAuthorize("hasRole('BLOOD_BANK')")
+    @PreAuthorize("hasAnyAuthority('BLOOD_BANK','RECEPTIONIST')")
     public ResponseEntity<?> rejectRequest(
             @PathVariable Long id,
             @RequestParam(required = false, defaultValue = "Insufficient stock") String reason
@@ -217,7 +217,7 @@ public class RequestController {
      * Get request by ID
      */
     @GetMapping("/request/{id}")
-    @PreAuthorize("hasAnyRole('HOSPITAL', 'BLOOD_BANK', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('HOSPITAL', 'BLOOD_BANK', 'ADMIN', 'RECEPTIONIST')")
     public ResponseEntity<?> getRequestById(@PathVariable Long id) {
         log.info("Fetching request ID: {}", id);
         
@@ -231,7 +231,7 @@ public class RequestController {
      * Get payment by request ID
      */
     @GetMapping("/payment/request/{requestId}")
-    @PreAuthorize("hasAnyRole('HOSPITAL', 'BLOOD_BANK', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('HOSPITAL', 'BLOOD_BANK', 'ADMIN', 'RECEPTIONIST')")
     public ResponseEntity<?> getPaymentByRequestId(@PathVariable Long requestId) {
         log.info("Fetching payment for request ID: {}", requestId);
         

@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Search, UserCheck, UserX, ShieldCheck, Loader2 } from 'lucide-react';
 import Card from '../../components/ui/Card';
-import { getAuthHeaders } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import apiClient from '../../utils/apiClient';
 
 const ROLE_STYLES = {
   ADMIN:      'bg-violet-100 text-violet-700',
@@ -24,7 +21,7 @@ export default function UserManagement() {
   const [actionLoading, setActionLoading] = useState(null);
 
   useEffect(() => {
-    axios.get(`${BASE}/api/admin/users`, { headers: getAuthHeaders() })
+    apiClient.get('/api/admin/users')
       .then(res => { setUsers(res.data?.data || []); setFiltered(res.data?.data || []); })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -43,9 +40,8 @@ export default function UserManagement() {
   const toggleStatus = async (id, currentActive) => {
     setActionLoading(id + '_status');
     try {
-      await axios.put(`${BASE}/api/admin/users/${id}/status`,
-        { active: !currentActive },
-        { headers: getAuthHeaders() }
+      await apiClient.put(`/api/admin/users/${id}/status`,
+        { active: !currentActive }
       );
       setUsers(prev => prev.map(u => u.id === id ? { ...u, active: !currentActive } : u));
     } catch (e) { console.error(e); }
@@ -55,9 +51,8 @@ export default function UserManagement() {
   const changeRole = async (id, newRole) => {
     setActionLoading(id + '_role');
     try {
-      await axios.put(`${BASE}/api/admin/users/${id}/role`,
-        { role: newRole },
-        { headers: getAuthHeaders() }
+      await apiClient.put(`/api/admin/users/${id}/role`,
+        { role: newRole }
       );
       setUsers(prev => prev.map(u => u.id === id ? { ...u, role: newRole } : u));
     } catch (e) { console.error(e); }

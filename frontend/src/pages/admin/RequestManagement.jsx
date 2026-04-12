@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { CheckCircle, XCircle, Filter } from 'lucide-react';
 import Card from '../../components/ui/Card';
-import { getAuthHeaders } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import apiClient from '../../utils/apiClient';
 
 const STATUS_CONFIG = {
   WAITING_APPROVAL: { cls: 'bg-amber-100 text-amber-800',     label: 'Pending' },
@@ -21,7 +18,7 @@ export default function RequestManagement() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get(`${BASE}/api/admin/requests`, { headers: getAuthHeaders() })
+    apiClient.get('/api/admin/requests')
       .then(res => setRequests(res.data?.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -31,14 +28,14 @@ export default function RequestManagement() {
 
   const approve = async (id) => {
     try {
-      await axios.put(`${BASE}/api/admin/requests/${id}/approve`, {}, { headers: getAuthHeaders() });
+      await apiClient.put(`/api/admin/requests/${id}/approve`, {});
       setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'APPROVED' } : r));
     } catch (e) { console.error(e); }
   };
 
   const reject = async (id) => {
     try {
-      await axios.put(`${BASE}/api/admin/requests/${id}/reject`, {}, { headers: getAuthHeaders() });
+      await apiClient.put(`/api/admin/requests/${id}/reject`, {});
       setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'REJECTED' } : r));
     } catch (e) { console.error(e); }
   };

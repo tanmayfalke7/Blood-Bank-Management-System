@@ -73,8 +73,10 @@ export default function ReceptionistDashboard() {
           { label: 'Approved Today',   value: approvedToday,  icon: CheckCircle,     color: 'text-blue-600',    bg: 'bg-blue-100' },
           { label: 'Eligible Donors',  value: eligibleDonors.length, icon: Users,   color: 'text-emerald-600', bg: 'bg-emerald-100' },
         {/* eslint-disable-next-line no-unused-vars */}
-        ].map(({ label, value, icon: IconComp, color, bg }) => (
-          <Card key={label} hoverable>
+        ].map(({ label, value, icon: IconComp, color, bg },index) => {
+          if (!IconComp) return null;
+          return (
+          <Card key={index} hoverable>
             <CardContent className="flex items-center gap-4 p-5">
               <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
                 <IconComp className="w-6 h-6" />
@@ -85,7 +87,9 @@ export default function ReceptionistDashboard() {
               </div>
             </CardContent>
           </Card>
-        ))}
+        )
+      }
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

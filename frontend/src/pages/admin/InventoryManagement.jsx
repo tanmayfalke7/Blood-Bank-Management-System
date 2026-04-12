@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import { getAuthHeaders } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import apiClient from '../../utils/apiClient';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 
@@ -23,7 +20,7 @@ export default function InventoryManagement() {
 
   const fetchInventory = () => {
     setLoading(true);
-    axios.get(`${BASE}/api/admin/inventory`, { headers: getAuthHeaders() })
+    apiClient.get('/api/admin/inventory')
       .then(res => setInventory(res.data?.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -43,9 +40,9 @@ export default function InventoryManagement() {
     setSaving(true);
     try {
       if (modal === 'add') {
-        await axios.post(`${BASE}/api/admin/inventory`, form, { headers: getAuthHeaders() });
+        await apiClient.post('/api/admin/inventory', form);
       } else {
-        await axios.put(`${BASE}/api/admin/inventory/${editTarget}`, form, { headers: getAuthHeaders() });
+        await apiClient.put(`/api/admin/inventory/${editTarget}`, form);
       }
       closeModal();
       fetchInventory();
@@ -55,7 +52,7 @@ export default function InventoryManagement() {
   const handleDelete = async (id) => {
     setDeleteId(id);
     try {
-      await axios.delete(`${BASE}/api/admin/inventory/${id}`, { headers: getAuthHeaders() });
+      await apiClient.delete(`/api/admin/inventory/${id}`);
       setInventory(prev => prev.filter(i => i.id !== id));
     } catch (e) { console.error(e); }
     finally { setDeleteId(null); }

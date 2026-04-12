@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { User, Mail, Phone, Lock, Hash, Activity } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import apiClient from '../utils/apiClient';
 
 const SignUpPage = () => {
   const [formData, setFormData] = useState({
@@ -45,9 +45,9 @@ const SignUpPage = () => {
 
     setIsLoading(true);
     try {
-      // Map formData to the expected backend User object
+      // Map form data to backend User entity
       const payload = {
-        username: formData.email.split('@')[0], // Generate a simple username
+        username: formData.email.split('@')[0], // Generate username from email
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
@@ -55,7 +55,8 @@ const SignUpPage = () => {
         active: true
       };
 
-      await axios.post('http://localhost:8081/api/auth/register', payload);
+      const response = await apiClient.post('/api/auth/register', payload);
+      
       setMessage({ type: 'success', text: 'Registration successful! Redirecting to login...' });
       
       setTimeout(() => {
@@ -63,11 +64,13 @@ const SignUpPage = () => {
       }, 2000);
       
     } catch (error) {
-      console.error(error);
+      console.error('Registration error:', error);
       if (!error.response) {
         setMessage({ type: 'error', text: 'Network error: Unable to reach the server. Please ensure the backend is running.' });
+      } else if (error.response?.status === 409) {
+        setMessage({ type: 'error', text: 'Email or phone already registered. Please use different details.' });
       } else {
-        setMessage({ type: 'error', text: error.response.data?.message || error.response.data?.error || 'Registration failed due to invalid data.' });
+        setMessage({ type: 'error', text: error.response?.data?.message || error.response?.data?.error || 'Registration failed. Please check your details and try again.' });
       }
     } finally {
       setIsLoading(false);

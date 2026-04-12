@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
 import { Lock, ArrowLeft } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import apiClient from '../utils/apiClient';
 
 const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams();
@@ -24,7 +24,7 @@ const ResetPasswordPage = () => {
         return;
       }
       try {
-        await axios.get(`http://localhost:8081/api/auth/forgot-password/validate?token=${token}`);
+        await apiClient.get(`/api/auth/forgot-password/validate?token=${token}`);
         setIsValidating(false);
       } catch (error) {
         console.error(error);
@@ -47,7 +47,7 @@ const ResetPasswordPage = () => {
     setIsLoading(true);
 
     try {
-      await axios.post('http://localhost:8081/api/auth/forgot-password/reset', { 
+      await apiClient.post('/api/auth/forgot-password/reset', { 
         token, 
         newPassword: password 
       });

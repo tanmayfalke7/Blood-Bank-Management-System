@@ -39,13 +39,19 @@ export const decodeToken = () => {
 
 /**
  * Extract the user's role from the JWT.
- * Spring Security stores roles as "ROLE_ADMIN", "ROLE_BLOOD_BANK", etc.
+ * JWT claim structure: { role: "ADMIN", ... }
  * Returns the clean role string: "ADMIN", "BLOOD_BANK", "DONOR", "HOSPITAL"
  */
 export const getUserRole = () => {
   const payload = decodeToken();
   if (!payload) return null;
-  // Spring puts roles in "roles" or "authorities" array, or as a claim
+  
+  // Backend stores role as a single claim (not an array)
+  if (payload.role) {
+    return payload.role.replace('ROLE_', '');
+  }
+  
+  // Fallback: check for roles array (Spring Security standard)
   const roles = payload.roles || payload.authorities || [];
   if (Array.isArray(roles) && roles.length > 0) {
     const role = roles[0];
@@ -53,8 +59,7 @@ export const getUserRole = () => {
       ? role.replace('ROLE_', '')
       : role.authority?.replace('ROLE_', '') || null;
   }
-  // Fallback: role as a string claim
-  if (payload.role) return payload.role.replace('ROLE_', '');
+  
   return null;
 };
 
@@ -68,7 +73,8 @@ export const getUserEmail = () => {
 export const getDashboardPath = (role) => {
   switch (role) {
     case 'ADMIN':       return '/dashboard/admin';
-    case 'BLOOD_BANK':  return '/dashboard/receptionist';
+    case 'BLOOD_BANK':  
+    case 'RECEPTIONIST':  return '/dashboard/receptionist';
     case 'DONOR':       return '/dashboard/donor';
     case 'HOSPITAL':    return '/dashboard/hospital';
     default:            return '/';

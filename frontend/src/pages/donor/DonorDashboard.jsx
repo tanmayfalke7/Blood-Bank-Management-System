@@ -137,19 +137,26 @@ export default function DonorDashboard() {
               { label: 'Platform Users',  value: publicStats.totalUsers,           icon: Users,    color: 'text-violet-600',  bg: 'bg-violet-100' },
               { label: 'Pending Requests',value: publicStats.totalPendingRequests, icon: Activity, color: 'text-amber-600',   bg: 'bg-amber-100' },
             {/* eslint-disable-next-line no-unused-vars */}
-            ].map(({ label, value, icon: IconComp, color, bg }) => (
-              <Card key={label}>
-                <CardContent className="flex items-center gap-3 p-4">
-                  <div className={`p-2.5 rounded-xl ${bg} ${color} shrink-0`}>
-                    <IconComp className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">{label}</p>
-                    <p className="text-xl font-bold text-gray-900">{(value || 0).toLocaleString()}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            ].map(({ label, value, icon: IconComp, color, bg }, index) => {
+  if (!IconComp) return null; // prevent crash
+
+  return (
+    <Card key={index}>
+      <CardContent className="flex items-center gap-3 p-4">
+        <div className={`p-2.5 rounded-xl ${bg} ${color} shrink-0`}>
+          <IconComp className="w-5 h-5" />
+        </div>
+        <div>
+          <p className="text-xs text-gray-500">{label}</p>
+          <p className="text-xl font-bold text-gray-900">
+            {(value || 0).toLocaleString()}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+})
+            }
           </div>
         </div>
       )}
