@@ -22,7 +22,7 @@ public class BloodInventory {
     private Long inventoryId;
 
     private String bloodGroup;
-    private int quantityUnits;
+    private Integer quantityUnits;
 
     private LocalDate expiryDate;
     private LocalDateTime lastUpdated;

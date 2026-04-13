@@ -32,10 +32,8 @@ const LoginPage = () => {
 
         // Decode role and redirect to correct dashboard
         const role = getUserRole();
-        console.log("ROLE:", role);
 
         const dashboardPath = getDashboardPath(role);
-        console.log("PATH:", dashboardPath);
 
         setMessage({ type: 'success', text: 'Login successful! Redirecting...' });
         setTimeout(() => {

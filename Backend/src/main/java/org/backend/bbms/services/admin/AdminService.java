@@ -168,6 +168,9 @@ public class AdminService {
 
     @Transactional
     public void addInventory(InventoryDTO dto) {
+        if (dto.getQuantityUnits() == null || dto.getQuantityUnits() < 0) {
+            throw new BadRequestException("Quantity units must not be null and cannot be negative");
+        }
 
         BloodInventory inventory = bloodInventoryRepository
             .findByBloodGroup(dto.getBloodGroup())
@@ -179,9 +182,8 @@ public class AdminService {
             inventory.setQuantityUnits(dto.getQuantityUnits());
             inventory.setExpiryDate(dto.getExpiryDate());
         } else {
-            inventory.setQuantityUnits(
-                inventory.getQuantityUnits() + dto.getQuantityUnits()
-            );
+            int currentQuantity = inventory.getQuantityUnits() != null ? inventory.getQuantityUnits() : 0;
+            inventory.setQuantityUnits(currentQuantity + (dto.getQuantityUnits() != null ? dto.getQuantityUnits() : 0));
         }
 
         inventory.setLastUpdated(LocalDateTime.now());

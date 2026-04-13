@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Droplets, Heart, Activity, Users, ChevronRight } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
 import { Link } from 'react-router-dom';
-import { getAuthHeaders, getUserEmail } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import { getUserEmail } from '../../utils/auth';
+import apiClient from '../../utils/apiClient';
 
 const BLOOD_GROUP_LABEL = {
   'A_POSITIVE': 'A+', 'A_NEGATIVE': 'A-',
@@ -22,16 +20,16 @@ export default function DonorDashboard() {
 
   useEffect(() => {
     Promise.all([
-      axios.get(`${BASE}/api/donors/getAllDonors`, { headers: getAuthHeaders() }),
-      axios.get(`${BASE}/api/public/home-stats`),
+      apiClient.get('/api/donors/getAllDonors'),
+      apiClient.get('/api/public/home-stats'),
     ])
       .then(([donorRes, statsRes]) => {
-        const donors = donorRes.data || [];
+        const donors = donorRes.data?.data || [];
         const me = donors.find(d => d.email === email || d.user?.email === email);
         setDonor(me || null);
         setPublicStats(statsRes.data?.data?.stats || null);
       })
-      .catch(console.error)
+      .catch(err => console.error(err))
       .finally(() => setLoading(false));
   }, [email]);
 
@@ -128,38 +126,34 @@ export default function DonorDashboard() {
 
       {/* Platform Stats */}
       {publicStats && (
-        <div>
-          <h2 className="font-bold text-gray-800 mb-3">Platform Statistics</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[
-              { label: 'Total Donors',    value: publicStats.totalDonors,         icon: Users,    color: 'text-blue-600',    bg: 'bg-blue-100' },
-              { label: 'Blood Units',     value: publicStats.totalBloodUnits,      icon: Droplets, color: 'text-primary',     bg: 'bg-highlight' },
-              { label: 'Platform Users',  value: publicStats.totalUsers,           icon: Users,    color: 'text-violet-600',  bg: 'bg-violet-100' },
-              { label: 'Pending Requests',value: publicStats.totalPendingRequests, icon: Activity, color: 'text-amber-600',   bg: 'bg-amber-100' },
-            {/* eslint-disable-next-line no-unused-vars */}
-            ].map(({ label, value, icon: IconComp, color, bg }, index) => {
-  if (!IconComp) return null; // prevent crash
+  <div>
+    <h2 className="font-bold text-gray-800 mb-3">Platform Statistics</h2>
 
-  return (
-    <Card key={index}>
-      <CardContent className="flex items-center gap-3 p-4">
-        <div className={`p-2.5 rounded-xl ${bg} ${color} shrink-0`}>
-          <IconComp className="w-5 h-5" />
-        </div>
-        <div>
-          <p className="text-xs text-gray-500">{label}</p>
-          <p className="text-xl font-bold text-gray-900">
-            {(value || 0).toLocaleString()}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-})
-            }
-          </div>
-        </div>
-      )}
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      {[
+        { label: 'Total Donors', value: publicStats.totalDonors, icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' },
+        { label: 'Blood Units', value: publicStats.totalBloodUnits, icon: Droplets, color: 'text-primary', bg: 'bg-highlight' },
+        { label: 'Platform Users', value: publicStats.totalUsers, icon: Users, color: 'text-violet-600', bg: 'bg-violet-100' },
+        { label: 'Pending Requests', value: publicStats.totalPendingRequests, icon: Activity, color: 'text-amber-600', bg: 'bg-amber-100' },
+      ].map(({ label, value, color, bg }, index) => (
+        <Card key={index}>
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className={`p-2.5 rounded-xl ${bg} ${color} shrink-0`}>
+              <IconComp className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs text-gray-500">{label}</p>
+              <p className="text-xl font-bold text-gray-900">
+                {(value || 0).toLocaleString()}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  </div>
+)}
     </div>
   );
 }
+

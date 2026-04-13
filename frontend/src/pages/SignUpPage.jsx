@@ -55,7 +55,7 @@ const SignUpPage = () => {
         active: true
       };
 
-      const response = await apiClient.post('/api/auth/register', payload);
+      await apiClient.post('/api/auth/register', payload);
       
       setMessage({ type: 'success', text: 'Registration successful! Redirecting to login...' });
       

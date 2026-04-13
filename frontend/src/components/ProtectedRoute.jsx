@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { isAuthenticated, getUserRole } from '../utils/auth';
 
 /**
@@ -47,12 +47,12 @@ export function UnauthorizedPage() {
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
           <p className="text-gray-600">You don't have permission to access this page.</p>
         </div>
-        <a
-          href="/"
+        <Link
+          to="/"
           className="inline-block px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/80 transition-colors"
         >
           Go Home
-        </a>
+        </Link>
       </div>
     </div>
   );

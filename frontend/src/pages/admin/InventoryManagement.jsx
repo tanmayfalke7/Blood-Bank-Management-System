@@ -20,13 +20,9 @@ export default function InventoryManagement() {
 
   const fetchInventory = () => {
     setLoading(true);
-    apiClient.get('/api/admin/inventory')
-      .then(res => 
-      {
-        console.log("INVENTORY RESPONSE:", res.data); 
-        setInventory(res.data?.data || [])
-      })
-      .catch(console.error)
+    apiClient.get('/api/admin/inventory?page=0&size=10')
+      .then(res => { setInventory(res.data?.data || []); })
+      .catch(err => console.error(err))
       .finally(() => setLoading(false));
   };
 
@@ -73,7 +69,9 @@ const handleSave = async () => {
     try {
       await apiClient.delete(`/api/admin/inventory/${id}`);
       setInventory(prev => prev.filter(i => i.inventoryId !== id));
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
     finally { setDeleteId(null); }
   };
 

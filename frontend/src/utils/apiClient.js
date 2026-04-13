@@ -11,7 +11,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
 // Create axios instance
 const apiClient = axios.create({
   baseURL: API_URL,
-  timeout: import.meta.env.VITE_API_TIMEOUT || 30000,
+  timeout: Number(import.meta.env.VITE_API_TIMEOUT || 30000),
   headers: {
     'Content-Type': 'application/json',
   },
