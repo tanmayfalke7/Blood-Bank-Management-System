@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Users, Droplets, Activity, ClipboardList, CheckCircle, XCircle, Clock } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
-import { getAuthHeaders } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import apiClient from '../../utils/apiClient';
 
 const STATUS_STYLES = {
   WAITING_APPROVAL: { cls: 'bg-amber-100 text-amber-800', label: 'Pending' },
@@ -20,18 +17,22 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const headers = getAuthHeaders();
     Promise.all([
-      axios.get(`${BASE}/api/admin/dashboard`, { headers }),
-      axios.get(`${BASE}/api/admin/requests`, { headers }),
-      axios.get(`${BASE}/api/admin/inventory`, { headers }),
+      apiClient.get('/api/admin/dashboard'),
+      apiClient.get('/api/admin/requests'),
+      apiClient.get('/api/admin/inventory'),
     ])
       .then(([statsRes, reqRes, invRes]) => {
         setStats(statsRes.data?.data || {});
         setRequests((reqRes.data?.data || []).slice(0, 5));
         setInventory(invRes.data?.data || []);
       })
-      .catch(console.error)
+      .catch((err) => {
+        console.error('Failed to load admin dashboard:', err);
+        setStats({});
+        setRequests([]);
+        setInventory([]);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -46,16 +47,20 @@ export default function AdminDashboard() {
 
   const handleApprove = async (id) => {
     try {
-      await axios.put(`${BASE}/api/admin/requests/${id}/approve`, {}, { headers: getAuthHeaders() });
+      await apiClient.put(`/api/admin/requests/${id}/approve`, {});
       setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'APPROVED' } : r));
-    } catch (e) { console.error(e); }
+    } catch (e) { 
+      console.error('Failed to approve request:', e);
+    }
   };
 
   const handleReject = async (id) => {
     try {
-      await axios.put(`${BASE}/api/admin/requests/${id}/reject`, {}, { headers: getAuthHeaders() });
+      await apiClient.put(`/api/admin/requests/${id}/reject`, {});
       setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'REJECTED' } : r));
-    } catch (e) { console.error(e); }
+    } catch (e) { 
+      console.error('Failed to reject request:', e);
+    }
   };
 
   if (loading) return (
@@ -74,20 +79,26 @@ export default function AdminDashboard() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* eslint-disable-next-line no-unused-vars */}
-        {statCards.map(({ label, value, icon: IconComp, color, bg }) => (
-          <Card key={label} hoverable>
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
-                <IconComp className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-gray-500">{label}</p>
-                <p className="text-2xl font-bold text-gray-900">{value.toLocaleString()}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      
+        {statCards.map((item) => {
+        const { label, value, icon: IconComp, color, bg } = item;
+
+  return (
+    <Card key={label}>
+      <CardContent className="flex items-center gap-4 p-5">
+        <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
+          <IconComp className="w-6 h-6" />
+        </div>
+        <div>
+          <p className="text-xs font-medium text-gray-500">{label}</p>
+          <p className="text-2xl font-bold text-gray-900">
+            {Number(value || 0).toLocaleString()}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+})}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -141,12 +152,12 @@ export default function AdminDashboard() {
                 <p className="col-span-2 text-center text-sm text-gray-400 py-6">No inventory data</p>
               )}
               {inventory.map((inv) => {
-                const units = inv.units ?? inv.quantity ?? 0;
+                const units = inv.quantityUnits ?? 0;
                 const statusCls = units > 10 ? 'bg-emerald-100 text-emerald-700'
                   : units > 0 ? 'bg-amber-100 text-amber-700'
                   : 'bg-red-100 text-red-700';
                 return (
-                  <div key={inv.id} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-highlight/40 transition-colors">
+                  <div key={inv.inventoryId} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-highlight/40 transition-colors">
                     <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
                       <span className="text-xs font-bold text-white">{inv.bloodGroup}</span>
                     </div>

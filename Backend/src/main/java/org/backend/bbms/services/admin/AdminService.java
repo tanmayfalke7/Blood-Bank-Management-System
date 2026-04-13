@@ -168,19 +168,25 @@ public class AdminService {
 
     @Transactional
     public void addInventory(InventoryDTO dto) {
-        log.info("Adding new inventory for blood group: {}", dto.getBloodGroup());
-        if (dto.getQuantityUnits() < 0) {
-            throw new BadRequestException("Quantity cannot be negative");
+
+        BloodInventory inventory = bloodInventoryRepository
+            .findByBloodGroup(dto.getBloodGroup())
+            .orElse(null);
+
+        if (inventory == null) {
+            inventory = new BloodInventory();
+            inventory.setBloodGroup(dto.getBloodGroup());
+            inventory.setQuantityUnits(dto.getQuantityUnits());
+            inventory.setExpiryDate(dto.getExpiryDate());
+        } else {
+            inventory.setQuantityUnits(
+                inventory.getQuantityUnits() + dto.getQuantityUnits()
+            );
         }
-        BloodInventory inventory = BloodInventory.builder()
-                .bloodGroup(dto.getBloodGroup())
-                .quantityUnits(dto.getQuantityUnits())
-                .expiryDate(dto.getExpiryDate())
-                .lastUpdated(LocalDateTime.now())
-                .build();
+
+        inventory.setLastUpdated(LocalDateTime.now());
         bloodInventoryRepository.save(inventory);
     }
-
     @Transactional
     public void updateInventory(Long id, InventoryDTO dto) {
         log.info("Updating inventory with id: {}", id);

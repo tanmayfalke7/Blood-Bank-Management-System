@@ -21,7 +21,11 @@ export default function InventoryManagement() {
   const fetchInventory = () => {
     setLoading(true);
     apiClient.get('/api/admin/inventory')
-      .then(res => setInventory(res.data?.data || []))
+      .then(res => 
+      {
+        console.log("INVENTORY RESPONSE:", res.data); 
+        setInventory(res.data?.data || [])
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   };
@@ -30,30 +34,45 @@ export default function InventoryManagement() {
 
   const openAdd = () => { setForm(EMPTY_FORM); setEditTarget(null); setModal('add'); };
   const openEdit = (inv) => {
-    setForm({ bloodGroup: inv.bloodGroup, units: inv.units ?? inv.quantity ?? '', expiryDate: inv.expiryDate || '' });
-    setEditTarget(inv.id);
+      setForm({
+    bloodGroup: inv.bloodGroup,
+    units: inv.quantityUnits ?? '',
+    expiryDate: inv.expiryDate || ''
+  });
+    setEditTarget(inv.inventoryId);
     setModal('edit');
   };
   const closeModal = () => { setModal(null); setEditTarget(null); setSaving(false); };
 
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      if (modal === 'add') {
-        await apiClient.post('/api/admin/inventory', form);
-      } else {
-        await apiClient.put(`/api/admin/inventory/${editTarget}`, form);
-      }
-      closeModal();
-      fetchInventory();
-    } catch (e) { console.error(e); setSaving(false); }
+const handleSave = async () => {
+  setSaving(true);
+
+  try {
+    const payload = {
+    bloodGroup: form.bloodGroup,
+    quantityUnits: Number(form.units || 0),
+    expiryDate: form.expiryDate || null
   };
+
+    if (modal === 'add') {
+      await apiClient.post('/api/admin/inventory', payload);
+    } else {
+      await apiClient.put(`/api/admin/inventory/${editTarget}`, payload);
+    }
+
+    closeModal();
+    fetchInventory();
+  } catch (e) {
+    console.error(e);
+    setSaving(false);
+  }
+};
 
   const handleDelete = async (id) => {
     setDeleteId(id);
     try {
       await apiClient.delete(`/api/admin/inventory/${id}`);
-      setInventory(prev => prev.filter(i => i.id !== id));
+      setInventory(prev => prev.filter(i => i.inventoryId !== id));
     } catch (e) { console.error(e); }
     finally { setDeleteId(null); }
   };
@@ -88,9 +107,9 @@ export default function InventoryManagement() {
             </div>
           )}
           {inventory.map(inv => {
-            const units = inv.units ?? inv.quantity ?? 0;
+            const units = inv.quantityUnits ?? 0;
             return (
-              <Card key={inv.id} hoverable>
+              <Card key={inv.inventoryId} hoverable>
                 <div className="p-5">
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center">
@@ -101,8 +120,8 @@ export default function InventoryManagement() {
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(inv.id)}
-                        disabled={deleteId === inv.id}
+                        onClick={() => handleDelete(inv.inventoryId)}
+                        disabled={deleteId === inv.inventoryId}
                         className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />

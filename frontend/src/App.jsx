@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import MainLayout from './components/layout/MainLayout';
 import DashboardLayout from './components/layout/DashboardLayout';
+import { AdminRoute, UnauthorizedPage } from './components/ProtectedRoute';
 
 // Public pages
 import HomePage from './pages/HomePage';
@@ -46,13 +47,28 @@ function App() {
           <Route path="inventory" element={<InventoryPage />} />
         </Route>
 
+        {/* ── Unauthorized Page ── */}
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
         {/* ── Dashboard routes (sidebar layout, no Navbar/Footer) ── */}
         <Route path="/dashboard" element={<DashboardLayout />}>
-          {/* Admin */}
-          <Route path="admin" element={<AdminDashboard />} />
-          <Route path="admin/users" element={<UserManagement />} />
-          <Route path="admin/requests" element={<RequestManagement />} />
-          <Route path="admin/inventory" element={<InventoryManagement />} />
+          {/* Admin - PROTECTED */}
+          <Route 
+            path="admin" 
+            element={<AdminRoute><AdminDashboard /></AdminRoute>} 
+          />
+          <Route 
+            path="admin/users" 
+            element={<AdminRoute><UserManagement /></AdminRoute>} 
+          />
+          <Route 
+            path="admin/requests" 
+            element={<AdminRoute><RequestManagement /></AdminRoute>} 
+          />
+          <Route 
+            path="admin/inventory" 
+            element={<AdminRoute><InventoryManagement /></AdminRoute>} 
+          />
 
           {/* Receptionist / Blood Bank */}
           <Route path="receptionist" element={<ReceptionistDashboard />} />

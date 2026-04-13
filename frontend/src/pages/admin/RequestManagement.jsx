@@ -41,7 +41,7 @@ export default function RequestManagement() {
   };
 
   const counts = STATUSES.slice(1).reduce((acc, s) => {
-    acc[s] = requests.filter(r => r.status === s).length;
+    acc[s] = (requests ?? []).filter(r => r.status === s).length;
     return acc;
   }, {});
 

@@ -22,7 +22,7 @@ public class InventoryDTO {
     private String bloodGroup;
 
     @Min(value = 0, message = "Quantity cannot be negative")
-    private int quantityUnits;
+    private Integer quantityUnits;
 
     @NotNull(message = "Expiry date is required")
     private LocalDate expiryDate;
