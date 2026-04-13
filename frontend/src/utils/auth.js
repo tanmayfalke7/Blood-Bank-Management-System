@@ -78,7 +78,13 @@ export const getUserRole = () => {
 /** Get user email from token */
 export const getUserEmail = () => {
   const payload = decodeToken();
-  return payload?.sub || payload?.email || null;
+  return payload?.email || null;
+};
+
+/** Get username (JWT subject) from token */
+export const getUsername = () => {
+  const payload = decodeToken();
+  return payload?.sub || null;
 };
 
 /** Returns the dashboard path for a given role */

@@ -212,7 +212,8 @@ public class AuthController {
                                             HttpServletRequest httpRequest) {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication == null || !authentication.isAuthenticated()) {
+            if (authentication == null || !authentication.isAuthenticated()
+                    || authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
                 return ResponseEntity.status(401)
                         .body(ApiResponse.error("Not authenticated"));
             }

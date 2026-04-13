@@ -33,6 +33,7 @@ public class JwtUtil {
         return Jwts.builder()
                 .setSubject(user.getUsername())
                 .claim("role", user.getRoles().name())
+                .claim("email", user.getEmail())
                 .claim("type", "AUTH") // Authentication token
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))

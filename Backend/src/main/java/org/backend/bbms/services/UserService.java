@@ -2,6 +2,7 @@ package org.backend.bbms.services;
 
 import lombok.RequiredArgsConstructor;
 import org.backend.bbms.Utils.JwtUtil;
+import org.backend.bbms.Utils.PasswordPolicyValidator;
 import org.backend.bbms.entity.User;
 import org.backend.bbms.exception.ResourceNotFoundException;
 import org.backend.bbms.repositories.UserRepository;
@@ -15,6 +16,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final PasswordPolicyValidator passwordPolicyValidator;
 
     public User register(User user) {
         String encodedPass = passwordEncoder.encode(user.getPassword());
@@ -38,6 +40,10 @@ public class UserService {
         User user = findByUsername(username);
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new RuntimeException("Current password is incorrect");
+        }
+        PasswordPolicyValidator.ValidationResult result = passwordPolicyValidator.validate(newPassword);
+        if (!result.isValid()) {
+            throw new RuntimeException(result.getErrorMessage());
         }
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);

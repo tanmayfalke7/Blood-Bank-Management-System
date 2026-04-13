@@ -89,6 +89,10 @@ public class SecurityConfig {
                 
                 // Authorization Rules
                 .authorizeHttpRequests(auth -> auth
+                        // Authenticated auth endpoints (must come before the wildcard)
+                        .requestMatchers("/api/auth/change-password").authenticated()
+                        .requestMatchers("/api/auth/logout", "/api/auth/logout-all").authenticated()
+
                         // Public endpoints - No authentication required
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
