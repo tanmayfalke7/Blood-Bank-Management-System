@@ -168,19 +168,33 @@ public class AdminService {
 
     @Transactional
     public void addInventory(InventoryDTO dto) {
-        log.info("Adding new inventory for blood group: {}", dto.getBloodGroup());
-        if (dto.getQuantityUnits() < 0) {
-            throw new BadRequestException("Quantity cannot be negative");
+        if (dto.getQuantityUnits() == null || dto.getQuantityUnits() < 0) {
+            throw new BadRequestException("Quantity units must not be null and cannot be negative");
         }
-        BloodInventory inventory = BloodInventory.builder()
-                .bloodGroup(dto.getBloodGroup())
-                .quantityUnits(dto.getQuantityUnits())
-                .expiryDate(dto.getExpiryDate())
-                .lastUpdated(LocalDateTime.now())
-                .build();
+
+        BloodInventory inventory = bloodInventoryRepository
+            .findByBloodGroup(dto.getBloodGroup())
+            .orElse(null);
+
+        if (inventory == null) {
+            inventory = new BloodInventory();
+            inventory.setBloodGroup(dto.getBloodGroup());
+            inventory.setQuantityUnits(dto.getQuantityUnits());
+            inventory.setExpiryDate(dto.getExpiryDate());
+        } else {
+            int currentQuantity = inventory.getQuantityUnits() != null ? inventory.getQuantityUnits() : 0;
+            inventory.setQuantityUnits(currentQuantity + (dto.getQuantityUnits() != null ? dto.getQuantityUnits() : 0));
+            // Update expiryDate to the latest date when adding new stock
+            if (dto.getExpiryDate() != null) {
+                if (inventory.getExpiryDate() == null || dto.getExpiryDate().isAfter(inventory.getExpiryDate())) {
+                    inventory.setExpiryDate(dto.getExpiryDate());
+                }
+            }
+        }
+
+        inventory.setLastUpdated(LocalDateTime.now());
         bloodInventoryRepository.save(inventory);
     }
-
     @Transactional
     public void updateInventory(Long id, InventoryDTO dto) {
         log.info("Updating inventory with id: {}", id);

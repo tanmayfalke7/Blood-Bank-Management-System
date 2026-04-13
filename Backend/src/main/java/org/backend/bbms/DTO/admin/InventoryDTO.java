@@ -21,8 +21,9 @@ public class InventoryDTO {
     @NotBlank(message = "Blood group cannot be empty")
     private String bloodGroup;
 
+    @NotNull(message = "Quantity units cannot be null")
     @Min(value = 0, message = "Quantity cannot be negative")
-    private int quantityUnits;
+    private Integer quantityUnits;
 
     @NotNull(message = "Expiry date is required")
     private LocalDate expiryDate;

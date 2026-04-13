@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { ClipboardList, Users, CheckCircle, Clock, Droplets } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
-import { getAuthHeaders } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import apiClient from '../../utils/apiClient';
 
 const STATUS_CFG = {
   WAITING_APPROVAL: { cls: 'bg-amber-100 text-amber-800', label: 'Pending' },
@@ -20,33 +17,36 @@ export default function ReceptionistDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const h = getAuthHeaders();
     Promise.all([
-      axios.get(`${BASE}/api/bloodbank/requests`, { headers: h }),
-      axios.get(`${BASE}/api/bloodbank/all-requests`, { headers: h }),
-      axios.get(`${BASE}/api/donors/getAllDonors`, { headers: h }),
+      apiClient.get('/api/bloodbank/requests'),
+      apiClient.get('/api/bloodbank/all-requests'),
+      apiClient.get('/api/donors/getAllDonors'),
     ])
       .then(([pRes, aRes, dRes]) => {
         setPending(pRes.data?.data || []);
         setAll(aRes.data?.data || []);
-        setDonors(dRes.data || []);
+        setDonors(Array.isArray(dRes.data?.data) ? dRes.data.data : Array.isArray(dRes.data) ? dRes.data : []);
       })
-      .catch(console.error)
+      .catch(err => console.error(err))
       .finally(() => setLoading(false));
   }, []);
 
   const approve = async (id) => {
     try {
-      await axios.post(`${BASE}/api/bloodbank/approve/${id}`, {}, { headers: getAuthHeaders() });
+      await apiClient.post(`/api/bloodbank/approve/${id}`, {});
       setPending(prev => prev.filter(r => r.requestId !== id));
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const reject = async (id) => {
     try {
-      await axios.post(`${BASE}/api/bloodbank/reject/${id}`, {}, { headers: getAuthHeaders() });
+      await apiClient.post(`/api/bloodbank/reject/${id}`, {});
       setPending(prev => prev.filter(r => r.requestId !== id));
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const eligibleDonors = donors.filter(d => d.eligible !== false);
@@ -68,24 +68,27 @@ export default function ReceptionistDashboard() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      
         {[
           { label: 'Pending Requests', value: pending.length, icon: Clock,          color: 'text-amber-600',   bg: 'bg-amber-100' },
           { label: 'Approved Today',   value: approvedToday,  icon: CheckCircle,     color: 'text-blue-600',    bg: 'bg-blue-100' },
           { label: 'Eligible Donors',  value: eligibleDonors.length, icon: Users,   color: 'text-emerald-600', bg: 'bg-emerald-100' },
-        {/* eslint-disable-next-line no-unused-vars */}
-        ].map(({ label, value, icon: IconComp, color, bg }) => (
-          <Card key={label} hoverable>
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
-                <IconComp className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-medium text-gray-500">{label}</p>
-                <p className="text-2xl font-bold text-gray-900">{value}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+        ].map(({ label, value, icon: IconComp, color, bg }, index) => {
+          if (!IconComp) return null;
+          return (
+            <Card key={index} hoverable>
+              <CardContent className="flex items-center gap-4 p-5">
+                <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
+                  <IconComp className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-gray-500">{label}</p>
+                  <p className="text-2xl font-bold text-gray-900">{value}</p>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

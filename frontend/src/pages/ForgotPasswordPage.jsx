@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { Mail, ArrowLeft } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import apiClient from '../utils/apiClient';
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -16,7 +16,7 @@ const ForgotPasswordPage = () => {
     setIsLoading(true);
 
     try {
-      await axios.post('http://localhost:8081/api/auth/forgot-password', { email });
+      await apiClient.post('/api/auth/forgot-password', { email });
       setMessage({ type: 'success', text: 'If the email exists, a password reset link has been sent.' });
     } catch (error) {
       console.error(error);

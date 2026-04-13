@@ -19,7 +19,18 @@ const NAV_CONFIG = {
     { label: 'Donors',      to: '/dashboard/receptionist/donors',       icon: Users },
     { label: 'Settings',    to: '/dashboard/receptionist/settings',     icon: Settings },
   ],
+  RECEPTIONIST: [
+    { label: 'Dashboard',   to: '/dashboard/receptionist',              icon: LayoutDashboard },
+    { label: 'Request Queue', to: '/dashboard/receptionist/queue',      icon: ClipboardList },
+    { label: 'Donors',      to: '/dashboard/receptionist/donors',       icon: Users },
+    { label: 'Settings',    to: '/dashboard/receptionist/settings',     icon: Settings },
+  ],
   DONOR: [
+    { label: 'Dashboard',   to: '/dashboard/donor',            icon: LayoutDashboard },
+    { label: 'My Profile',  to: '/dashboard/donor/profile',    icon: Users },
+    { label: 'Settings',    to: '/dashboard/donor/settings',   icon: Settings },
+  ],
+  HOSPITAL: [
     { label: 'Dashboard',   to: '/dashboard/donor',            icon: LayoutDashboard },
     { label: 'My Profile',  to: '/dashboard/donor/profile',    icon: Users },
     { label: 'Settings',    to: '/dashboard/donor/settings',   icon: Settings },
@@ -29,6 +40,7 @@ const NAV_CONFIG = {
 const ROLE_LABEL = {
   ADMIN: 'Administrator',
   BLOOD_BANK: 'Receptionist',
+  RECEPTIONIST: 'Receptionist',
   DONOR: 'Donor',
   HOSPITAL: 'Hospital',
 };
@@ -130,11 +142,11 @@ export default function DashboardLayout() {
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-bold">
-                  {email ? email[0].toUpperCase() : '?'}
+                  {email && email.length > 0 ? email[0].toUpperCase() : 'U'}
                 </div>
                 <div className="hidden sm:block text-left">
-                  <p className="text-sm font-semibold text-gray-800 leading-none">{roleLabel}</p>
-                  <p className="text-xs text-gray-500 truncate max-w-[140px]">{email}</p>
+                  <p className="text-sm font-semibold text-gray-800 leading-none">{roleLabel || 'User'}</p>
+                  <p className="text-xs text-gray-500 truncate max-w-[140px]">{email || 'user@example.com'}</p>
                 </div>
                 <ChevronDown className="w-4 h-4 text-gray-400" />
               </button>

@@ -64,7 +64,7 @@ public class ExpiryManagementController {
     }
 
     @PostMapping("/process")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
     public ApiResponse<Void> processExpiredUnits() {
         log.info("REST request to manually process expired units");
         expiryService.processExpiredUnits();
@@ -94,7 +94,7 @@ public class ExpiryManagementController {
     }
 
     @PostMapping("/generate-alerts")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
     public ApiResponse<Void> generateExpiryAlerts() {
         log.info("REST request to manually generate expiry alerts");
         expiryService.generateExpiryAlerts();

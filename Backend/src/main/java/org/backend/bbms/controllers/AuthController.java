@@ -201,6 +201,48 @@ public class AuthController {
     }
 
     // ===============================
+    // Change Password (Authenticated)
+    // ===============================
+
+    /**
+     * Change password for the currently authenticated user
+     */
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(@RequestBody Map<String, String> request,
+                                            HttpServletRequest httpRequest) {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication == null || !authentication.isAuthenticated()
+                    || authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+                return ResponseEntity.status(401)
+                        .body(ApiResponse.error("Not authenticated"));
+            }
+
+            String username = authentication.getName();
+            String currentPassword = request.get("currentPassword");
+            String newPassword = request.get("newPassword");
+
+            if (currentPassword == null || newPassword == null) {
+                return ResponseEntity.badRequest()
+                        .body(ApiResponse.error("Current password and new password are required"));
+            }
+
+            userService.changePassword(username, currentPassword, newPassword);
+
+            String ipAddress = getClientIp(httpRequest);
+            auditService.logSecurityEvent("PASSWORD_CHANGED", username,
+                    "Password changed from IP: " + ipAddress, "INFO");
+
+            return ResponseEntity.ok(ApiResponse.success("Password changed successfully", null));
+
+        } catch (RuntimeException e) {
+            log.error("Password change failed", e);
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error(e.getMessage()));
+        }
+    }
+
+    // ===============================
     // Password Reset Endpoints
     // ===============================
 

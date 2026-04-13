@@ -1,4 +1,4 @@
-package org.backend.bbms.config;
+package org.backend.bbms.Config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -34,7 +34,7 @@ public class BloodComponentController {
     private final BloodComponentService componentService;
 
     @PostMapping("/separate")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> separateBloodIntoComponents(
             @Valid @RequestBody ComponentSeparationDTO dto,
             @AuthenticationPrincipal User currentUser) {
@@ -45,7 +45,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<BloodComponentDTO>> getComponentById(@PathVariable Long id) {
         log.info("REST request to get component by ID: {}", id);
         BloodComponentDTO component = componentService.getComponentById(id);
@@ -53,7 +53,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/code/{code}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<BloodComponentDTO>> getComponentByCode(@PathVariable String code) {
         log.info("REST request to get component by code: {}", code);
         BloodComponentDTO component = componentService.getComponentByCode(code);
@@ -61,7 +61,7 @@ public class BloodComponentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<Page<BloodComponentDTO>>> getAllComponents(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -77,7 +77,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/blood-unit/{bloodUnitId}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> getComponentsByBloodUnit(
             @PathVariable Long bloodUnitId) {
         log.info("REST request to get components by blood unit ID: {}", bloodUnitId);
@@ -86,7 +86,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/type/{componentTypeId}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> getComponentsByType(
             @PathVariable Long componentTypeId) {
         log.info("REST request to get components by type ID: {}", componentTypeId);
@@ -95,7 +95,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/status/{status}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> getComponentsByStatus(
             @PathVariable BloodComponent.ComponentStatus status) {
         log.info("REST request to get components by status: {}", status);
@@ -104,7 +104,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/blood-group/{bloodGroup}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> getComponentsByBloodGroup(
             @PathVariable Donor.BloodGroup bloodGroup) {
         log.info("REST request to get components by blood group: {}", bloodGroup);
@@ -113,7 +113,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/filter")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> getComponentsByBloodGroupAndStatus(
             @RequestParam Donor.BloodGroup bloodGroup,
             @RequestParam BloodComponent.ComponentStatus status) {
@@ -123,7 +123,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/expiring")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> getExpiringComponents(
             @RequestParam(defaultValue = "7") int days) {
         log.info("REST request to get components expiring in {} days", days);
@@ -132,7 +132,7 @@ public class BloodComponentController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
     public ResponseEntity<ApiResponse<BloodComponentDTO>> updateComponentStatus(
             @PathVariable Long id,
             @RequestBody Map<String, Object> request,
@@ -148,7 +148,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/inventory")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<ComponentInventoryDTO>>> getComponentInventory() {
         log.info("REST request to get component inventory");
         List<ComponentInventoryDTO> inventory = componentService.getComponentInventory();
@@ -156,7 +156,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/statistics/count-by-status")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<Long>> countByStatus(@RequestParam BloodComponent.ComponentStatus status) {
         log.info("REST request to count components by status: {}", status);
         long count = componentService.countByStatus(status);
@@ -164,7 +164,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/statistics/available-by-blood-group")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<Long>> countAvailableByBloodGroup(@RequestParam Donor.BloodGroup bloodGroup) {
         log.info("REST request to count available components by blood group: {}", bloodGroup);
         long count = componentService.countAvailableByBloodGroup(bloodGroup);
@@ -172,7 +172,7 @@ public class BloodComponentController {
     }
 
     @GetMapping("/statistics/available-by-type")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<Long>> countAvailableByComponentType(@RequestParam Long componentTypeId) {
         log.info("REST request to count available components by type ID: {}", componentTypeId);
         long count = componentService.countAvailableByComponentType(componentTypeId);

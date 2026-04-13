@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { Database, AlertCircle } from 'lucide-react';
+import apiClient from '../utils/apiClient';
 
 const InventoryPage = () => {
   const [inventory, setInventory] = useState([]);
@@ -12,7 +12,7 @@ const InventoryPage = () => {
     // Currently relying on home-stats as placeholder
     const fetchInventory = async () => {
       try {
-        const response = await axios.get('http://localhost:8081/api/public/home-stats');
+        const response = await apiClient.get('/api/public/home-stats');
         if (response.data && response.data.data) {
           setInventory(response.data.data.bloodGroups || []);
         }

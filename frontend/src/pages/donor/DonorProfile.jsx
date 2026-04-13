@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Save, Loader2 } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import { getAuthHeaders, getUserEmail } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import { getUserEmail } from '../../utils/auth';
+import apiClient from '../../utils/apiClient';
 
 const BLOOD_GROUPS_ENUM = [
   { value: 'A_POSITIVE', label: 'A+' }, { value: 'A_NEGATIVE', label: 'A-' },
@@ -24,14 +22,15 @@ export default function DonorProfile() {
   const [message, setMessage] = useState(null);
 
   useEffect(() => {
-    axios.get(`${BASE}/api/donors/getAllDonors`, { headers: getAuthHeaders() })
+    apiClient.get('/api/donors/getAllDonors')
       .then(res => {
-        const me = (res.data || []).find(d => d.email === email || d.user?.email === email);
+        const donors = Array.isArray(res.data) ? res.data : [];
+        const me = donors.find(d => d.email === email || d.user?.email === email);
         if (me) {
           setDonor(me);
           setForm({
             name: me.name || '', bloodGroup: me.bloodGroup || 'A_POSITIVE',
-            phone: me.phone || me.contact || '', address: me.address || '',
+            phone: me.user?.phone || '', address: me.address || '',
             dateOfBirth: me.dateOfBirth || '',
           });
         }
@@ -42,11 +41,11 @@ export default function DonorProfile() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!donor?.id) return;
+    if (!donor?.donorId) return;
     setSaving(true);
     setMessage(null);
     try {
-      await axios.put(`${BASE}/api/donors/updateDonor/${donor.id}`, form, { headers: getAuthHeaders() });
+      await apiClient.put(`/api/donors/updateDonor/${donor.donorId}`, form);
       setMessage({ type: 'success', text: 'Profile updated successfully!' });
     } catch (err) {
       setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to update profile.' });

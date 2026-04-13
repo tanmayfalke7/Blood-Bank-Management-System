@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { CheckCircle, XCircle, MessageSquare } from 'lucide-react';
 import Card from '../../components/ui/Card';
-import { getAuthHeaders } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import apiClient from '../../utils/apiClient';
 
 export default function RequestQueue() {
   const [requests, setRequests] = useState([]);
@@ -13,7 +10,7 @@ export default function RequestQueue() {
   const [rejectReason, setRejectReason] = useState('');
 
   useEffect(() => {
-    axios.get(`${BASE}/api/bloodbank/requests`, { headers: getAuthHeaders() })
+    apiClient.get('/api/bloodbank/requests')
       .then(res => setRequests(res.data?.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -21,7 +18,7 @@ export default function RequestQueue() {
 
   const approve = async (id) => {
     try {
-      await axios.post(`${BASE}/api/bloodbank/approve/${id}`, {}, { headers: getAuthHeaders() });
+      await apiClient.post(`/api/bloodbank/approve/${id}`, {});
       setRequests(prev => prev.filter(r => r.requestId !== id));
     } catch (e) { console.error(e); }
   };
@@ -29,10 +26,10 @@ export default function RequestQueue() {
   const reject = async () => {
     if (!rejectModal) return;
     try {
-      await axios.post(
-        `${BASE}/api/bloodbank/reject/${rejectModal}`,
+      await apiClient.post(
+        `/api/bloodbank/reject/${rejectModal}`,
         {},
-        { headers: getAuthHeaders(), params: { reason: rejectReason || 'Insufficient stock' } }
+        { params: { reason: rejectReason || 'Insufficient stock' } }
       );
       setRequests(prev => prev.filter(r => r.requestId !== rejectModal));
       setRejectModal(null);

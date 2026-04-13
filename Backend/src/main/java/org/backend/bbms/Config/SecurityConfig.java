@@ -89,6 +89,10 @@ public class SecurityConfig {
                 
                 // Authorization Rules
                 .authorizeHttpRequests(auth -> auth
+                        // Authenticated auth endpoints (must come before the wildcard)
+                        .requestMatchers("/api/auth/change-password").authenticated()
+                        .requestMatchers("/api/auth/logout", "/api/auth/logout-all").authenticated()
+
                         // Public endpoints - No authentication required
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
@@ -98,8 +102,8 @@ public class SecurityConfig {
                         // Admin endpoints - ADMIN role required
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         
-                        // Blood Bank endpoints - ADMIN or BLOOD_BANK role
-                        .requestMatchers("/api/bloodbank/**").hasAnyRole("ADMIN", "BLOOD_BANK")
+                        // Blood Bank endpoints - ADMIN, BLOOD_BANK, or RECEPTIONIST role
+                        .requestMatchers("/api/bloodbank/**").hasAnyRole("ADMIN", "BLOOD_BANK", "RECEPTIONIST")
                         
                         // Storage endpoints - ADMIN or BLOOD_BANK role
                         .requestMatchers("/api/storage/**").hasAnyRole("ADMIN", "BLOOD_BANK")

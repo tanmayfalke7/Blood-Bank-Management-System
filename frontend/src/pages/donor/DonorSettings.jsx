@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import { Lock, Eye, EyeOff, Check } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import { getAuthHeaders, getUserEmail } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import { getUserEmail } from '../../utils/auth';
+import apiClient from '../../utils/apiClient';
 
 export default function DonorSettings() {
   const email = getUserEmail();
@@ -27,10 +25,9 @@ export default function DonorSettings() {
     }
     setLoading(true);
     try {
-      await axios.post(
-        `${BASE}/api/auth/change-password`,
-        { currentPassword: form.currentPassword, newPassword: form.newPassword },
-        { headers: getAuthHeaders() }
+      await apiClient.post(
+        '/api/auth/change-password',
+        { currentPassword: form.currentPassword, newPassword: form.newPassword }
       );
       setMessage({ type: 'success', text: 'Password updated successfully!' });
       setForm({ currentPassword: '', newPassword: '', confirmPassword: '' });

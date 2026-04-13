@@ -39,39 +39,63 @@ export const decodeToken = () => {
 
 /**
  * Extract the user's role from the JWT.
- * Spring Security stores roles as "ROLE_ADMIN", "ROLE_BLOOD_BANK", etc.
- * Returns the clean role string: "ADMIN", "BLOOD_BANK", "DONOR", "HOSPITAL"
+ * JWT claim structure: { role: "ADMIN", ... }
+ * Returns the clean role string: "ADMIN", "BLOOD_BANK", "DONOR", "HOSPITAL", "RECEPTIONIST"
+ * SAFE: Always returns a valid string or null, never undefined
  */
 export const getUserRole = () => {
   const payload = decodeToken();
   if (!payload) return null;
-  // Spring puts roles in "roles" or "authorities" array, or as a claim
+  
+  // Backend stores role as a single claim (not an array)
+  if (payload.role) {
+    const role = String(payload.role).toUpperCase().replace('ROLE_', '');
+    // Validate it's a known role
+    const validRoles = ['ADMIN', 'BLOOD_BANK', 'DONOR', 'HOSPITAL', 'RECEPTIONIST'];
+    return validRoles.includes(role) ? role : null;
+  }
+  
+  // Fallback: check for roles array (Spring Security standard)
   const roles = payload.roles || payload.authorities || [];
   if (Array.isArray(roles) && roles.length > 0) {
     const role = roles[0];
-    return typeof role === 'string'
-      ? role.replace('ROLE_', '')
-      : role.authority?.replace('ROLE_', '') || null;
+    let roleStr;
+    if (typeof role === 'string') {
+      roleStr = role;
+    } else if (role && role.authority) {
+      roleStr = role.authority;
+    } else {
+      return null;
+    }
+    roleStr = String(roleStr).toUpperCase().replace('ROLE_', '');
+    const validRoles = ['ADMIN', 'BLOOD_BANK', 'DONOR', 'HOSPITAL', 'RECEPTIONIST'];
+    return validRoles.includes(roleStr) ? roleStr : null;
   }
-  // Fallback: role as a string claim
-  if (payload.role) return payload.role.replace('ROLE_', '');
+  
   return null;
 };
 
 /** Get user email from token */
 export const getUserEmail = () => {
   const payload = decodeToken();
-  return payload?.sub || payload?.email || null;
+  return payload?.email || null;
+};
+
+/** Get username (JWT subject) from token */
+export const getUsername = () => {
+  const payload = decodeToken();
+  return payload?.sub || null;
 };
 
 /** Returns the dashboard path for a given role */
 export const getDashboardPath = (role) => {
   switch (role) {
-    case 'ADMIN':       return '/dashboard/admin';
-    case 'BLOOD_BANK':  return '/dashboard/receptionist';
-    case 'DONOR':       return '/dashboard/donor';
-    case 'HOSPITAL':    return '/dashboard/hospital';
-    default:            return '/';
+    case 'ADMIN':           return '/dashboard/admin';
+    case 'BLOOD_BANK':  
+    case 'RECEPTIONIST':    return '/dashboard/receptionist';
+    case 'DONOR':           return '/dashboard/donor';
+    case 'HOSPITAL':        return '/dashboard/donor'; // Hospital uses donor dashboard
+    default:                return '/'; // Fallback to home if role unknown
   }
 };
 
