@@ -29,16 +29,15 @@ public class DonorService {
                 .orElseThrow(()-> new RuntimeException("Donor not found"));
     }
 
-    // Update Donor info
+    // Update Donor info - only update fields that are provided (non-null)
     public Donor updateDonor(Long id, Donor updatedDonor){
         Donor donor = getDonorById(id);
-        donor.setName(updatedDonor.getName());
-        donor.setBloodGroup(updatedDonor.getBloodGroup());
-        donor.setGender(updatedDonor.getGender());
-        donor.setAddress(updatedDonor.getAddress());
-        donor.setLastDonationDate(updatedDonor.getLastDonationDate());
-        donor.setDateOfBirth(updatedDonor.getDateOfBirth());
-        donor.setEligible(updatedDonor.isEligible());
+        if (updatedDonor.getName() != null) donor.setName(updatedDonor.getName());
+        if (updatedDonor.getBloodGroup() != null) donor.setBloodGroup(updatedDonor.getBloodGroup());
+        if (updatedDonor.getGender() != null) donor.setGender(updatedDonor.getGender());
+        if (updatedDonor.getAddress() != null) donor.setAddress(updatedDonor.getAddress());
+        if (updatedDonor.getLastDonationDate() != null) donor.setLastDonationDate(updatedDonor.getLastDonationDate());
+        if (updatedDonor.getDateOfBirth() != null) donor.setDateOfBirth(updatedDonor.getDateOfBirth());
         return donorRepository.save(donor);
     }
 

@@ -184,6 +184,12 @@ public class AdminService {
         } else {
             int currentQuantity = inventory.getQuantityUnits() != null ? inventory.getQuantityUnits() : 0;
             inventory.setQuantityUnits(currentQuantity + (dto.getQuantityUnits() != null ? dto.getQuantityUnits() : 0));
+            // Update expiryDate to the latest date when adding new stock
+            if (dto.getExpiryDate() != null) {
+                if (inventory.getExpiryDate() == null || dto.getExpiryDate().isAfter(inventory.getExpiryDate())) {
+                    inventory.setExpiryDate(dto.getExpiryDate());
+                }
+            }
         }
 
         inventory.setLastUpdated(LocalDateTime.now());
