@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { Users, Droplets, Activity, Building2, ChevronRight, Heart } from 'lucide-react';
+import apiClient from '../utils/apiClient';
 import Button from '../components/ui/Button';
 import Card, { CardContent } from '../components/ui/Card';
 
@@ -19,7 +19,7 @@ const HomePage = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const response = await axios.get('http://localhost:8081/api/public/home-stats');
+        const response = await apiClient.get('/api/public/home-stats');
         if (response.data && response.data.data) {
           setDashboardData(response.data.data);
         }

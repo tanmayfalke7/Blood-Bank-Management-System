@@ -43,11 +43,17 @@ export default function InventoryManagement() {
 const handleSave = async () => {
   setSaving(true);
 
+  if (!form.expiryDate) {
+    window.alert('Expiry date is required.');
+    setSaving(false);
+    return;
+  }
+
   try {
     const payload = {
     bloodGroup: form.bloodGroup,
     quantityUnits: Number(form.units || 0),
-    expiryDate: form.expiryDate || null
+    expiryDate: form.expiryDate
   };
 
     if (modal === 'add') {
@@ -170,7 +176,7 @@ const handleSave = async () => {
                 onChange={e => setForm(f => ({ ...f, units: e.target.value }))}
               />
               <Input
-                label="Expiry Date (optional)"
+                label="Expiry Date"
                 type="date"
                 value={form.expiryDate}
                 onChange={e => setForm(f => ({ ...f, expiryDate: e.target.value }))}

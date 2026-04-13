@@ -25,7 +25,7 @@ export default function ReceptionistDashboard() {
       .then(([pRes, aRes, dRes]) => {
         setPending(pRes.data?.data || []);
         setAll(aRes.data?.data || []);
-        setDonors(dRes.data?.data || []);
+        setDonors(Array.isArray(dRes.data?.data) ? dRes.data.data : Array.isArray(dRes.data) ? dRes.data : []);
       })
       .catch(err => console.error(err))
       .finally(() => setLoading(false));

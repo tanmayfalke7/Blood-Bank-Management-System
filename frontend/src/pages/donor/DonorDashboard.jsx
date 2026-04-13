@@ -24,7 +24,7 @@ export default function DonorDashboard() {
       apiClient.get('/api/public/home-stats'),
     ])
       .then(([donorRes, statsRes]) => {
-        const donors = donorRes.data?.data || [];
+        const donors = Array.isArray(donorRes.data?.data) ? donorRes.data.data : Array.isArray(donorRes.data) ? donorRes.data : [];
         const me = donors.find(d => d.email === email || d.user?.email === email);
         setDonor(me || null);
         setPublicStats(statsRes.data?.data?.stats || null);
@@ -135,21 +135,24 @@ export default function DonorDashboard() {
         { label: 'Blood Units', value: publicStats.totalBloodUnits, icon: Droplets, color: 'text-primary', bg: 'bg-highlight' },
         { label: 'Platform Users', value: publicStats.totalUsers, icon: Users, color: 'text-violet-600', bg: 'bg-violet-100' },
         { label: 'Pending Requests', value: publicStats.totalPendingRequests, icon: Activity, color: 'text-amber-600', bg: 'bg-amber-100' },
-      ].map(({ label, value, color, bg }, index) => (
-        <Card key={index}>
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className={`p-2.5 rounded-xl ${bg} ${color} shrink-0`}>
-              <IconComp className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-gray-500">{label}</p>
-              <p className="text-xl font-bold text-gray-900">
-                {(value || 0).toLocaleString()}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+      ].map(({ label, value, icon: IconComp, color, bg }, index) => {
+        if (!IconComp) return null;
+        return (
+          <Card key={index}>
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className={`p-2.5 rounded-xl ${bg} ${color} shrink-0`}>
+                <IconComp className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500">{label}</p>
+                <p className="text-xl font-bold text-gray-900">
+                  {(value || 0).toLocaleString()}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   </div>
 )}

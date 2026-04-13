@@ -21,9 +21,21 @@ public class BloodInventory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long inventoryId;
 
+    @Column(unique = true)
     private String bloodGroup;
-    private Integer quantityUnits;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer quantityUnits = 0;
 
     private LocalDate expiryDate;
     private LocalDateTime lastUpdated;
+
+    @PrePersist
+    @PreUpdate
+    private void normalizeQuantityUnits() {
+        if (quantityUnits == null) {
+            quantityUnits = 0;
+        }
+    }
 }

@@ -30,7 +30,7 @@ export default function UserManagement() {
 
   useEffect(() => {
     let result = users;
-    if (roleFilter !== 'ALL') result = result.filter(u => (u.role || u.roles) === roleFilter);
+    if (roleFilter !== 'ALL') result = result.filter(u => u.roles === roleFilter);
     if (search) result = result.filter(u =>
       u.name?.toLowerCase().includes(search.toLowerCase()) ||
       u.username?.toLowerCase().includes(search.toLowerCase()) ||
@@ -56,7 +56,7 @@ export default function UserManagement() {
       await apiClient.put(`/api/admin/users/${id}/role`,
         { role: newRole }
       );
-      setUsers(prev => prev.map(u => u.userId === id ? { ...u, role: newRole } : u));
+      setUsers(prev => prev.map(u => u.userId === id ? { ...u, roles: newRole } : u));
     } catch (e) { console.error(e); }
     finally { setActionLoading(null); }
   };
@@ -124,8 +124,8 @@ export default function UserManagement() {
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${ROLE_STYLES[user.role] || 'bg-gray-100 text-gray-600'}`}>
-                        {(user.role)?.replace('_', ' ') || '—'}
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${ROLE_STYLES[user.roles] || 'bg-gray-100 text-gray-600'}`}>
+                        {(user.roles)?.replace('_', ' ') || '—'}
                       </span>
                     </td>
                     <td className="px-5 py-4">
@@ -135,7 +135,7 @@ export default function UserManagement() {
                     </td>
                     <td className="px-5 py-4">
                       <select
-                        value={user.role|| 'DONOR'}
+                        value={user.roles || 'DONOR'}
                         onChange={e => changeRole(user.userId, e.target.value)}
                         disabled={actionLoading === `${user.userId}_role`}
                         className="text-xs border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"

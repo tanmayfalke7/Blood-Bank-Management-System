@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import { Lock, Check, Eye, EyeOff } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import { getAuthHeaders, getUserEmail } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import { getUserEmail } from '../../utils/auth';
+import apiClient from '../../utils/apiClient';
 
 export default function ReceptionistSettings() {
   const email = getUserEmail();
@@ -30,10 +28,9 @@ export default function ReceptionistSettings() {
     }
     setLoading(true);
     try {
-      await axios.post(
-        `${BASE}/api/auth/change-password`,
-        { currentPassword: form.currentPassword, newPassword: form.newPassword },
-        { headers: getAuthHeaders() }
+      await apiClient.post(
+        '/api/auth/change-password',
+        { currentPassword: form.currentPassword, newPassword: form.newPassword }
       );
       setMessage({ type: 'success', text: 'Password changed successfully!' });
       setForm({ currentPassword: '', newPassword: '', confirmPassword: '' });

@@ -5,32 +5,39 @@ import { isAuthenticated, getUserRole } from '../utils/auth';
 /**
  * ProtectedRoute - Ensures:
  * 1. User is authenticated
- * 2. User has required role
+ * 2. User has required role (single or multiple allowed)
  * 3. Safe rendering with no crashes
  */
-export function ProtectedRoute({ children, requiredRole = null }) {
-  // Not authenticated → redirect to login
+export function ProtectedRoute({ children, requiredRole = null, allowedRoles = null }) {
   if (!isAuthenticated()) {
     return <Navigate to="/login" replace />;
   }
 
-  // Role check required and user doesn't have required role
-  if (requiredRole) {
-    const userRole = getUserRole();
+  const userRole = getUserRole();
+
+  if (allowedRoles) {
+    if (!userRole || !allowedRoles.includes(userRole)) {
+      return <Navigate to="/unauthorized" replace />;
+    }
+  } else if (requiredRole) {
     if (!userRole || userRole !== requiredRole) {
       return <Navigate to="/unauthorized" replace />;
     }
   }
 
-  // All checks passed → render children
   return children;
 }
 
-/**
- * AdminRoute - Specifically for ADMIN role protection
- */
 export function AdminRoute({ children }) {
   return <ProtectedRoute requiredRole="ADMIN">{children}</ProtectedRoute>;
+}
+
+export function ReceptionistRoute({ children }) {
+  return <ProtectedRoute allowedRoles={['BLOOD_BANK', 'RECEPTIONIST']}>{children}</ProtectedRoute>;
+}
+
+export function DonorRoute({ children }) {
+  return <ProtectedRoute allowedRoles={['DONOR', 'HOSPITAL']}>{children}</ProtectedRoute>;
 }
 
 /**
@@ -42,7 +49,8 @@ export function UnauthorizedPage() {
       <div className="max-w-md w-full text-center">
         <div className="mb-6">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-3xl">🚫</span>
+            <span className="sr-only">Access denied</span>
+            <span className="text-3xl" aria-hidden="true">🚫</span>
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
           <p className="text-gray-600">You don't have permission to access this page.</p>

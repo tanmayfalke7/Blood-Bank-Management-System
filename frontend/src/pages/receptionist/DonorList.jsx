@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Search } from 'lucide-react';
 import Card from '../../components/ui/Card';
-import { getAuthHeaders } from '../../utils/auth';
-
-const BASE = 'http://localhost:8081';
+import apiClient from '../../utils/apiClient';
 
 const BLOOD_GROUPS = ['ALL', 'A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 
@@ -16,8 +13,8 @@ export default function DonorList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get(`${BASE}/api/donors/getAllDonors`, { headers: getAuthHeaders() })
-      .then(res => setDonors(res.data || []))
+    apiClient.get('/api/donors/getAllDonors')
+      .then(res => setDonors(Array.isArray(res.data) ? res.data : []))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
@@ -115,7 +112,7 @@ export default function DonorList() {
                         {donor.eligible !== false ? 'Eligible' : 'Ineligible'}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-gray-600">{donor.phone || donor.contact || '—'}</td>
+                    <td className="px-5 py-4 text-gray-600">{donor.user?.phone || '—'}</td>
                     <td className="px-5 py-4 text-gray-500 text-xs">{donor.lastDonationDate || '—'}</td>
                   </tr>
                 ))}
