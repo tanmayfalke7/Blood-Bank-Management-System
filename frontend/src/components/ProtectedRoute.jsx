@@ -37,7 +37,11 @@ export function ReceptionistRoute({ children }) {
 }
 
 export function DonorRoute({ children }) {
-  return <ProtectedRoute allowedRoles={['DONOR', 'HOSPITAL']}>{children}</ProtectedRoute>;
+  return <ProtectedRoute requiredRole="DONOR">{children}</ProtectedRoute>;
+}
+
+export function HospitalRoute({ children }) {
+  return <ProtectedRoute requiredRole="HOSPITAL">{children}</ProtectedRoute>;
 }
 
 /**

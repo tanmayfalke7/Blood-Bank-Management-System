@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Droplet, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Button from '../ui/Button';
+import Logo from '../ui/Logo';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -23,7 +24,7 @@ const Navbar = () => {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link to="/" className="flex flex-shrink-0 items-center gap-2">
-              <img src="/logo.png" alt="RedCatalyst Logo" className="h-8 w-8 object-contain" />
+              <Logo className="h-9 w-9 text-primary" />
               <span className="font-bold text-xl text-gray-900">RedCatalyst</span>
             </Link>
           </div>

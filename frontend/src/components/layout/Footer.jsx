@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Droplet, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
+import Logo from '../ui/Logo';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -11,7 +12,7 @@ const Footer = () => {
         <div className="xl:grid xl:grid-cols-3 xl:gap-8">
           <div className="space-y-8 xl:col-span-1">
             <Link to="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="RedCatalyst Logo" className="h-8 w-8 object-contain" />
+              <Logo className="h-9 w-9 text-primary" />
               <span className="font-bold text-xl text-white">RedCatalyst</span>
             </Link>
             <p className="text-gray-400 text-sm max-w-xs">
@@ -50,11 +51,11 @@ const Footer = () => {
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <Phone className="h-4 w-4 text-primary" />
-                    <a href="tel:+1234567890" className="hover:text-white transition-colors">+1 234 567 890</a>
+                    <a href="tel:+918040000000" className="hover:text-white transition-colors">+91 80 4000 0000</a>
                   </li>
                   <li className="flex items-start gap-2 text-sm mt-2">
                     <MapPin className="h-4 w-4 text-primary mt-0.5" />
-                    <span>123 Medical Center Blvd<br/>Healthcare District<br/>City, ST 12345</span>
+                    <span>RedCatalyst Blood Bank<br/>Healthcare Plaza<br/>Bengaluru, Karnataka 560001</span>
                   </li>
                 </ul>
               </div>
