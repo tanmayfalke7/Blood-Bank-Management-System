@@ -94,7 +94,7 @@ export const getDashboardPath = (role) => {
     case 'BLOOD_BANK':  
     case 'RECEPTIONIST':    return '/dashboard/receptionist';
     case 'DONOR':           return '/dashboard/donor';
-    case 'HOSPITAL':        return '/dashboard/donor'; // Hospital uses donor dashboard
+    case 'HOSPITAL':        return '/dashboard/hospital';
     default:                return '/'; // Fallback to home if role unknown
   }
 };

@@ -9,3 +9,8 @@
     @apply font-sans bg-secondary text-gray-900 antialiased;
   }
 }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

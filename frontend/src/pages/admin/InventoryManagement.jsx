@@ -4,12 +4,14 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import apiClient from '../../utils/apiClient';
+import { useToast } from '../../components/ui/ToastProvider';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 
 const EMPTY_FORM = { bloodGroup: 'A+', units: '', expiryDate: '' };
 
 export default function InventoryManagement() {
+  const toast = useToast();
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(null); // null | 'add' | 'edit'
@@ -22,7 +24,7 @@ export default function InventoryManagement() {
     setLoading(true);
     apiClient.get('/api/admin/inventory?page=0&size=10')
       .then(res => { setInventory(res.data?.data || []); })
-      .catch(err => console.error(err))
+      .catch(() => toast.error('Failed to load inventory.'))
       .finally(() => setLoading(false));
   };
 
@@ -41,31 +43,36 @@ export default function InventoryManagement() {
   const closeModal = () => { setModal(null); setEditTarget(null); setSaving(false); };
 
 const handleSave = async () => {
-  setSaving(true);
-
   if (!form.expiryDate) {
-    window.alert('Expiry date is required.');
-    setSaving(false);
+    toast.error('Expiry date is required.');
+    return;
+  }
+  if (!form.units || Number(form.units) <= 0) {
+    toast.error('Please enter a valid number of units.');
     return;
   }
 
+  setSaving(true);
   try {
     const payload = {
-    bloodGroup: form.bloodGroup,
-    quantityUnits: Number(form.units || 0),
-    expiryDate: form.expiryDate
-  };
+      bloodGroup: form.bloodGroup,
+      quantityUnits: Number(form.units),
+      expiryDate: form.expiryDate,
+    };
 
     if (modal === 'add') {
       await apiClient.post('/api/admin/inventory', payload);
+      toast.success('Inventory added.');
     } else {
       await apiClient.put(`/api/admin/inventory/${editTarget}`, payload);
+      toast.success('Inventory updated.');
     }
 
     closeModal();
     fetchInventory();
   } catch (e) {
     console.error(e);
+    toast.error('Could not save inventory. Please try again.');
     setSaving(false);
   }
 };
@@ -75,8 +82,10 @@ const handleSave = async () => {
     try {
       await apiClient.delete(`/api/admin/inventory/${id}`);
       setInventory(prev => prev.filter(i => i.inventoryId !== id));
+      toast.success('Inventory record deleted.');
     } catch (e) {
       console.error(e);
+      toast.error('Could not delete record.');
     }
     finally { setDeleteId(null); }
   };

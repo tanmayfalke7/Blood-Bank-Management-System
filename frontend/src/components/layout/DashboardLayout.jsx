@@ -2,38 +2,63 @@ import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Droplets, ClipboardList, Settings,
-  LogOut, Menu, X, HeartPulse, Bell, ChevronDown
+  LogOut, Menu, X, Bell, ChevronDown, Building2, PlusSquare,
+  Package, Beaker, CalendarClock, Trash2, Thermometer,
+  Refrigerator, Truck, ArrowLeftRight, BarChart3,
+  History, CalendarCheck
 } from 'lucide-react';
 import { isAuthenticated, getUserRole, getUserEmail, logout } from '../../utils/auth';
+import Logo from '../ui/Logo';
 
 const NAV_CONFIG = {
   ADMIN: [
-    { label: 'Dashboard',   to: '/dashboard/admin',            icon: LayoutDashboard },
+    { label: 'Dashboard',   to: '/dashboard/admin',             icon: LayoutDashboard },
     { label: 'Users',       to: '/dashboard/admin/users',       icon: Users },
     { label: 'Requests',    to: '/dashboard/admin/requests',    icon: ClipboardList },
     { label: 'Inventory',   to: '/dashboard/admin/inventory',   icon: Droplets },
+    { label: 'Reports',     to: '/dashboard/admin/reports',     icon: BarChart3 },
   ],
   BLOOD_BANK: [
-    { label: 'Dashboard',   to: '/dashboard/receptionist',              icon: LayoutDashboard },
-    { label: 'Request Queue', to: '/dashboard/receptionist/queue',      icon: ClipboardList },
-    { label: 'Donors',      to: '/dashboard/receptionist/donors',       icon: Users },
-    { label: 'Settings',    to: '/dashboard/receptionist/settings',     icon: Settings },
+    { label: 'Dashboard',     to: '/dashboard/receptionist',              icon: LayoutDashboard },
+    { label: 'Request Queue', to: '/dashboard/receptionist/queue',        icon: ClipboardList },
+    { label: 'Blood Units',   to: '/dashboard/receptionist/units',        icon: Package },
+    { label: 'Components',    to: '/dashboard/receptionist/components',   icon: Beaker },
+    { label: 'Stock',         to: '/dashboard/receptionist/stock',        icon: ArrowLeftRight },
+    { label: 'Expiry',        to: '/dashboard/receptionist/expiry',       icon: CalendarClock },
+    { label: 'Wastage',       to: '/dashboard/receptionist/wastage',      icon: Trash2 },
+    { label: 'Storage',       to: '/dashboard/receptionist/storage',      icon: Refrigerator },
+    { label: 'Temperature',   to: '/dashboard/receptionist/temperature',  icon: Thermometer },
+    { label: 'Transfers',     to: '/dashboard/receptionist/transfers',    icon: Truck },
+    { label: 'Reports',       to: '/dashboard/admin/reports',             icon: BarChart3 },
+    { label: 'Donors',        to: '/dashboard/receptionist/donors',       icon: Users },
+    { label: 'Settings',      to: '/dashboard/receptionist/settings',     icon: Settings },
   ],
   RECEPTIONIST: [
-    { label: 'Dashboard',   to: '/dashboard/receptionist',              icon: LayoutDashboard },
-    { label: 'Request Queue', to: '/dashboard/receptionist/queue',      icon: ClipboardList },
-    { label: 'Donors',      to: '/dashboard/receptionist/donors',       icon: Users },
-    { label: 'Settings',    to: '/dashboard/receptionist/settings',     icon: Settings },
+    { label: 'Dashboard',     to: '/dashboard/receptionist',              icon: LayoutDashboard },
+    { label: 'Request Queue', to: '/dashboard/receptionist/queue',        icon: ClipboardList },
+    { label: 'Blood Units',   to: '/dashboard/receptionist/units',        icon: Package },
+    { label: 'Components',    to: '/dashboard/receptionist/components',   icon: Beaker },
+    { label: 'Stock',         to: '/dashboard/receptionist/stock',        icon: ArrowLeftRight },
+    { label: 'Expiry',        to: '/dashboard/receptionist/expiry',       icon: CalendarClock },
+    { label: 'Wastage',       to: '/dashboard/receptionist/wastage',      icon: Trash2 },
+    { label: 'Storage',       to: '/dashboard/receptionist/storage',      icon: Refrigerator },
+    { label: 'Temperature',   to: '/dashboard/receptionist/temperature',  icon: Thermometer },
+    { label: 'Transfers',     to: '/dashboard/receptionist/transfers',    icon: Truck },
+    { label: 'Donors',        to: '/dashboard/receptionist/donors',       icon: Users },
+    { label: 'Settings',      to: '/dashboard/receptionist/settings',     icon: Settings },
   ],
   DONOR: [
-    { label: 'Dashboard',   to: '/dashboard/donor',            icon: LayoutDashboard },
-    { label: 'My Profile',  to: '/dashboard/donor/profile',    icon: Users },
-    { label: 'Settings',    to: '/dashboard/donor/settings',   icon: Settings },
+    { label: 'Dashboard',   to: '/dashboard/donor',             icon: LayoutDashboard },
+    { label: 'Appointment', to: '/dashboard/donor/appointment', icon: CalendarCheck },
+    { label: 'Donations',   to: '/dashboard/donor/donations',   icon: History },
+    { label: 'My Profile',  to: '/dashboard/donor/profile',     icon: Users },
+    { label: 'Settings',    to: '/dashboard/donor/settings',    icon: Settings },
   ],
   HOSPITAL: [
-    { label: 'Dashboard',   to: '/dashboard/donor',            icon: LayoutDashboard },
-    { label: 'My Profile',  to: '/dashboard/donor/profile',    icon: Users },
-    { label: 'Settings',    to: '/dashboard/donor/settings',   icon: Settings },
+    { label: 'Dashboard',    to: '/dashboard/hospital',              icon: LayoutDashboard },
+    { label: 'New Request',  to: '/dashboard/hospital/requests/new', icon: PlusSquare },
+    { label: 'My Requests',  to: '/dashboard/hospital/requests',     icon: ClipboardList },
+    { label: 'Profile',      to: '/dashboard/hospital/profile',      icon: Building2 },
   ],
 };
 
@@ -72,9 +97,7 @@ export default function DashboardLayout() {
       >
         {/* Logo */}
         <div className="flex items-center h-16 px-4 border-b border-gray-200 gap-3">
-          <div className="shrink-0 w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <HeartPulse className="w-5 h-5 text-white" />
-          </div>
+          <Logo className="shrink-0 h-9 w-9 text-primary" />
           {sidebarOpen && (
             <span className="text-lg font-extrabold text-primary tracking-tight whitespace-nowrap">
               RedCatalyst
