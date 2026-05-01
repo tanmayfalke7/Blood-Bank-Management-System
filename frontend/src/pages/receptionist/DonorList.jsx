@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { CheckCircle2, Search, XCircle } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
 
@@ -11,6 +11,7 @@ export default function DonorList() {
   const [bgFilter, setBgFilter] = useState('ALL');
   const [eligFilter, setEligFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
     apiClient.get('/api/donors/getAllDonors')
@@ -24,9 +25,22 @@ export default function DonorList() {
   if (eligFilter === 'ELIGIBLE') filtered = filtered.filter(d => d.eligible !== false);
   if (eligFilter === 'INELIGIBLE') filtered = filtered.filter(d => d.eligible === false);
   if (search) filtered = filtered.filter(d =>
-    d.name?.toLowerCase().includes(search.toLowerCase()) ||
-    d.email?.toLowerCase().includes(search.toLowerCase())
+    (d.name || d.user?.username || '').toLowerCase().includes(search.toLowerCase()) ||
+    (d.user?.email || '').toLowerCase().includes(search.toLowerCase())
   );
+
+  const updateEligibility = async (donor, eligible) => {
+    setUpdatingId(donor.donorId);
+    try {
+      const res = await apiClient.put(`/api/donors/updateDonor/${donor.donorId}`, { eligible });
+      const updated = res.data?.data ?? res.data;
+      setDonors(prev => prev.map(item => item.donorId === donor.donorId ? updated : item));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -35,7 +49,6 @@ export default function DonorList() {
         <p className="text-sm text-gray-500 mt-1">All registered donors and eligibility status</p>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -79,28 +92,29 @@ export default function DonorList() {
                   <th className="px-5 py-3 text-left">Eligibility</th>
                   <th className="px-5 py-3 text-left">Contact</th>
                   <th className="px-5 py-3 text-left">Last Donation</th>
+                  <th className="px-5 py-3 text-left">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {filtered.length === 0 && (
-                  <tr><td colSpan={5} className="text-center text-gray-400 py-10">No donors found</td></tr>
+                  <tr><td colSpan={6} className="text-center text-gray-400 py-10">No donors found</td></tr>
                 )}
                 {filtered.map((donor, idx) => (
-                  <tr key={donor.id ?? idx} className="hover:bg-gray-50 transition-colors">
+                  <tr key={donor.donorId ?? idx} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shrink-0">
-                          {donor.name ? donor.name[0].toUpperCase() : '?'}
+                          {(donor.name || donor.user?.username || '?')[0].toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-semibold text-gray-800">{donor.name || '—'}</p>
-                          <p className="text-xs text-gray-400">{donor.email || '—'}</p>
+                          <p className="font-semibold text-gray-800">{donor.name || donor.user?.username || '-'}</p>
+                          <p className="text-xs text-gray-400">{donor.user?.email || '-'}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-4">
                       <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                        <span className="text-xs font-bold text-white">{donor.bloodGroup}</span>
+                        <span className="text-xs font-bold text-white">{donor.bloodGroup || '-'}</span>
                       </div>
                     </td>
                     <td className="px-5 py-4">
@@ -112,8 +126,26 @@ export default function DonorList() {
                         {donor.eligible !== false ? 'Eligible' : 'Ineligible'}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-gray-600">{donor.user?.phone || '—'}</td>
-                    <td className="px-5 py-4 text-gray-500 text-xs">{donor.lastDonationDate || '—'}</td>
+                    <td className="px-5 py-4 text-gray-600">{donor.user?.phone || '-'}</td>
+                    <td className="px-5 py-4 text-gray-500 text-xs">{donor.lastDonationDate || '-'}</td>
+                    <td className="px-5 py-4">
+                      <button
+                        type="button"
+                        disabled={updatingId === donor.donorId}
+                        onClick={() => updateEligibility(donor, donor.eligible === false)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                          donor.eligible !== false
+                            ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        } disabled:opacity-60`}
+                      >
+                        {donor.eligible !== false ? (
+                          <><XCircle className="w-3.5 h-3.5" /> Mark Ineligible</>
+                        ) : (
+                          <><CheckCircle2 className="w-3.5 h-3.5" /> Mark Eligible</>
+                        )}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

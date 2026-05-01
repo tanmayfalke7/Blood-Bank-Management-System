@@ -56,6 +56,10 @@ public class BloodTransferServiceImpl implements BloodTransferService {
 
         // Create transfer items
         for (TransferItemCreateDTO itemDTO : createDTO.getTransferItems()) {
+            if (itemDTO.getBloodUnitId() != null && itemDTO.getComponentId() != null) {
+                throw new BadRequestException("Transfer item cannot contain both blood unit ID and component ID");
+            }
+
             TransferItem item = new TransferItem();
             item.setBloodTransfer(savedTransfer);
             item.setQuantity(itemDTO.getQuantity());
@@ -196,17 +200,19 @@ public class BloodTransferServiceImpl implements BloodTransferService {
         }
 
         // Update item conditions
-        for (TransferItemConditionDTO conditionDTO : receiveDTO.getItemConditions()) {
-            TransferItem item = transferItemRepository.findById(conditionDTO.getTransferItemId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Transfer item not found: " + conditionDTO.getTransferItemId()));
-            
-            item.setConditionOnReceipt(conditionDTO.getConditionOnReceipt());
-            if (conditionDTO.getNotes() != null) {
-                item.setNotes(item.getNotes() != null ? 
-                        item.getNotes() + "\n" + conditionDTO.getNotes() : 
-                        conditionDTO.getNotes());
+        if (receiveDTO.getItemConditions() != null) {
+            for (TransferItemConditionDTO conditionDTO : receiveDTO.getItemConditions()) {
+                TransferItem item = transferItemRepository.findById(conditionDTO.getTransferItemId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Transfer item not found: " + conditionDTO.getTransferItemId()));
+
+                item.setConditionOnReceipt(conditionDTO.getConditionOnReceipt());
+                if (conditionDTO.getNotes() != null) {
+                    item.setNotes(item.getNotes() != null ?
+                            item.getNotes() + "\n" + conditionDTO.getNotes() :
+                            conditionDTO.getNotes());
+                }
+                transferItemRepository.save(item);
             }
-            transferItemRepository.save(item);
         }
 
         BloodTransfer receivedTransfer = bloodTransferRepository.save(transfer);

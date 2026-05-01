@@ -5,6 +5,26 @@ import Button from '../../components/ui/Button';
 import { getUserEmail } from '../../utils/auth';
 import apiClient from '../../utils/apiClient';
 
+const PasswordField = ({ label, field, visible, value, onChange, onToggle }) => (
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+    <div className="relative">
+      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+      <input
+        type={visible ? 'text' : 'password'}
+        className="w-full pl-9 pr-10 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white"
+        placeholder={`Enter ${label.toLowerCase()}`}
+        value={value}
+        onChange={onChange(field)}
+        required
+      />
+      <button type="button" onClick={onToggle} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
+  </div>
+);
+
 export default function ReceptionistSettings() {
   const email = getUserEmail();
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
@@ -40,26 +60,6 @@ export default function ReceptionistSettings() {
       setLoading(false);
     }
   };
-
-  const PasswordField = ({ label, field, showKey }) => (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-      <div className="relative">
-        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input
-          type={show[showKey] ? 'text' : 'password'}
-          className="w-full pl-9 pr-10 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white"
-          placeholder={`Enter ${label.toLowerCase()}`}
-          value={form[field]}
-          onChange={handleChange(field)}
-          required
-        />
-        <button type="button" onClick={() => toggleShow(showKey)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-          {show[showKey] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </button>
-      </div>
-    </div>
-  );
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -103,9 +103,9 @@ export default function ReceptionistSettings() {
             </div>
           )}
           <form onSubmit={handleSubmit} className="space-y-4">
-            <PasswordField label="Current Password" field="currentPassword" showKey="current" />
-            <PasswordField label="New Password" field="newPassword" showKey="next" />
-            <PasswordField label="Confirm New Password" field="confirmPassword" showKey="confirm" />
+            <PasswordField label="Current Password" field="currentPassword" visible={show.current} value={form.currentPassword} onChange={handleChange} onToggle={() => toggleShow('current')} />
+            <PasswordField label="New Password" field="newPassword" visible={show.next} value={form.newPassword} onChange={handleChange} onToggle={() => toggleShow('next')} />
+            <PasswordField label="Confirm New Password" field="confirmPassword" visible={show.confirm} value={form.confirmPassword} onChange={handleChange} onToggle={() => toggleShow('confirm')} />
             <Button type="submit" variant="primary" disabled={loading} className="flex items-center gap-2 mt-2">
               <Check className="w-4 h-4" /> {loading ? 'Saving...' : 'Update Password'}
             </Button>

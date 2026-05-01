@@ -25,7 +25,7 @@ import java.util.List;
 @RequestMapping("/api/bloodbank/transfers")
 @RequiredArgsConstructor
 @Slf4j
-@PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
+@PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
 public class BloodTransferController {
 
     private final BloodTransferService bloodTransferService;

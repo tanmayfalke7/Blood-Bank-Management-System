@@ -152,7 +152,7 @@ const HomePage = () => {
         <div className="mt-8 flex justify-center">
           <Link to="/signup">
             <Button variant="secondary" size="lg" className="w-full sm:w-auto font-bold text-primary px-8 hover:bg-white">
-              Register as Donor
+              Register
             </Button>
           </Link>
         </div>

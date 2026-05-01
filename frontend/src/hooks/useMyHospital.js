@@ -31,7 +31,10 @@ export default function useMyHospital() {
   }, []);
 
   useEffect(() => {
-    fetchHospital();
+    const timer = setTimeout(() => {
+      fetchHospital();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchHospital]);
 
   return { hospital, loading, error, refetch: fetchHospital };

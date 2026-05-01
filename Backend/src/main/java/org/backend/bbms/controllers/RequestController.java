@@ -1,5 +1,6 @@
 package org.backend.bbms.controllers;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -8,6 +9,7 @@ import org.backend.bbms.DTO.HospitalRequestBody;
 import org.backend.bbms.DTO.PaymentSuccessBody;
 import org.backend.bbms.entity.BloodRequest;
 import org.backend.bbms.entity.Payment;
+import org.backend.bbms.entity.User;
 import org.backend.bbms.enums.RequestStatus;
 import org.backend.bbms.repositories.BloodRequestRepository;
 import org.backend.bbms.repositories.PaymentRepository;
@@ -44,17 +46,23 @@ public class RequestController {
      */
     @PostMapping("/hospital/request")
     @PreAuthorize("hasRole('HOSPITAL')")
-    public ResponseEntity<?> requestBlood(@Valid @RequestBody HospitalRequestBody body) {
+    public ResponseEntity<?> requestBlood(@Valid @RequestBody HospitalRequestBody body,
+                                          HttpServletRequest request) {
         log.info("Hospital requesting blood: {} units of {}", body.getUnits(), body.getBloodGroup());
+        User currentUser = (User) request.getAttribute("user");
         
-        BloodRequest request = requestService.requestBlood(
+        BloodRequest bloodRequest = requestService.requestBlood(
                 body.getHospitalId(), 
                 body.getBloodGroup(), 
-                body.getUnits()
+                body.getUnits(),
+                body.getComponentType(),
+                body.getUrgency(),
+                body.getNotes(),
+                currentUser
         );
         
         return ResponseEntity.status(201)
-                .body(ApiResponse.success("Blood request created successfully", request));
+                .body(ApiResponse.success("Blood request created successfully", bloodRequest));
     }
 
     /**

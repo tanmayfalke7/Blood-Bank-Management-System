@@ -3,15 +3,18 @@ import { CheckCircle, XCircle, MessageSquare } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
 
+const getUnits = (req) => Number(req.unitsRequested ?? req.units ?? 0);
+const getHospitalName = (req) => req.hospital?.hospitalName || req.hospitalName || `Hospital #${req.requestId}`;
+
 export default function RequestQueue() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [rejectModal, setRejectModal] = useState(null); // requestId
+  const [rejectModal, setRejectModal] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
 
   useEffect(() => {
     apiClient.get('/api/bloodbank/requests')
-      .then(res => setRequests(res.data?.data || []))
+      .then((res) => setRequests(res.data?.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
@@ -19,8 +22,10 @@ export default function RequestQueue() {
   const approve = async (id) => {
     try {
       await apiClient.post(`/api/bloodbank/approve/${id}`, {});
-      setRequests(prev => prev.filter(r => r.requestId !== id));
-    } catch (e) { console.error(e); }
+      setRequests((prev) => prev.filter((r) => r.requestId !== id));
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const reject = async () => {
@@ -31,10 +36,12 @@ export default function RequestQueue() {
         {},
         { params: { reason: rejectReason || 'Insufficient stock' } }
       );
-      setRequests(prev => prev.filter(r => r.requestId !== rejectModal));
+      setRequests((prev) => prev.filter((r) => r.requestId !== rejectModal));
       setRejectModal(null);
       setRejectReason('');
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
@@ -61,7 +68,7 @@ export default function RequestQueue() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {requests.map(req => (
+          {requests.map((req) => (
             <Card key={req.requestId} hoverable>
               <div className="p-5">
                 <div className="flex items-start justify-between mb-4">
@@ -70,7 +77,7 @@ export default function RequestQueue() {
                       <span className="text-lg font-extrabold text-white">{req.bloodGroup}</span>
                     </div>
                     <div>
-                      <p className="font-bold text-gray-900">{req.hospital?.name || `Hospital #${req.requestId}`}</p>
+                      <p className="font-bold text-gray-900">{getHospitalName(req)}</p>
                       <p className="text-xs text-gray-500">Request #{req.requestId}</p>
                     </div>
                   </div>
@@ -85,7 +92,7 @@ export default function RequestQueue() {
                   <div className="w-px h-8 bg-gray-200" />
                   <div className="text-center flex-1">
                     <p className="text-xs text-gray-500">Units Needed</p>
-                    <p className="text-lg font-bold text-gray-900">{req.units}</p>
+                    <p className="text-lg font-bold text-gray-900">{getUnits(req)}</p>
                   </div>
                 </div>
 
@@ -109,7 +116,6 @@ export default function RequestQueue() {
         </div>
       )}
 
-      {/* Reject Modal */}
       {rejectModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
@@ -122,7 +128,7 @@ export default function RequestQueue() {
                 rows={3}
                 placeholder="Insufficient stock (default)"
                 value={rejectReason}
-                onChange={e => setRejectReason(e.target.value)}
+                onChange={(e) => setRejectReason(e.target.value)}
               />
             </div>
             <div className="flex gap-2">

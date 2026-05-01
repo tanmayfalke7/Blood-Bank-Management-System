@@ -13,6 +13,7 @@ import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import InventoryPage from './pages/InventoryPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
 import FAQPage from './pages/FAQPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
@@ -63,6 +64,7 @@ function App() {
           <Route path="signup" element={<SignUpPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
+          <Route path="verify-email" element={<VerifyEmailPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="inventory" element={<InventoryPage />} />
@@ -93,6 +95,10 @@ function App() {
           <Route
             path="admin/inventory"
             element={<AdminRoute><InventoryManagement /></AdminRoute>}
+          />
+          <Route
+            path="admin/storage"
+            element={<AdminRoute><StorageLocations /></AdminRoute>}
           />
           <Route
             path="admin/reports"

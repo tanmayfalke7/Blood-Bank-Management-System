@@ -33,6 +33,10 @@ const STATUS_TONE = {
   DISCARDED: 'bg-red-100 text-red-700 border-red-200',
 };
 
+const getRhFactor = (bloodGroup) => (
+  String(bloodGroup || '').endsWith('NEGATIVE') ? 'NEGATIVE' : 'POSITIVE'
+);
+
 const formatDate = (v) => {
   if (!v) return '—';
   const d = new Date(v);
@@ -71,6 +75,7 @@ export default function BloodUnits() {
   const [donors, setDonors] = useState([]);
   const [statusModal, setStatusModal] = useState(null); // { unit, status, notes }
   const [historyModal, setHistoryModal] = useState(null); // { unit, history, loading }
+  const eligibleDonors = donors.filter((d) => d?.bloodGroup);
 
   const fetchUnits = useCallback(() => {
     setLoading(true);
@@ -110,6 +115,10 @@ export default function BloodUnits() {
     if (!form.barcode.trim()) { toast.error('Barcode is required.'); return; }
     if (!form.donorId) { toast.error('Select a donor.'); return; }
     if (!form.expiryDate) { toast.error('Expiry date is required.'); return; }
+    if (!eligibleDonors.some((d) => Number(d.donorId) === Number(form.donorId))) {
+      toast.error('Selected donor must have a blood group on record.');
+      return;
+    }
 
     setCreating(true);
     try {
@@ -117,6 +126,7 @@ export default function BloodUnits() {
         ...form,
         donorId: Number(form.donorId),
         volumeMl: Number(form.volumeMl),
+        rhFactor: getRhFactor(form.bloodGroup),
       });
       toast.success('Blood unit registered.');
       setShowCreate(false);
@@ -202,6 +212,7 @@ export default function BloodUnits() {
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500">
                   <th className="text-left px-4 py-3 font-semibold">Barcode</th>
+                  <th className="text-left px-4 py-3 font-semibold">Donor</th>
                   <th className="text-left px-4 py-3 font-semibold">Blood Group</th>
                   <th className="text-left px-4 py-3 font-semibold">Volume</th>
                   <th className="text-left px-4 py-3 font-semibold">Collected</th>
@@ -214,6 +225,7 @@ export default function BloodUnits() {
                 {units.map((u) => (
                   <tr key={u.bloodUnitId} className="hover:bg-gray-50/60">
                     <td className="px-4 py-3 font-mono text-xs text-gray-800">{u.barcode}</td>
+                    <td className="px-4 py-3 text-gray-700">{u.donorName || `Donor #${u.donorId}`}</td>
                     <td className="px-4 py-3 font-semibold">{u.bloodGroupLabel || u.bloodGroup}</td>
                     <td className="px-4 py-3 text-gray-600">{u.volumeMl ?? '—'} ml</td>
                     <td className="px-4 py-3 text-gray-600">{formatDate(u.collectionDate)}</td>
@@ -261,14 +273,25 @@ export default function BloodUnits() {
                 <select
                   className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
                   value={form.donorId}
-                  onChange={e => setForm(f => ({ ...f, donorId: e.target.value }))}
+                  onChange={e => {
+                    const donorId = e.target.value;
+                    const donor = eligibleDonors.find((item) => String(item.donorId) === donorId);
+                    setForm(f => ({
+                      ...f,
+                      donorId,
+                      bloodGroup: donor?.bloodGroup || f.bloodGroup,
+                    }));
+                  }}
                   required
                 >
-                  <option value="">Select donor…</option>
-                  {donors.map(d => (
-                    <option key={d.donorId} value={d.donorId}>{d.name || d.user?.username || `Donor #${d.donorId}`}</option>
+                  <option value="">Select donor...</option>
+                  {eligibleDonors.map(d => (
+                    <option key={d.donorId} value={d.donorId}>
+                      {(d.name || d.user?.username || `Donor #${d.donorId}`)} ({d.bloodGroup?.replace('_POSITIVE', '+').replace('_NEGATIVE', '-')})
+                    </option>
                   ))}
                 </select>
+                <p className="mt-1 text-xs text-gray-400">Only donors with a recorded blood group can be used here.</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>

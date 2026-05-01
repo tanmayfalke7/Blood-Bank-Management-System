@@ -2,6 +2,7 @@ package org.backend.bbms.services;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.backend.bbms.Utils.BloodGroupUtil;
 import org.backend.bbms.entity.*;
 import org.backend.bbms.enums.RequestStatus;
 import org.backend.bbms.exception.BadRequestException;
@@ -39,16 +40,27 @@ public class RequestService {
      * Checks availability in comprehensive stock management system
      */
     @Transactional
-    public BloodRequest requestBlood(Long hospitalId, String bloodGroup, int units) {
+    public BloodRequest requestBlood(Long hospitalId,
+                                     String bloodGroup,
+                                     int units,
+                                     String componentType,
+                                     String urgency,
+                                     String notes,
+                                     User currentUser) {
         log.info("Processing blood request - Hospital ID: {}, Blood Group: {}, Units: {}", 
                 hospitalId, bloodGroup, units);
 
         // Validate hospital
         Hospital hospital = hospitalRepo.findById(hospitalId)
                 .orElseThrow(() -> new ResourceNotFoundException("Hospital not found with ID: " + hospitalId));
+        validateHospitalAccess(hospital, currentUser);
+
+        String normalizedBloodGroup = BloodGroupUtil.toDisplay(BloodGroupUtil.parse(bloodGroup));
+        String normalizedComponentType = normalizeComponentType(componentType);
+        String normalizedUrgency = normalizeUrgency(urgency);
 
         // Check availability using comprehensive stock management
-        int availableUnits = stockManagementService.getAvailableUnits(bloodGroup);
+        int availableUnits = stockManagementService.getAvailableUnits(normalizedBloodGroup, normalizedComponentType);
         
         RequestStatus status;
         if (availableUnits >= units) {
@@ -63,8 +75,12 @@ public class RequestService {
         // Create blood request
         BloodRequest request = BloodRequest.builder()
                 .hospital(hospital)
-                .bloodGroup(bloodGroup)
+                .bloodGroup(normalizedBloodGroup)
                 .unitsRequested(units)
+                .componentType(normalizedComponentType)
+                .urgency(normalizedUrgency)
+                .notes(trimToNull(notes))
+                .rejectionReason(null)
                 .status(status.name())
                 .requestDate(LocalDateTime.now())
                 .build();
@@ -76,7 +92,7 @@ public class RequestService {
                 hospital.getUser() != null ? hospital.getUser().getUsername() : "hospital_" + hospitalId,
                 "BloodRequest", saved.getRequestId().toString(), "CREATE",
                 String.format("Blood request created: %s, %d units, Status: %s", 
-                        bloodGroup, units, status));
+                        normalizedBloodGroup, units, status));
 
         log.info("Blood request created successfully. Request ID: {}", saved.getRequestId());
 
@@ -94,7 +110,8 @@ public class RequestService {
         BloodRequest request = requestRepo.findById(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Blood request not found with ID: " + requestId));
 
-        if (!RequestStatus.WAITING_APPROVAL.name().equals(request.getStatus())) {
+        if (!RequestStatus.WAITING_APPROVAL.name().equals(request.getStatus())
+                && !RequestStatus.PENDING.name().equals(request.getStatus())) {
             throw new BadRequestException("Only requests with WAITING_APPROVAL status can be approved");
         }
 
@@ -125,6 +142,7 @@ public class RequestService {
         }
 
         request.setStatus(RequestStatus.REJECTED.name());
+        request.setRejectionReason(trimToNull(reason));
         BloodRequest saved = requestRepo.save(request);
 
         // Audit log
@@ -151,8 +169,21 @@ public class RequestService {
         }
 
         // Check if payment already exists
-        if (paymentRepo.findByBloodRequest_RequestId(requestId).isPresent()) {
-            throw new BadRequestException("Payment already exists for this request");
+        Payment existingPayment = paymentRepo.findByBloodRequest_RequestId(requestId).orElse(null);
+        if (existingPayment != null) {
+            if ("PAID".equalsIgnoreCase(existingPayment.getStatus())) {
+                throw new BadRequestException("Payment is already completed for this request");
+            }
+
+            double amount = request.getUnitsRequested() * pricePerUnit;
+            boolean wasFailed = "FAILED".equalsIgnoreCase(existingPayment.getStatus());
+            existingPayment.setAmount(amount);
+            existingPayment.setStatus("CREATED");
+            if (wasFailed) {
+                existingPayment.setRazorpayOrderId(null);
+                existingPayment.setRazorpayPaymentId(null);
+            }
+            return paymentRepo.save(existingPayment);
         }
 
         // Calculate amount
@@ -204,6 +235,7 @@ public class RequestService {
             stockManagementService.issueBlood(
                     request.getBloodGroup(), 
                     request.getUnitsRequested(),
+                    request.getComponentType(),
                     "Hospital Request #" + requestId
             );
         } catch (Exception e) {
@@ -233,5 +265,32 @@ public class RequestService {
     public BloodRequest getRequestById(Long requestId) {
         return requestRepo.findById(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Blood request not found with ID: " + requestId));
+    }
+
+    private void validateHospitalAccess(Hospital hospital, User currentUser) {
+        if (currentUser == null || currentUser.getRoles() != User.Roles.HOSPITAL) {
+            return;
+        }
+        if (hospital.getUser() == null || !hospital.getUser().getUserId().equals(currentUser.getUserId())) {
+            throw new BadRequestException("You can only create requests for your own hospital");
+        }
+    }
+
+    private String normalizeComponentType(String componentType) {
+        String value = trimToNull(componentType);
+        return value == null ? "WHOLE_BLOOD" : value.toUpperCase();
+    }
+
+    private String normalizeUrgency(String urgency) {
+        String value = trimToNull(urgency);
+        return value == null ? "ROUTINE" : value.toUpperCase();
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

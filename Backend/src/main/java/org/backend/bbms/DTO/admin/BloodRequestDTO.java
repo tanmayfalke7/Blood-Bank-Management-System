@@ -16,6 +16,10 @@ public class BloodRequestDTO {
     private String hospitalName;
     private String bloodGroup;
     private int unitsRequested;
+    private String componentType;
+    private String urgency;
+    private String notes;
+    private String rejectionReason;
     private String status;
     private LocalDateTime requestDate;
 }

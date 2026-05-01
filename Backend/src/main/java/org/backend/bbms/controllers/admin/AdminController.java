@@ -1,10 +1,12 @@
 package org.backend.bbms.controllers.admin;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.backend.bbms.DTO.ApiResponse;
 import org.backend.bbms.DTO.admin.*;
+import org.backend.bbms.entity.User;
 import org.backend.bbms.services.admin.AdminService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -37,9 +39,12 @@ public class AdminController {
     }
 
     @PutMapping("/users/{id}/status")
-    public ApiResponse<Void> updateUserStatus(@PathVariable Long id, @Valid @RequestBody UpdateUserStatusDTO dto) {
+    public ApiResponse<Void> updateUserStatus(@PathVariable Long id,
+                                              @Valid @RequestBody UpdateUserStatusDTO dto,
+                                              HttpServletRequest request) {
         log.info("Received request to update status for user id: {}", id);
-        adminService.updateUserStatus(id, dto.getActive());
+        User currentUser = (User) request.getAttribute("user");
+        adminService.updateUserStatus(id, dto.getActive(), currentUser);
         return ApiResponse.success("User status updated successfully", null);
     }
 

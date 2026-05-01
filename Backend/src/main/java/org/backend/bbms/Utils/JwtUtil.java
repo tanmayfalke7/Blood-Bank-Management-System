@@ -20,7 +20,8 @@ public class JwtUtil {
     private long expiration;
 
     // Password reset token expiry (5 minutes)
-    private static final long RESET_TOKEN_EXPIRATION = 5 * 60 * 1000;
+    private static final long RESET_TOKEN_EXPIRATION = 30 * 60 * 1000;
+    private static final long EMAIL_VERIFICATION_TOKEN_EXPIRATION = 24 * 60 * 60 * 1000;
 
     private Key getKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
@@ -56,6 +57,21 @@ public class JwtUtil {
     }
 
     /**
+     * Generate email verification token
+     * Valid for 24 hours
+     */
+    public String generateEmailVerificationToken(User user) {
+        return Jwts.builder()
+                .setSubject(user.getUsername())
+                .claim("email", user.getEmail())
+                .claim("type", "EMAIL_VERIFICATION")
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + EMAIL_VERIFICATION_TOKEN_EXPIRATION))
+                .signWith(getKey())
+                .compact();
+    }
+
+    /**
      * Extract username from token
      */
     public String extractUsername(String token) {
@@ -82,6 +98,19 @@ public class JwtUtil {
             Claims claims = getClaims(token);
             String type = claims.get("type", String.class);
             return "PASSWORD_RESET".equals(type);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Check if token is an email verification token
+     */
+    public boolean isEmailVerificationToken(String token) {
+        try {
+            Claims claims = getClaims(token);
+            String type = claims.get("type", String.class);
+            return "EMAIL_VERIFICATION".equals(type);
         } catch (Exception e) {
             return false;
         }

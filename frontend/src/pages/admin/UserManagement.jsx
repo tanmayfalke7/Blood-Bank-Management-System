@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Search, UserCheck, UserX, ShieldCheck, Loader2 } from 'lucide-react';
+import { Search, UserCheck, UserX, Loader2 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
+import { getUserEmail } from '../../utils/auth';
 
 const ROLE_STYLES = {
   ADMIN:      'bg-violet-100 text-violet-700',
@@ -20,6 +21,7 @@ export default function UserManagement() {
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const currentUserEmail = getUserEmail();
 
   useEffect(() => {
     apiClient.get('/api/admin/users?page=0&size=10')
@@ -46,17 +48,6 @@ export default function UserManagement() {
         { active: !currentActive }
       );
       setUsers(prev => prev.map(u => u.userId === id ? { ...u, active: !currentActive } : u));
-    } catch (e) { console.error(e); }
-    finally { setActionLoading(null); }
-  };
-
-  const changeRole = async (id, newRole) => {
-    setActionLoading(id + '_role');
-    try {
-      await apiClient.put(`/api/admin/users/${id}/role`,
-        { role: newRole }
-      );
-      setUsers(prev => prev.map(u => u.userId === id ? { ...u, roles: newRole } : u));
     } catch (e) { console.error(e); }
     finally { setActionLoading(null); }
   };
@@ -102,13 +93,12 @@ export default function UserManagement() {
                   <th className="px-5 py-3 text-left">User</th>
                   <th className="px-5 py-3 text-left">Role</th>
                   <th className="px-5 py-3 text-left">Status</th>
-                  <th className="px-5 py-3 text-left">Change Role</th>
                   <th className="px-5 py-3 text-left">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {filtered.length === 0 && (
-                  <tr><td colSpan={5} className="text-center text-gray-400 py-10">No users found</td></tr>
+                  <tr><td colSpan={4} className="text-center text-gray-400 py-10">No users found</td></tr>
                 )}
                 {filtered.map(user => (
                   <tr key={user.userId} className="hover:bg-gray-50 transition-colors">
@@ -134,30 +124,26 @@ export default function UserManagement() {
                       </span>
                     </td>
                     <td className="px-5 py-4">
-                      <select
-                        value={user.roles || 'DONOR'}
-                        onChange={e => changeRole(user.userId, e.target.value)}
-                        disabled={actionLoading === `${user.userId}_role`}
-                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
-                      >
-                        {ROLES.map(r => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}
-                      </select>
-                    </td>
-                    <td className="px-5 py-4">
-                      <button
-                        onClick={() => toggleStatus(user.userId, user.active)}
-                        disabled={actionLoading === `${user.userId}_status`}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                          user.active
-                            ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}
-                      >
-                        {actionLoading === `${user.userId}_status`
-                          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          : user.active ? <><UserX className="w-3.5 h-3.5" />Deactivate</> : <><UserCheck className="w-3.5 h-3.5" />Activate</>
-                        }
-                      </button>
+                      {user.active && (user.roles === 'ADMIN' || user.email === currentUserEmail) ? (
+                        <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-500">
+                          Protected
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => toggleStatus(user.userId, user.active)}
+                          disabled={actionLoading === `${user.userId}_status`}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            user.active
+                              ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          }`}
+                        >
+                          {actionLoading === `${user.userId}_status`
+                            ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            : user.active ? <><UserX className="w-3.5 h-3.5" />Deactivate</> : <><UserCheck className="w-3.5 h-3.5" />Activate</>
+                          }
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

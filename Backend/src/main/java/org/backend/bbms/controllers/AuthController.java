@@ -8,11 +8,13 @@ import org.backend.bbms.DTO.ApiResponse;
 import org.backend.bbms.DTO.AuthResponse;
 import org.backend.bbms.DTO.LoginRequest;
 import org.backend.bbms.DTO.PasswordResetRequest;
+import org.backend.bbms.DTO.RegisterRequest;
 import org.backend.bbms.DTO.TokenRefreshRequest;
 import org.backend.bbms.DTO.TokenRefreshResponse;
 import org.backend.bbms.entity.RefreshToken;
 import org.backend.bbms.entity.User;
 import org.backend.bbms.services.AuditService;
+import org.backend.bbms.services.EmailVerificationService;
 import org.backend.bbms.services.PasswordResetService;
 import org.backend.bbms.services.RefreshTokenService;
 import org.backend.bbms.services.UserService;
@@ -41,6 +43,7 @@ public class AuthController {
     private final UserService userService;
     private final RefreshTokenService refreshTokenService;
     private final PasswordResetService passwordResetService;
+    private final EmailVerificationService emailVerificationService;
     private final JwtUtil jwtUtil;
     private final AuditService auditService;
 
@@ -51,16 +54,34 @@ public class AuthController {
      * Register a new user
      */
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user, HttpServletRequest request) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest registerRequest,
+                                      HttpServletRequest request) {
         String ipAddress = getClientIp(request);
         
-        User saved = userService.register(user);
+        User saved = userService.register(registerRequest);
+        emailVerificationService.sendVerificationEmail(saved);
         saved.setPassword(null);
         
         auditService.logSecurityEvent("USER_REGISTERED", saved.getUsername(), 
                 "New user registered from IP: " + ipAddress, "INFO");
         
-        return ResponseEntity.status(201).body(saved);
+        return ResponseEntity.status(201)
+                .body(ApiResponse.success("Registration successful. Verification email sent.", saved));
+    }
+
+    /**
+     * Verify registered user's email address
+     */
+    @GetMapping("/verify-email")
+    public ResponseEntity<?> verifyEmail(@RequestParam String token) {
+        try {
+            emailVerificationService.verifyEmail(token);
+            return ResponseEntity.ok(ApiResponse.success("Email verified successfully", null));
+        } catch (Exception e) {
+            log.error("Email verification failed", e);
+            return ResponseEntity.status(400)
+                    .body(ApiResponse.error("Email verification failed: " + e.getMessage()));
+        }
     }
 
     /**
@@ -323,4 +344,3 @@ public class AuthController {
         return ip;
     }
 }
-
