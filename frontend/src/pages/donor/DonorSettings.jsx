@@ -5,12 +5,35 @@ import Button from '../../components/ui/Button';
 import { getUserEmail } from '../../utils/auth';
 import apiClient from '../../utils/apiClient';
 
+const PasswordField = ({ label, field, visible, value, onChange, onToggle }) => (
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+    <div className="relative">
+      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+      <input
+        type={visible ? 'text' : 'password'}
+        className="w-full pl-9 pr-10 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
+        placeholder={`Enter ${label.toLowerCase()}`}
+        value={value}
+        onChange={onChange(field)}
+        required
+      />
+      <button type="button" onClick={onToggle} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
+  </div>
+);
+
 export default function DonorSettings() {
   const email = getUserEmail();
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [show, setShow] = useState({ current: false, next: false, confirm: false });
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const handleChange = (field) => (e) => setForm(f => ({ ...f, [field]: e.target.value }));
+  const toggleShow = (field) => setShow(s => ({ ...s, [field]: !s[field] }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,26 +60,6 @@ export default function DonorSettings() {
       setLoading(false);
     }
   };
-
-  const Field = ({ label, field, showKey }) => (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-      <div className="relative">
-        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input
-          type={show[showKey] ? 'text' : 'password'}
-          className="w-full pl-9 pr-10 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
-          placeholder={`Enter ${label.toLowerCase()}`}
-          value={form[field]}
-          onChange={e => setForm(f => ({ ...f, [field]: e.target.value }))}
-          required
-        />
-        <button type="button" onClick={() => setShow(s => ({ ...s, [showKey]: !s[showKey] }))} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-          {show[showKey] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </button>
-      </div>
-    </div>
-  );
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -99,9 +102,9 @@ export default function DonorSettings() {
             </div>
           )}
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Field label="Current Password" field="currentPassword" showKey="current" />
-            <Field label="New Password" field="newPassword" showKey="next" />
-            <Field label="Confirm New Password" field="confirmPassword" showKey="confirm" />
+            <PasswordField label="Current Password" field="currentPassword" visible={show.current} value={form.currentPassword} onChange={handleChange} onToggle={() => toggleShow('current')} />
+            <PasswordField label="New Password" field="newPassword" visible={show.next} value={form.newPassword} onChange={handleChange} onToggle={() => toggleShow('next')} />
+            <PasswordField label="Confirm New Password" field="confirmPassword" visible={show.confirm} value={form.confirmPassword} onChange={handleChange} onToggle={() => toggleShow('confirm')} />
             <Button type="submit" variant="primary" disabled={loading} className="flex items-center gap-2 mt-2">
               <Check className="w-4 h-4" /> {loading ? 'Updating...' : 'Update Password'}
             </Button>

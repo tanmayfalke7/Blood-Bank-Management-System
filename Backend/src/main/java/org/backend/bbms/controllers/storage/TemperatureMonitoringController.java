@@ -1,13 +1,14 @@
 package org.backend.bbms.controllers.storage;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.backend.bbms.DTO.ApiResponse;
 import org.backend.bbms.DTO.storage.TemperatureLogCreateDTO;
 import org.backend.bbms.DTO.storage.TemperatureLogDTO;
+import org.backend.bbms.entity.User;
 import org.backend.bbms.services.storage.TemperatureMonitoringService;
-import org.backend.bbms.Utils.JwtUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -28,26 +29,18 @@ import java.util.List;
 public class TemperatureMonitoringController {
 
     private final TemperatureMonitoringService temperatureMonitoringService;
-    private final JwtUtil jwtUtil;
 
     @PostMapping("/{locationId}/temperature")
-    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<TemperatureLogDTO>> recordTemperature(
             @PathVariable Long locationId,
             @Valid @RequestBody TemperatureLogCreateDTO dto,
-            @RequestHeader("Authorization") String token) {
+            HttpServletRequest request) {
         log.info("REST request to record temperature for location: {}", locationId);
         
-        // Extract username from token
-        String jwt = token.substring(7); // Remove "Bearer " prefix
-        String username = jwtUtil.extractUsername(jwt);
-        
-        // Get user ID from username (will be handled in service layer)
         dto.setStorageLocationId(locationId);
-        
-        // For now, we'll pass a default user ID of 17 (admin user)
-        // In production, you should fetch the user from UserRepository by username
-        Long userId = 17L; // TODO: Get from UserRepository
+        User currentUser = (User) request.getAttribute("user");
+        Long userId = currentUser.getUserId();
         
         TemperatureLogDTO recorded = temperatureMonitoringService.recordTemperature(dto, userId);
         
@@ -71,7 +64,7 @@ public class TemperatureMonitoringController {
     }
 
     @GetMapping("/temperature/deviations")
-    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<TemperatureLogDTO>>> getTemperatureDeviations(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
@@ -92,7 +85,7 @@ public class TemperatureMonitoringController {
     }
 
     @GetMapping("/temperature/deviations/today")
-    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<TemperatureLogDTO>>> getDeviationsToday() {
         log.info("REST request to get temperature deviations for today");
         
@@ -101,7 +94,7 @@ public class TemperatureMonitoringController {
     }
 
     @GetMapping("/temperature/deviations/week")
-    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<TemperatureLogDTO>>> getDeviationsThisWeek() {
         log.info("REST request to get temperature deviations for this week");
         
