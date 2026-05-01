@@ -1,0 +1,88 @@
+#!/bin/bash
+set -euxo pipefail
+
+APP_DIR="/opt/redcatalyst"
+APP_JAR="$APP_DIR/app.jar"
+ENV_FILE="/etc/redcatalyst.env"
+AWS_REGION="${aws_region}"
+ARTIFACT_BUCKET="${artifact_bucket}"
+PARAMETER_PREFIX="${parameter_prefix}"
+
+dnf update -y
+dnf install -y java-17-amazon-corretto-headless awscli
+
+mkdir -p "$APP_DIR"
+
+cat > "$APP_DIR/load-env.sh" <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+
+get_param() {
+  aws ssm get-parameter \
+    --region "$AWS_REGION" \
+    --name "$PARAMETER_PREFIX/$1" \
+    --with-decryption \
+    --query "Parameter.Value" \
+    --output text
+}
+
+cat > "$ENV_FILE" <<EOF
+SERVER_PORT=8081
+SPRING_DATASOURCE_URL=$(get_param db_url)
+SPRING_DATASOURCE_USERNAME=$(get_param db_username)
+SPRING_DATASOURCE_PASSWORD=$(get_param db_password)
+SPRING_JPA_HIBERNATE_DDL_AUTO=update
+SPRING_JPA_SHOW_SQL=false
+LOGGING_LEVEL_ORG_HIBERNATE_SQL=WARN
+JWT_SECRET=$(get_param jwt_secret)
+JWT_EXPIRATION=7200000
+JWT_REFRESH_EXPIRATION=604800000
+APP_FRONTEND_URL=$(get_param frontend_url)
+APP_RESET_PASSWORD_FROM=$(get_param mail_from)
+APP_CORS_ALLOWED_ORIGINS=$(get_param allowed_cors_origins)
+SPRING_MAIL_HOST=$(get_param smtp_host)
+SPRING_MAIL_PORT=$(get_param smtp_port)
+SPRING_MAIL_USERNAME=$(get_param smtp_username)
+SPRING_MAIL_PASSWORD=$(get_param smtp_password)
+SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
+SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED=true
+RAZORPAY_KEY=$(get_param razorpay_key)
+RAZORPAY_SECRET=$(get_param razorpay_secret)
+BLOOD_PRICE_PER_UNIT=800.0
+EOF
+
+chmod 600 "$ENV_FILE"
+SCRIPT
+
+sed -i "1a AWS_REGION=\"$AWS_REGION\"\nPARAMETER_PREFIX=\"$PARAMETER_PREFIX\"\nENV_FILE=\"$ENV_FILE\"" "$APP_DIR/load-env.sh"
+chmod +x "$APP_DIR/load-env.sh"
+
+aws s3 cp "s3://$ARTIFACT_BUCKET/backend/latest/app.jar" "$APP_JAR" --region "$AWS_REGION" || true
+
+cat > /etc/systemd/system/redcatalyst-backend.service <<EOF
+[Unit]
+Description=RedCatalyst BBMS Backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=root
+WorkingDirectory=$APP_DIR
+EnvironmentFile=-$ENV_FILE
+ExecStartPre=$APP_DIR/load-env.sh
+ExecStart=/usr/bin/java -jar $APP_JAR
+Restart=always
+RestartSec=10
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable redcatalyst-backend
+
+if [ -f "$APP_JAR" ]; then
+  systemctl restart redcatalyst-backend
+fi
