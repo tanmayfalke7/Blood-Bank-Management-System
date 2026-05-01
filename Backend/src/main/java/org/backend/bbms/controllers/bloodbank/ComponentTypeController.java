@@ -24,7 +24,7 @@ public class ComponentTypeController {
     private final ComponentTypeService componentTypeService;
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
     public ResponseEntity<ApiResponse<ComponentTypeDTO>> createComponentType(
             @Valid @RequestBody ComponentTypeCreateDTO dto) {
         log.info("REST request to create component type: {}", dto.getName());
@@ -34,7 +34,7 @@ public class ComponentTypeController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<ComponentTypeDTO>> getComponentTypeById(@PathVariable Long id) {
         log.info("REST request to get component type by ID: {}", id);
         ComponentTypeDTO componentType = componentTypeService.getComponentTypeById(id);
@@ -42,7 +42,7 @@ public class ComponentTypeController {
     }
 
     @GetMapping("/name/{name}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<ComponentTypeDTO>> getComponentTypeByName(@PathVariable String name) {
         log.info("REST request to get component type by name: {}", name);
         ComponentTypeDTO componentType = componentTypeService.getComponentTypeByName(name);
@@ -50,7 +50,7 @@ public class ComponentTypeController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<ComponentTypeDTO>>> getAllComponentTypes() {
         log.info("REST request to get all component types");
         List<ComponentTypeDTO> componentTypes = componentTypeService.getAllComponentTypes();
@@ -58,7 +58,7 @@ public class ComponentTypeController {
     }
 
     @GetMapping("/active")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<ComponentTypeDTO>>> getActiveComponentTypes() {
         log.info("REST request to get active component types");
         List<ComponentTypeDTO> componentTypes = componentTypeService.getActiveComponentTypes();
@@ -66,7 +66,7 @@ public class ComponentTypeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
     public ResponseEntity<ApiResponse<ComponentTypeDTO>> updateComponentType(
             @PathVariable Long id,
             @Valid @RequestBody ComponentTypeCreateDTO dto) {
@@ -76,7 +76,7 @@ public class ComponentTypeController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
     public ResponseEntity<ApiResponse<Void>> deleteComponentType(@PathVariable Long id) {
         log.info("REST request to delete component type ID: {}", id);
         componentTypeService.deleteComponentType(id);

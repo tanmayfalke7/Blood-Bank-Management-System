@@ -4,8 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.backend.bbms.DTO.ApiResponse;
 import org.backend.bbms.DTO.admin.DashboardStatsDTO;
-import org.backend.bbms.DTO.admin.InventoryDTO;
+import org.backend.bbms.DTO.bloodbank.StockSummaryDTO;
 import org.backend.bbms.services.admin.AdminService;
+import org.backend.bbms.services.bloodbank.StockManagementService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 public class PublicController {
 
     private final AdminService adminService;
+    private final StockManagementService stockManagementService;
 
     @GetMapping("/home-stats")
     public ApiResponse<Map<String, Object>> getHomeStats() {
@@ -32,13 +34,15 @@ public class PublicController {
         // 1. Get dashboard statistics
         DashboardStatsDTO stats = adminService.getDashboardStats();
         
-        // 2. Get blood inventory and aggregate by blood group
-        List<InventoryDTO> inventoryList = adminService.getAllInventory();
+        // 2. Get live whole-blood availability and aggregate by blood group
+        List<StockSummaryDTO> inventoryList = stockManagementService.getStockSummary().stream()
+            .filter(item -> "Whole Blood".equalsIgnoreCase(item.getComponentTypeName()))
+            .toList();
         
         Map<String, Integer> bloodGroupTotals = inventoryList.stream()
             .collect(Collectors.groupingBy(
-                InventoryDTO::getBloodGroup,
-                Collectors.summingInt(InventoryDTO::getQuantityUnits)
+                item -> item.getBloodGroup().name(),
+                Collectors.summingInt(item -> item.getAvailableCount().intValue())
             ));
             
         // Map to a structure friendly for the frontend

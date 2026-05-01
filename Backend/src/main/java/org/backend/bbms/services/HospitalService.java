@@ -7,6 +7,7 @@ import org.backend.bbms.entity.User;
 import org.backend.bbms.exception.BadRequestException;
 import org.backend.bbms.exception.ResourceNotFoundException;
 import org.backend.bbms.repositories.HospitalRepository;
+import org.backend.bbms.repositories.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import java.util.List;
 public class HospitalService {
 
     private final HospitalRepository hospitalRepository;
+    private final UserRepository userRepository;
     private final AuditService auditService;
 
     /**
@@ -81,11 +83,11 @@ public class HospitalService {
     /**
      * Get hospital by user
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public Hospital getHospitalByUser(User user) {
         log.info("Fetching hospital for user: {}", user.getUsername());
         return hospitalRepository.findByUser(user)
-                .orElseThrow(() -> new ResourceNotFoundException("Hospital not found for user: " + user.getUsername()));
+                .orElseGet(() -> ensureHospitalProfile(user, user.getUsername()));
     }
 
     /**
@@ -105,7 +107,12 @@ public class HospitalService {
             hospital.setContactPerson(updatedHospital.getContactPerson());
         }
         if (updatedHospital.getPhone() != null) {
+            validateUniquePhone(updatedHospital.getPhone(), hospital.getUser());
             hospital.setPhone(updatedHospital.getPhone());
+            if (hospital.getUser() != null) {
+                hospital.getUser().setPhone(updatedHospital.getPhone());
+                userRepository.save(hospital.getUser());
+            }
         }
         if (updatedHospital.getAddress() != null) {
             hospital.setAddress(updatedHospital.getAddress());
@@ -140,5 +147,56 @@ public class HospitalService {
                 "Hospital deleted: " + hospital.getHospitalName());
         
         log.info("Hospital deleted successfully: {}", hospital.getHospitalName());
+    }
+
+    @Transactional
+    public Hospital ensureHospitalProfile(User user, String preferredName) {
+        if (user == null || user.getRoles() != User.Roles.HOSPITAL) {
+            throw new BadRequestException("Only HOSPITAL users can have hospital profiles");
+        }
+
+        return hospitalRepository.findByUser(user)
+                .orElseGet(() -> {
+                    Hospital hospital = Hospital.builder()
+                            .user(user)
+                            .hospitalName(defaultHospitalName(preferredName, user))
+                            .contactPerson(preferredName != null && !preferredName.trim().isEmpty()
+                                    ? preferredName.trim()
+                                    : user.getUsername())
+                            .phone(user.getPhone())
+                            .address("")
+                            .build();
+                    Hospital saved = hospitalRepository.save(hospital);
+                    auditService.logDataModification(
+                            user.getUsername(),
+                            "Hospital",
+                            saved.getHospitalId().toString(),
+                            "CREATE",
+                            "Hospital auto-created for hospital user"
+                    );
+                    log.info("Auto-created hospital profile {} for user {}", saved.getHospitalId(), user.getUsername());
+                    return saved;
+                });
+    }
+
+    private void validateUniquePhone(String phone, User currentUser) {
+        if (phone == null || phone.trim().isEmpty() || currentUser == null) {
+            return;
+        }
+
+        User existing = userRepository.findByPhone(phone.trim());
+        if (existing != null && !existing.getUserId().equals(currentUser.getUserId())) {
+            throw new BadRequestException("Phone already registered");
+        }
+    }
+
+    private String defaultHospitalName(String preferredName, User user) {
+        if (preferredName != null && !preferredName.trim().isEmpty()) {
+            return preferredName.trim();
+        }
+        if (user.getUsername() != null && !user.getUsername().trim().isEmpty()) {
+            return user.getUsername().trim();
+        }
+        return "Hospital";
     }
 }

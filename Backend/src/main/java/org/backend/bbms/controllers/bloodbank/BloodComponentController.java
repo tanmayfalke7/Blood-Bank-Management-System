@@ -1,5 +1,6 @@
 package org.backend.bbms.controllers.bloodbank;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,11 +34,12 @@ public class BloodComponentController {
     private final BloodComponentService componentService;
 
     @PostMapping("/separate")
-    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<List<BloodComponentDTO>>> separateBloodIntoComponents(
             @Valid @RequestBody ComponentSeparationDTO dto,
-            @AuthenticationPrincipal User currentUser) {
+            HttpServletRequest request) {
         log.info("REST request to separate blood unit {} into components", dto.getBloodUnitId());
+        User currentUser = (User) request.getAttribute("user");
         List<BloodComponentDTO> components = componentService.separateBloodIntoComponents(dto, currentUser);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Blood unit separated into " + components.size() + " components successfully", components));
@@ -132,12 +133,13 @@ public class BloodComponentController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
     public ResponseEntity<ApiResponse<BloodComponentDTO>> updateComponentStatus(
             @PathVariable Long id,
             @RequestBody Map<String, Object> request,
-            @AuthenticationPrincipal User currentUser) {
+            HttpServletRequest httpRequest) {
         log.info("REST request to update component status for ID: {}", id);
+        User currentUser = (User) httpRequest.getAttribute("user");
         
         BloodComponent.ComponentStatus status = BloodComponent.ComponentStatus.valueOf(
                 request.get("status").toString());

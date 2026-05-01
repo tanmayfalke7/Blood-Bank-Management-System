@@ -21,6 +21,7 @@ public class BloodUnitDTO {
     private Long donorId;
     private String donorName;
     private Donor.BloodGroup bloodGroup;
+    private String bloodGroupLabel;
     private BloodUnit.RhFactor rhFactor;
     private Integer volumeMl;
     private LocalDate collectionDate;

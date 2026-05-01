@@ -57,17 +57,25 @@ export default function ExpiryDashboard() {
       .finally(() => setLoading(false));
   }, [toast]);
 
-  useEffect(() => { fetchReport(tab); }, [tab, fetchReport]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchReport(tab);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [tab, fetchReport]);
 
   useEffect(() => {
-    setFefoLoading(true);
-    apiClient.get('/api/bloodbank/expiry/fefo?limit=8')
-      .then(res => {
-        const payload = res.data?.data ?? res.data;
-        setFefo(Array.isArray(payload) ? payload : []);
-      })
-      .catch(() => setFefo([]))
-      .finally(() => setFefoLoading(false));
+    const timer = setTimeout(() => {
+      setFefoLoading(true);
+      apiClient.get('/api/bloodbank/expiry/fefo?limit=8')
+        .then(res => {
+          const payload = res.data?.data ?? res.data;
+          setFefo(Array.isArray(payload) ? payload : []);
+        })
+        .catch(() => setFefo([]))
+        .finally(() => setFefoLoading(false));
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const items = report?.items || [];

@@ -1,5 +1,6 @@
 package org.backend.bbms.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,6 +19,7 @@ public class User {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @JsonIgnore
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -30,6 +32,8 @@ public class User {
     private String phone;
 
     private boolean active;
+
+    private boolean emailVerified;
 
     public enum Roles {
         ADMIN,

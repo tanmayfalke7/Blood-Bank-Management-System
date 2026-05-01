@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Droplets, ClipboardList, Settings,
-  LogOut, Menu, X, Bell, ChevronDown, Building2, PlusSquare,
+  LogOut, Menu, X, ChevronDown, Building2, PlusSquare,
   Package, Beaker, CalendarClock, Trash2, Thermometer,
   Refrigerator, Truck, ArrowLeftRight, BarChart3,
   History, CalendarCheck
@@ -16,6 +16,7 @@ const NAV_CONFIG = {
     { label: 'Users',       to: '/dashboard/admin/users',       icon: Users },
     { label: 'Requests',    to: '/dashboard/admin/requests',    icon: ClipboardList },
     { label: 'Inventory',   to: '/dashboard/admin/inventory',   icon: Droplets },
+    { label: 'Storage',     to: '/dashboard/admin/storage',     icon: Refrigerator },
     { label: 'Reports',     to: '/dashboard/admin/reports',     icon: BarChart3 },
   ],
   BLOOD_BANK: [
@@ -107,7 +108,6 @@ export default function DashboardLayout() {
 
         {/* Nav Links */}
         <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
-          {/* eslint-disable-next-line no-unused-vars */}
           {navItems.map(({ label, to, icon: IconComp }) => (
             <NavLink
               key={to}
@@ -152,12 +152,6 @@ export default function DashboardLayout() {
           </button>
 
           <div className="flex items-center gap-3">
-            {/* Notification Bell */}
-            <button className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full"></span>
-            </button>
-
             {/* Profile dropdown */}
             <div className="relative">
               <button

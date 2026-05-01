@@ -3,10 +3,13 @@ package org.backend.bbms.services.admin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.backend.bbms.DTO.admin.*;
+import org.backend.bbms.DTO.bloodbank.StockSummaryDTO;
 import org.backend.bbms.entity.*;
 import org.backend.bbms.exception.BadRequestException;
 import org.backend.bbms.exception.ResourceNotFoundException;
 import org.backend.bbms.repositories.*;
+import org.backend.bbms.services.RequestService;
+import org.backend.bbms.services.bloodbank.StockManagementService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +26,8 @@ public class AdminService {
     private final DonorRepository donorRepository;
     private final BloodRequestRepository bloodRequestRepository;
     private final BloodInventoryRepository bloodInventoryRepository;
+    private final StockManagementService stockManagementService;
+    private final RequestService requestService;
 
     // --- DASHBOARD ---
     public DashboardStatsDTO getDashboardStats() {
@@ -30,12 +35,14 @@ public class AdminService {
         long totalUsers = userRepository.count();
         long totalDonors = donorRepository.count();
         
-        long totalBloodUnits = bloodInventoryRepository.findAll().stream()
-                .mapToLong(BloodInventory::getQuantityUnits)
+        long totalBloodUnits = stockManagementService.getStockSummary().stream()
+                .filter(item -> "Whole Blood".equalsIgnoreCase(item.getComponentTypeName()))
+                .mapToLong(StockSummaryDTO::getAvailableCount)
                 .sum();
                 
         long pendingRequests = bloodRequestRepository.findAll().stream()
-                .filter(req -> "PENDING".equalsIgnoreCase(req.getStatus()))
+                .filter(req -> "WAITING_APPROVAL".equalsIgnoreCase(req.getStatus())
+                        || "PENDING".equalsIgnoreCase(req.getStatus()))
                 .count();
 
         return DashboardStatsDTO.builder()
@@ -62,10 +69,18 @@ public class AdminService {
     }
 
     @Transactional
-    public void updateUserStatus(Long userId, boolean active) {
+    public void updateUserStatus(Long userId, boolean active, User currentUser) {
         log.info("Updating status for user id: {} to {}", userId, active);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        if (!active && currentUser != null && userId.equals(currentUser.getUserId())) {
+            throw new BadRequestException("You cannot deactivate your own account");
+        }
+
+        if (!active && user.getRoles() == User.Roles.ADMIN) {
+            throw new BadRequestException("Admin accounts cannot be deactivated");
+        }
         
         user.setActive(active);
         userRepository.save(user);
@@ -73,11 +88,7 @@ public class AdminService {
 
     @Transactional
     public void updateUserRole(Long userId, User.Roles role) {
-        log.info("Updating role for user id: {} to {}", userId, role);
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-        user.setRoles(role);
-        userRepository.save(user);
+        throw new BadRequestException("User roles cannot be changed after registration");
     }
 
     // --- BLOOD REQUESTS ---
@@ -90,6 +101,10 @@ public class AdminService {
                 .hospitalName(req.getHospital() != null ? req.getHospital().getHospitalName() : "Unknown")
                 .bloodGroup(req.getBloodGroup())
                 .unitsRequested(req.getUnitsRequested())
+                .componentType(req.getComponentType())
+                .urgency(req.getUrgency())
+                .notes(req.getNotes())
+                .rejectionReason(req.getRejectionReason())
                 .status(req.getStatus())
                 .requestDate(req.getRequestDate())
                 .build()
@@ -99,57 +114,13 @@ public class AdminService {
     @Transactional
     public void approveRequest(Long requestId) {
         log.info("Approving blood request with id: {}", requestId);
-        BloodRequest request = bloodRequestRepository.findById(requestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Blood request not found with id: " + requestId));
-
-        if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
-            throw new BadRequestException("Request is already processed: " + request.getStatus());
-        }
-
-        // Deduct from inventory
-        List<BloodInventory> inventories = bloodInventoryRepository.findAll().stream()
-                .filter(inv -> inv.getBloodGroup().equalsIgnoreCase(request.getBloodGroup()))
-                .filter(inv -> inv.getQuantityUnits() > 0)
-                .collect(Collectors.toList());
-
-        int requiredUnits = request.getUnitsRequested();
-        int totalAvailable = inventories.stream().mapToInt(BloodInventory::getQuantityUnits).sum();
-
-        if (totalAvailable < requiredUnits) {
-            log.error("Insufficient blood units for {}. Required: {}, Available: {}", request.getBloodGroup(), requiredUnits, totalAvailable);
-            throw new BadRequestException("Insufficient blood units for " + request.getBloodGroup());
-        }
-
-        for (BloodInventory inv : inventories) {
-            if (requiredUnits <= 0) break;
-            if (inv.getQuantityUnits() >= requiredUnits) {
-                inv.setQuantityUnits(inv.getQuantityUnits() - requiredUnits);
-                requiredUnits = 0;
-            } else {
-                requiredUnits -= inv.getQuantityUnits();
-                inv.setQuantityUnits(0);
-            }
-            inv.setLastUpdated(LocalDateTime.now());
-            bloodInventoryRepository.save(inv);
-        }
-
-        request.setStatus("APPROVED");
-        bloodRequestRepository.save(request);
-        log.info("Request {} approved successfully", requestId);
+        requestService.approveRequest(requestId);
     }
 
     @Transactional
     public void rejectRequest(Long requestId) {
         log.info("Rejecting blood request with id: {}", requestId);
-        BloodRequest request = bloodRequestRepository.findById(requestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Blood request not found with id: " + requestId));
-
-        if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
-            throw new BadRequestException("Request is already processed: " + request.getStatus());
-        }
-
-        request.setStatus("REJECTED");
-        bloodRequestRepository.save(request);
+        requestService.rejectRequest(requestId, "Rejected by admin");
     }
 
     // --- INVENTORY ---

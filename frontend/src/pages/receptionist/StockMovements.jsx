@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Plus, Loader2, X, Check, TrendingUp, TrendingDown, ArrowLeftRight, Droplets,
-  AlertTriangle, Package, Beaker, Archive, BellRing, Shield,
+  AlertTriangle, Package, Beaker, Archive, Shield,
 } from 'lucide-react';
 import Card, { CardContent, CardHeader } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -173,7 +173,7 @@ export default function StockMovements() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <StatCard icon={AlertTriangle} label="Expiring in 7 days"    value={dashboard.unitsExpiringIn7Days ?? 0} tone="bg-amber-100 text-amber-700" />
             <StatCard icon={AlertTriangle} label="Expiring in 30 days"   value={dashboard.unitsExpiringIn30Days ?? 0} tone="bg-amber-100 text-amber-700" />
-            <StatCard icon={BellRing}      label="Active alerts"         value={dashboard.activeAlertsCount ?? 0} tone="bg-red-100 text-red-700" hint={`${dashboard.criticalAlertsCount ?? 0} critical`} />
+          <StatCard icon={AlertTriangle} label="Active alerts"         value={dashboard.activeAlertsCount ?? 0} tone="bg-red-100 text-red-700" hint={`${dashboard.criticalAlertsCount ?? 0} critical`} />
           </div>
 
           {/* Blood groups */}
@@ -205,7 +205,7 @@ export default function StockMovements() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <BellRing className="h-4 w-4 text-red-600" />
+                <AlertTriangle className="h-4 w-4 text-red-600" />
               <h2 className="font-bold text-gray-800">Unacknowledged Alerts</h2>
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">{alerts.length}</span>
             </div>

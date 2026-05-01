@@ -9,16 +9,15 @@ import { openCheckout } from '../../utils/razorpay';
 import { useToast } from '../../components/ui/ToastProvider';
 import { getUserEmail } from '../../utils/auth';
 
-// Public Razorpay key — safe to embed (secret stays server-side).
 const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY || 'rzp_test_STPlLg7Rq7gYlj';
 
 const STATUS_META = {
-  PENDING:           { label: 'Pending',            tone: 'bg-gray-100 text-gray-700 border-gray-200',         icon: Clock },
-  WAITING_APPROVAL:  { label: 'Waiting Approval',   tone: 'bg-amber-100 text-amber-700 border-amber-200',      icon: Clock },
-  READY_FOR_PAYMENT: { label: 'Ready for Payment',  tone: 'bg-sky-100 text-sky-700 border-sky-200',            icon: Wallet },
-  PAID:              { label: 'Paid',               tone: 'bg-indigo-100 text-indigo-700 border-indigo-200',   icon: CheckCircle2 },
-  COMPLETED:         { label: 'Completed',          tone: 'bg-emerald-100 text-emerald-700 border-emerald-200',icon: CheckCircle2 },
-  REJECTED:          { label: 'Rejected',           tone: 'bg-red-100 text-red-600 border-red-200',            icon: XCircle },
+  PENDING: { label: 'Pending', tone: 'bg-gray-100 text-gray-700 border-gray-200', icon: Clock },
+  WAITING_APPROVAL: { label: 'Waiting Approval', tone: 'bg-amber-100 text-amber-700 border-amber-200', icon: Clock },
+  READY_FOR_PAYMENT: { label: 'Ready for Payment', tone: 'bg-sky-100 text-sky-700 border-sky-200', icon: Wallet },
+  PAID: { label: 'Paid', tone: 'bg-indigo-100 text-indigo-700 border-indigo-200', icon: CheckCircle2 },
+  COMPLETED: { label: 'Completed', tone: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle2 },
+  REJECTED: { label: 'Rejected', tone: 'bg-red-100 text-red-600 border-red-200', icon: XCircle },
 };
 
 const FILTERS = [
@@ -29,14 +28,29 @@ const FILTERS = [
   { key: 'REJECTED', label: 'Rejected' },
 ];
 
+const COMPONENT_LABEL = {
+  WHOLE_BLOOD: 'Whole blood',
+  RBC: 'Packed red cells',
+  PLASMA: 'Plasma (FFP)',
+  PLATELETS: 'Platelets',
+  CRYO: 'Cryoprecipitate',
+};
+
+const URGENCY_LABEL = {
+  ROUTINE: 'Routine',
+  URGENT: 'Urgent',
+  EMERGENCY: 'Emergency',
+};
+
 const formatDate = (v) => {
-  if (!v) return '—';
+  if (!v) return '-';
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return String(v);
   return d.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 const pickStatus = (r) => r.status || r.requestStatus || 'PENDING';
+const getUnits = (r) => Number(r.unitsRequested ?? r.units ?? 0);
 
 const StatusBadge = ({ status }) => {
   const meta = STATUS_META[status] || STATUS_META.PENDING;
@@ -48,6 +62,13 @@ const StatusBadge = ({ status }) => {
     </span>
   );
 };
+
+const Row = ({ label, value }) => (
+  <div className="flex items-start justify-between gap-3">
+    <span className="text-gray-500 shrink-0">{label}</span>
+    <span className="text-gray-800 text-right break-words">{value}</span>
+  </div>
+);
 
 export default function HospitalMyRequests() {
   const toast = useToast();
@@ -103,7 +124,7 @@ export default function HospitalMyRequests() {
       const order = orderRes.data?.data ?? orderRes.data ?? {};
       const orderId = order.razorpayOrderId || order.orderId;
       const paymentId = order.paymentId || order.id;
-      const amountRupees = Number(order.amount ?? (request.units ?? 0) * 800);
+      const amountRupees = Number(order.amount ?? getUnits(request) * 800);
       if (!orderId || !paymentId) {
         throw new Error('Invalid payment order response.');
       }
@@ -112,7 +133,7 @@ export default function HospitalMyRequests() {
         key: RAZORPAY_KEY,
         orderId,
         amountPaise: Math.round(amountRupees * 100),
-        description: `Blood request #${requestId} — ${request.bloodGroup} × ${request.units}`,
+        description: `Blood request #${requestId} - ${request.bloodGroup} x ${getUnits(request)}`,
         prefillEmail: email,
         prefillName: hospital?.hospitalName,
         prefillContact: hospital?.phone,
@@ -173,7 +194,6 @@ export default function HospitalMyRequests() {
         </Link>
       </div>
 
-      {/* Filter tabs */}
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button
@@ -195,7 +215,6 @@ export default function HospitalMyRequests() {
         ))}
       </div>
 
-      {/* List */}
       {loading ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-10 w-10 text-primary animate-spin" />
@@ -227,6 +246,7 @@ export default function HospitalMyRequests() {
             const status = pickStatus(r);
             const requestId = r.requestId || r.id;
             const canPay = status === 'READY_FOR_PAYMENT';
+            const units = getUnits(r);
             return (
               <Card key={requestId}>
                 <CardHeader className="flex items-center justify-between">
@@ -235,7 +255,7 @@ export default function HospitalMyRequests() {
                       {r.bloodGroup}
                     </div>
                     <div>
-                      <p className="font-bold text-gray-900 leading-none">{r.units} unit{r.units !== 1 ? 's' : ''}</p>
+                      <p className="font-bold text-gray-900 leading-none">{units} unit{units !== 1 ? 's' : ''}</p>
                       <p className="text-xs text-gray-500 mt-0.5">
                         {COMPONENT_LABEL[r.componentType] || r.componentType || 'Whole blood'}
                       </p>
@@ -263,7 +283,7 @@ export default function HospitalMyRequests() {
                         className="flex items-center justify-center gap-2"
                       >
                         {payingId === requestId
-                          ? <><Loader2 className="w-4 h-4 animate-spin" /> Opening…</>
+                          ? <><Loader2 className="w-4 h-4 animate-spin" /> Opening...</>
                           : <><CreditCard className="w-4 h-4" /> Pay Now</>}
                       </Button>
                     </div>
@@ -277,24 +297,3 @@ export default function HospitalMyRequests() {
     </div>
   );
 }
-
-const COMPONENT_LABEL = {
-  WHOLE_BLOOD: 'Whole blood',
-  RBC: 'Packed red cells',
-  PLASMA: 'Plasma (FFP)',
-  PLATELETS: 'Platelets',
-  CRYO: 'Cryoprecipitate',
-};
-
-const URGENCY_LABEL = {
-  ROUTINE: 'Routine',
-  URGENT: 'Urgent',
-  EMERGENCY: 'Emergency',
-};
-
-const Row = ({ label, value }) => (
-  <div className="flex items-start justify-between gap-3">
-    <span className="text-gray-500 shrink-0">{label}</span>
-    <span className="text-gray-800 text-right break-words">{value}</span>
-  </div>
-);

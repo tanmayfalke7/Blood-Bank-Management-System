@@ -30,7 +30,7 @@ public class JwtFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header != null && !header.isBlank()) {
             String token = header.startsWith("Bearer ") ? header.substring(7) : header;
-            if (jwtUtil.validateToken(token)) {
+            if (jwtUtil.validateToken(token) && jwtUtil.isAuthToken(token)) {
                 String username = jwtUtil.extractUsername(token);
                 User user = userRepository.findByUsername(username);
                 if (user != null && SecurityContextHolder.getContext().getAuthentication() == null) {

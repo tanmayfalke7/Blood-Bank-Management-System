@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Droplets, Activity, ClipboardList, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Users, Droplets, ClipboardList, CheckCircle, XCircle } from 'lucide-react';
 import Card, { CardContent } from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
 
 const STATUS_STYLES = {
   WAITING_APPROVAL: { cls: 'bg-amber-100 text-amber-800', label: 'Pending' },
-  APPROVED:         { cls: 'bg-blue-100 text-blue-800',   label: 'Approved' },
-  REJECTED:         { cls: 'bg-red-100 text-red-800',     label: 'Rejected' },
-  COMPLETED:        { cls: 'bg-emerald-100 text-emerald-800', label: 'Completed' },
+  READY_FOR_PAYMENT: { cls: 'bg-blue-100 text-blue-800', label: 'Ready for Payment' },
+  REJECTED: { cls: 'bg-red-100 text-red-800', label: 'Rejected' },
+  COMPLETED: { cls: 'bg-emerald-100 text-emerald-800', label: 'Completed' },
+  PAID: { cls: 'bg-indigo-100 text-indigo-800', label: 'Paid' },
 };
+
+const getUnits = (req) => Number(req.unitsRequested ?? req.units ?? 0);
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -38,18 +41,18 @@ export default function AdminDashboard() {
 
   const statCards = stats
     ? [
-        { label: 'Total Users',      value: stats.totalUsers ?? 0,           icon: Users,         color: 'text-blue-600',    bg: 'bg-blue-100' },
-        { label: 'Total Donors',     value: stats.totalDonors ?? 0,          icon: Users,         color: 'text-violet-600',  bg: 'bg-violet-100' },
-        { label: 'Blood Units',      value: stats.totalBloodUnits ?? 0,      icon: Droplets,      color: 'text-primary',     bg: 'bg-highlight' },
-        { label: 'Pending Requests', value: stats.totalPendingRequests ?? 0, icon: ClipboardList, color: 'text-amber-600',   bg: 'bg-amber-100' },
+        { label: 'Total Users', value: stats.totalUsers ?? 0, icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' },
+        { label: 'Total Donors', value: stats.totalDonors ?? 0, icon: Users, color: 'text-violet-600', bg: 'bg-violet-100' },
+        { label: 'Blood Units', value: stats.totalBloodUnits ?? 0, icon: Droplets, color: 'text-primary', bg: 'bg-highlight' },
+        { label: 'Pending Requests', value: stats.totalPendingRequests ?? 0, icon: ClipboardList, color: 'text-amber-600', bg: 'bg-amber-100' },
       ]
     : [];
 
   const handleApprove = async (id) => {
     try {
       await apiClient.put(`/api/admin/requests/${id}/approve`, {});
-      setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'APPROVED' } : r));
-    } catch (e) { 
+      setRequests((prev) => prev.map((r) => (r.requestId === id ? { ...r, status: 'READY_FOR_PAYMENT' } : r)));
+    } catch (e) {
       console.error('Failed to approve request:', e);
     }
   };
@@ -57,52 +60,46 @@ export default function AdminDashboard() {
   const handleReject = async (id) => {
     try {
       await apiClient.put(`/api/admin/requests/${id}/reject`, {});
-      setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'REJECTED' } : r));
-    } catch (e) { 
+      setRequests((prev) => prev.map((r) => (r.requestId === id ? { ...r, status: 'REJECTED' } : r)));
+    } catch (e) {
       console.error('Failed to reject request:', e);
     }
   };
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64">
-      <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent" />
-    </div>
-  );
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
         <h1 className="text-2xl font-extrabold text-gray-900">Admin Dashboard</h1>
         <p className="text-sm text-gray-500 mt-1">System-wide overview for RedCatalyst</p>
       </div>
 
-      {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      
-        {statCards.map((item) => {
-        const { label, value, icon: IconComp, color, bg } = item;
-
-  return (
-    <Card key={label}>
-      <CardContent className="flex items-center gap-4 p-5">
-        <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
-          <IconComp className="w-6 h-6" />
-        </div>
-        <div>
-          <p className="text-xs font-medium text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900">
-            {Number(value || 0).toLocaleString()}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-})}
+        {statCards.map(({ label, value, icon: IconComp, color, bg }) => (
+          <Card key={label}>
+            <CardContent className="flex items-center gap-4 p-5">
+              <div className={`p-3 rounded-xl ${bg} ${color} shrink-0`}>
+                <IconComp className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500">{label}</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {Number(value || 0).toLocaleString()}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* Recent Requests */}
         <div className="lg:col-span-3">
           <Card>
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -119,7 +116,7 @@ export default function AdminDashboard() {
                   <div key={req.requestId} className="flex items-center justify-between px-5 py-3 hover:bg-gray-50">
                     <div>
                       <p className="text-sm font-semibold text-gray-800">Request #{req.requestId}</p>
-                      <p className="text-xs text-gray-500">{req.bloodGroup} · {req.units} units</p>
+                      <p className="text-xs text-gray-500">{req.bloodGroup} · {getUnits(req)} units</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${s.cls}`}>{s.label}</span>
@@ -141,7 +138,6 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
-        {/* Blood Inventory Mini */}
         <div className="lg:col-span-2">
           <Card>
             <div className="px-5 py-4 border-b border-gray-100">

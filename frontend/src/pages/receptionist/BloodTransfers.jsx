@@ -11,6 +11,7 @@ import { useToast } from '../../components/ui/ToastProvider';
 
 const TRANSFER_TYPES = ['OUTGOING', 'INCOMING'];
 const TRANSFER_STATUSES = ['PENDING', 'IN_TRANSIT', 'RECEIVED', 'REJECTED'];
+const CENTRAL_BANK = 'RedCatalyst Central';
 
 const STATUS_TONE = {
   PENDING:    { tone: 'bg-amber-100 text-amber-700 border-amber-200', Icon: Clock },
@@ -26,16 +27,16 @@ const formatDate = (v) => {
 };
 
 const EMPTY_ITEM = { bloodUnitId: '', componentId: '', quantity: 1, notes: '' };
-const EMPTY_FORM = {
+const createEmptyTransferForm = () => ({
   transferType: 'OUTGOING',
-  sourceBloodBank: '',
+  sourceBloodBank: CENTRAL_BANK,
   destinationBloodBank: '',
   transferDate: new Date().toISOString().slice(0, 10),
   transferTime: new Date().toTimeString().slice(0, 5),
   transportConditions: '',
   notes: '',
   transferItems: [{ ...EMPTY_ITEM }],
-};
+});
 
 const FILTERS = [
   { key: 'ALL',        label: 'All' },
@@ -64,9 +65,9 @@ export default function BloodTransfers() {
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [showCreate, setShowCreate] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(createEmptyTransferForm);
   const [receiveModal, setReceiveModal] = useState(null); // { transfer }
-  const [receiveForm, setReceiveForm] = useState({ receivedDate: '', itemConditions: '', notes: '' });
+  const [receiveForm, setReceiveForm] = useState({ receivedDate: '', conditionOnReceipt: '', notes: '' });
 
   const fetchAll = useCallback(() => {
     setLoading(true);
@@ -94,12 +95,26 @@ export default function BloodTransfers() {
     });
   }, [transfers, filter, typeFilter]);
 
-  const openCreate = () => { setForm(EMPTY_FORM); setShowCreate(true); };
+  const openCreate = () => { setForm(createEmptyTransferForm()); setShowCreate(true); };
+
+  const updateDirection = (transferType) => {
+    setForm((f) => ({
+      ...f,
+      transferType,
+      sourceBloodBank: transferType === 'OUTGOING' ? CENTRAL_BANK : '',
+      destinationBloodBank: transferType === 'INCOMING' ? CENTRAL_BANK : '',
+    }));
+  };
 
   const updateItem = (i, key, value) => {
     setForm((f) => ({
       ...f,
-      transferItems: f.transferItems.map((it, idx) => idx === i ? { ...it, [key]: value } : it),
+      transferItems: f.transferItems.map((it, idx) => {
+        if (idx !== i) return it;
+        if (key === 'bloodUnitId') return { ...it, bloodUnitId: value, componentId: value ? '' : it.componentId };
+        if (key === 'componentId') return { ...it, componentId: value, bloodUnitId: value ? '' : it.bloodUnitId };
+        return { ...it, [key]: value };
+      }),
     }));
   };
   const addItem = () => setForm((f) => ({ ...f, transferItems: [...f.transferItems, { ...EMPTY_ITEM }] }));
@@ -115,6 +130,10 @@ export default function BloodTransfers() {
     }
     const items = form.transferItems.filter(it => (it.bloodUnitId || it.componentId) && it.quantity);
     if (items.length === 0) { toast.error('Add at least one unit or component.'); return; }
+    if (items.some(it => it.bloodUnitId && it.componentId)) {
+      toast.error('Each transfer item can reference either a blood unit or a component, not both.');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -148,14 +167,23 @@ export default function BloodTransfers() {
   };
 
   const openReceive = (t) => {
-    setReceiveForm({ receivedDate: new Date().toISOString().slice(0, 10), itemConditions: '', notes: '' });
+    setReceiveForm({ receivedDate: new Date().toISOString().slice(0, 10), conditionOnReceipt: '', notes: '' });
     setReceiveModal({ transfer: t });
   };
 
   const handleReceive = async (e) => {
     e.preventDefault();
     try {
-      await apiClient.post(`/api/bloodbank/transfers/${receiveModal.transfer.transferId}/receive`, receiveForm);
+      const itemConditions = (receiveModal.transfer.transferItems || []).map(item => ({
+        transferItemId: item.transferItemId,
+        conditionOnReceipt: receiveForm.conditionOnReceipt || 'Received in acceptable condition',
+        notes: receiveForm.notes || null,
+      }));
+      await apiClient.post(`/api/bloodbank/transfers/${receiveModal.transfer.transferId}/receive`, {
+        receivedDate: receiveForm.receivedDate,
+        itemConditions,
+        notes: receiveForm.notes || null,
+      });
       toast.success('Transfer received.');
       setReceiveModal(null);
       fetchAll();
@@ -323,13 +351,27 @@ export default function BloodTransfers() {
             <form onSubmit={handleCreate} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Direction</label>
-                <select className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white" value={form.transferType} onChange={e => setForm(f => ({ ...f, transferType: e.target.value }))}>
+                <select className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white" value={form.transferType} onChange={e => updateDirection(e.target.value)}>
                   {TRANSFER_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input label="Source Bank" value={form.sourceBloodBank} onChange={e => setForm(f => ({ ...f, sourceBloodBank: e.target.value }))} placeholder="RedCatalyst Central" required />
-                <Input label="Destination Bank" value={form.destinationBloodBank} onChange={e => setForm(f => ({ ...f, destinationBloodBank: e.target.value }))} placeholder="City General" required />
+                <Input
+                  label="Source Bank"
+                  value={form.sourceBloodBank}
+                  onChange={e => setForm(f => ({ ...f, sourceBloodBank: e.target.value }))}
+                  placeholder={form.transferType === 'OUTGOING' ? CENTRAL_BANK : 'External blood bank'}
+                  disabled={form.transferType === 'OUTGOING'}
+                  required
+                />
+                <Input
+                  label="Destination Bank"
+                  value={form.destinationBloodBank}
+                  onChange={e => setForm(f => ({ ...f, destinationBloodBank: e.target.value }))}
+                  placeholder={form.transferType === 'INCOMING' ? CENTRAL_BANK : 'External blood bank'}
+                  disabled={form.transferType === 'INCOMING'}
+                  required
+                />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input label="Transfer Date" type="date" value={form.transferDate} onChange={e => setForm(f => ({ ...f, transferDate: e.target.value }))} />
@@ -348,8 +390,8 @@ export default function BloodTransfers() {
                 <div className="space-y-2">
                   {form.transferItems.map((it, i) => (
                     <div key={i} className="grid grid-cols-12 gap-2 items-end border border-gray-100 rounded-lg p-2">
-                      <Input className="col-span-4" label={i === 0 ? 'Blood Unit ID' : undefined} type="number" placeholder="Unit #" value={it.bloodUnitId} onChange={e => updateItem(i, 'bloodUnitId', e.target.value)} />
-                      <Input className="col-span-4" label={i === 0 ? 'Component ID' : undefined} type="number" placeholder="Component #" value={it.componentId} onChange={e => updateItem(i, 'componentId', e.target.value)} />
+                      <Input className="col-span-4" label={i === 0 ? 'Blood Unit ID' : undefined} type="number" placeholder="Unit #" value={it.bloodUnitId} onChange={e => updateItem(i, 'bloodUnitId', e.target.value)} disabled={Boolean(it.componentId)} />
+                      <Input className="col-span-4" label={i === 0 ? 'Component ID' : undefined} type="number" placeholder="Component #" value={it.componentId} onChange={e => updateItem(i, 'componentId', e.target.value)} disabled={Boolean(it.bloodUnitId)} />
                       <Input className="col-span-3" label={i === 0 ? 'Qty' : undefined} type="number" min={1} value={it.quantity} onChange={e => updateItem(i, 'quantity', e.target.value)} />
                       <button type="button" onClick={() => removeItem(i)} className="col-span-1 p-2 text-gray-400 hover:text-red-600 rounded-lg">
                         <Trash2 className="w-4 h-4" />
@@ -389,7 +431,7 @@ export default function BloodTransfers() {
             </div>
             <form onSubmit={handleReceive} className="p-6 space-y-4">
               <Input label="Received Date" type="date" value={receiveForm.receivedDate} onChange={e => setReceiveForm(f => ({ ...f, receivedDate: e.target.value }))} required />
-              <Input label="Item Conditions" value={receiveForm.itemConditions} onChange={e => setReceiveForm(f => ({ ...f, itemConditions: e.target.value }))} placeholder="e.g. Seal intact, temperature normal" />
+              <Input label="Item Conditions" value={receiveForm.conditionOnReceipt} onChange={e => setReceiveForm(f => ({ ...f, conditionOnReceipt: e.target.value }))} placeholder="e.g. Seal intact, temperature normal" />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
                 <textarea rows={2} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white" value={receiveForm.notes} onChange={e => setReceiveForm(f => ({ ...f, notes: e.target.value }))} />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Building2, ClipboardList, Droplets, Wallet, CheckCircle2, Plus, ArrowRight, Loader2, Clock
+  Building2, ClipboardList, Droplets, Wallet, CheckCircle2, Plus, ArrowRight, Loader2, Clock,
 } from 'lucide-react';
 import Card, { CardContent, CardHeader } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -9,13 +9,14 @@ import useMyHospital from '../../hooks/useMyHospital';
 import apiClient from '../../utils/apiClient';
 
 const formatDate = (v) => {
-  if (!v) return '—';
+  if (!v) return '-';
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return String(v);
   return d.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 const pickStatus = (r) => r.status || r.requestStatus || 'PENDING';
+const getUnits = (r) => Number(r.unitsRequested ?? r.units ?? 0);
 
 const STATUS_TONE = {
   PENDING: 'bg-gray-100 text-gray-700 border-gray-200',
@@ -48,31 +49,35 @@ export default function HospitalDashboard() {
 
   useEffect(() => {
     if (!hospital?.hospitalId) return;
-    setLoading(true);
-    apiClient
-      .get(`/api/hospital/orders/${hospital.hospitalId}`)
-      .then((res) => {
-        const payload = res.data?.data ?? res.data;
-        const list = Array.isArray(payload) ? payload : payload?.content || [];
-        list.sort((a, b) => {
-          const da = new Date(a.requestDate || a.createdAt || 0).getTime();
-          const db = new Date(b.requestDate || b.createdAt || 0).getTime();
-          return db - da;
-        });
-        setRequests(list);
-      })
-      .catch(() => setRequests([]))
-      .finally(() => setLoading(false));
+    const timer = setTimeout(() => {
+      setLoading(true);
+      apiClient
+        .get(`/api/hospital/orders/${hospital.hospitalId}`)
+        .then((res) => {
+          const payload = res.data?.data ?? res.data;
+          const list = Array.isArray(payload) ? payload : payload?.content || [];
+          list.sort((a, b) => {
+            const da = new Date(a.requestDate || a.createdAt || 0).getTime();
+            const db = new Date(b.requestDate || b.createdAt || 0).getTime();
+            return db - da;
+          });
+          setRequests(list);
+        })
+        .catch(() => setRequests([]))
+        .finally(() => setLoading(false));
+    }, 0);
+    return () => clearTimeout(timer);
   }, [hospital?.hospitalId]);
 
   const counts = requests.reduce(
     (acc, r) => {
       const s = pickStatus(r);
+      const units = getUnits(r);
       if (s === 'WAITING_APPROVAL' || s === 'PENDING') acc.open += 1;
       if (s === 'READY_FOR_PAYMENT') acc.awaitingPayment += 1;
       if (s === 'COMPLETED' || s === 'PAID') {
         acc.completed += 1;
-        acc.unitsReceived += Number(r.units) || 0;
+        acc.unitsReceived += units;
       }
       return acc;
     },
@@ -89,7 +94,6 @@ export default function HospitalDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome banner */}
       <div className="bg-gradient-to-r from-primary to-primary-hover text-white rounded-2xl p-8">
         <div className="flex items-center gap-3 mb-2 opacity-90">
           <Building2 className="w-5 h-5" />
@@ -115,7 +119,6 @@ export default function HospitalDashboard() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={ClipboardList} label="Open Requests" value={counts.open} hint="Pending approval" />
         <StatCard icon={Wallet} label="Awaiting Payment" value={counts.awaitingPayment} hint="Approved, payment required" accent="bg-sky-100 text-sky-700" />
@@ -123,7 +126,6 @@ export default function HospitalDashboard() {
         <StatCard icon={Droplets} label="Units Received" value={counts.unitsReceived} hint="Total across orders" />
       </div>
 
-      {/* Recent requests */}
       <Card>
         <CardHeader className="flex items-center justify-between">
           <h2 className="font-bold text-gray-800">Recent Requests</h2>
@@ -155,6 +157,7 @@ export default function HospitalDashboard() {
               {requests.slice(0, 5).map((r) => {
                 const status = pickStatus(r);
                 const requestId = r.requestId || r.id;
+                const units = getUnits(r);
                 return (
                   <li key={requestId} className="flex items-center justify-between gap-4 px-6 py-4">
                     <div className="flex items-center gap-4 min-w-0">
@@ -163,7 +166,7 @@ export default function HospitalDashboard() {
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-900 truncate">
-                          {r.units} unit{r.units !== 1 ? 's' : ''} · Request #{requestId}
+                          {units} unit{units !== 1 ? 's' : ''} · Request #{requestId}
                         </p>
                         <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                           <Clock className="h-3 w-3" /> {formatDate(r.requestDate || r.createdAt)}

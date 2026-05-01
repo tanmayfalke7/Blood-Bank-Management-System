@@ -47,7 +47,7 @@ const Navbar = () => {
                 <Button variant="outline" size="sm">Login</Button>
               </Link>
               <Link to="/signup">
-                <Button variant="primary" size="sm">Register Donor</Button>
+                <Button variant="primary" size="sm">Register</Button>
               </Link>
             </div>
           </div>
@@ -87,7 +87,7 @@ const Navbar = () => {
                 <Button variant="outline" fullWidth>Login</Button>
               </Link>
               <Link to="/signup" onClick={() => setIsOpen(false)}>
-                <Button variant="primary" fullWidth>Register Donor</Button>
+                <Button variant="primary" fullWidth>Register</Button>
               </Link>
             </div>
           </div>

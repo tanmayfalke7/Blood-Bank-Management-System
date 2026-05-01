@@ -2,6 +2,7 @@ package org.backend.bbms.services.bloodbank;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.backend.bbms.Utils.BloodGroupUtil;
 import org.backend.bbms.DTO.bloodbank.*;
 import org.backend.bbms.entity.*;
 import org.backend.bbms.exception.BadRequestException;
@@ -42,8 +43,13 @@ public class BloodUnitService {
                 .orElseThrow(() -> new ResourceNotFoundException("Donor not found with id: " + dto.getDonorId()));
 
         // Validate blood group matches donor's blood group
+        if (donor.getBloodGroup() == null) {
+            throw new BadRequestException("Selected donor does not have a blood group on record");
+        }
         if (!donor.getBloodGroup().equals(dto.getBloodGroup())) {
-            throw new BadRequestException("Blood group mismatch. Donor's blood group is " + donor.getBloodGroup());
+            throw new BadRequestException(
+                    "Blood group mismatch. Donor's blood group is " + BloodGroupUtil.toDisplay(donor.getBloodGroup())
+            );
         }
 
         // Validate collection date is not in future
@@ -57,11 +63,15 @@ public class BloodUnitService {
         }
 
         // Create blood unit
+        BloodUnit.RhFactor rhFactor = dto.getRhFactor() != null
+                ? dto.getRhFactor()
+                : deriveRhFactor(dto.getBloodGroup());
+
         BloodUnit bloodUnit = BloodUnit.builder()
                 .barcode(dto.getBarcode())
                 .donor(donor)
                 .bloodGroup(dto.getBloodGroup())
-                .rhFactor(dto.getRhFactor())
+                .rhFactor(rhFactor)
                 .volumeMl(dto.getVolumeMl())
                 .collectionDate(dto.getCollectionDate())
                 .collectionTime(dto.getCollectionTime())
@@ -79,6 +89,7 @@ public class BloodUnitService {
 
         // Update donor's last donation date
         donor.setLastDonationDate(dto.getCollectionDate());
+        donor.setEligible(false);
         donorRepository.save(donor);
 
         log.info("Blood unit registered successfully with ID: {}", savedUnit.getBloodUnitId());
@@ -223,6 +234,15 @@ public class BloodUnitService {
 
         BloodUnit updatedUnit = bloodUnitRepository.save(bloodUnit);
 
+        if (newStatus == BloodUnit.BloodUnitStatus.TESTED_NEGATIVE) {
+            bloodUnit.getDonor().setEligible(true);
+            donorRepository.save(bloodUnit.getDonor());
+        } else if (newStatus == BloodUnit.BloodUnitStatus.TESTED_POSITIVE ||
+                newStatus == BloodUnit.BloodUnitStatus.DISCARDED) {
+            bloodUnit.getDonor().setEligible(false);
+            donorRepository.save(bloodUnit.getDonor());
+        }
+
         // Create history entry
         createHistoryEntry(updatedUnit, oldStatus, newStatus, currentUser, dto.getNotes());
 
@@ -322,6 +342,7 @@ public class BloodUnitService {
                 .donorId(bloodUnit.getDonor().getDonorId())
                 .donorName(bloodUnit.getDonor().getName())
                 .bloodGroup(bloodUnit.getBloodGroup())
+                .bloodGroupLabel(BloodGroupUtil.toDisplay(bloodUnit.getBloodGroup()))
                 .rhFactor(bloodUnit.getRhFactor())
                 .volumeMl(bloodUnit.getVolumeMl())
                 .collectionDate(bloodUnit.getCollectionDate())
@@ -348,5 +369,11 @@ public class BloodUnitService {
                 .changedByUsername(history.getChangedBy().getUsername())
                 .notes(history.getNotes())
                 .build();
+    }
+
+    private BloodUnit.RhFactor deriveRhFactor(Donor.BloodGroup bloodGroup) {
+        return bloodGroup.name().endsWith("NEGATIVE")
+                ? BloodUnit.RhFactor.NEGATIVE
+                : BloodUnit.RhFactor.POSITIVE;
     }
 }

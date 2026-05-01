@@ -2,6 +2,7 @@ package org.backend.bbms.services.bloodbank;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.backend.bbms.Utils.BloodGroupUtil;
 import org.backend.bbms.DTO.bloodbank.*;
 import org.backend.bbms.entity.*;
 import org.backend.bbms.exception.BadRequestException;
@@ -338,17 +339,33 @@ public class StockManagementService {
      */
     @Transactional(readOnly = true)
     public int getAvailableUnits(String bloodGroupStr) {
+        return getAvailableUnits(bloodGroupStr, "WHOLE_BLOOD");
+    }
+
+    @Transactional(readOnly = true)
+    public int getAvailableUnits(String bloodGroupStr, String componentTypeName) {
         try {
-            Donor.BloodGroup bloodGroup = Donor.BloodGroup.valueOf(bloodGroupStr);
-            long wholeBloodUnits = bloodUnitRepository.countAvailableByBloodGroup(bloodGroup);
-            
-            // Also count available components that can be used
-            long componentUnits = componentRepository.findByStatus(BloodComponent.ComponentStatus.AVAILABLE).stream()
-                    .filter(c -> c.getBloodGroup() == bloodGroup)
-                    .count();
-            
-            return (int) (wholeBloodUnits + componentUnits);
-        } catch (IllegalArgumentException e) {
+            Donor.BloodGroup bloodGroup = BloodGroupUtil.parse(bloodGroupStr);
+            String normalizedComponentType = normalizeComponentType(componentTypeName);
+
+            if ("WHOLE_BLOOD".equals(normalizedComponentType)) {
+                return (int) bloodUnitRepository.countAvailableByBloodGroup(bloodGroup);
+            }
+
+            ComponentType componentType = resolveComponentType(normalizedComponentType);
+            if (componentType == null) {
+                log.warn("Component type {} not configured in database", normalizedComponentType);
+                return 0;
+            }
+
+            return (int) componentRepository
+                    .findByBloodGroupAndComponentType_ComponentTypeIdAndStatusOrderByExpiryDateAsc(
+                            bloodGroup,
+                            componentType.getComponentTypeId(),
+                            BloodComponent.ComponentStatus.AVAILABLE
+                    )
+                    .size();
+        } catch (BadRequestException e) {
             log.error("Invalid blood group: {}", bloodGroupStr);
             return 0;
         }
@@ -360,53 +377,103 @@ public class StockManagementService {
      */
     @Transactional
     public void issueBlood(String bloodGroupStr, int unitsRequested, String referenceNote) {
+        issueBlood(bloodGroupStr, unitsRequested, "WHOLE_BLOOD", referenceNote);
+    }
+
+    @Transactional
+    public void issueBlood(String bloodGroupStr, int unitsRequested, String componentTypeName, String referenceNote) {
         log.info("Issuing blood: {} units of {}", unitsRequested, bloodGroupStr);
         
-        Donor.BloodGroup bloodGroup = Donor.BloodGroup.valueOf(bloodGroupStr);
-        
-        // Get available blood units (FEFO - First Expiry First Out)
-        List<BloodUnit> availableUnits = bloodUnitRepository
-                .findByBloodGroupAndStatus(bloodGroup, BloodUnit.BloodUnitStatus.AVAILABLE);
-        
-        // Sort by expiry date (FEFO)
-        availableUnits.sort(Comparator.comparing(BloodUnit::getExpiryDate));
-        
-        if (availableUnits.size() < unitsRequested) {
-            throw new BadRequestException(
-                    String.format("Insufficient stock. Available: %d, Requested: %d", 
-                            availableUnits.size(), unitsRequested));
+        Donor.BloodGroup bloodGroup = BloodGroupUtil.parse(bloodGroupStr);
+        String normalizedComponentType = normalizeComponentType(componentTypeName);
+
+        if ("WHOLE_BLOOD".equals(normalizedComponentType)) {
+            issueWholeBlood(bloodGroup, unitsRequested, referenceNote);
+        } else {
+            issueComponents(bloodGroup, unitsRequested, normalizedComponentType, referenceNote);
         }
-        
-        // Issue the required units
-        for (int i = 0; i < unitsRequested; i++) {
-            BloodUnit unit = availableUnits.get(i);
-            unit.setStatus(BloodUnit.BloodUnitStatus.ISSUED);
-            bloodUnitRepository.save(unit);
-            
-            // Record stock movement
-            StockMovement movement = StockMovement.builder()
-                    .movementType(StockMovement.MovementType.ISSUE)
-                    .bloodUnit(unit)
-                    .quantity(1)
-                    .movementDate(LocalDate.now())
-                    .movementTime(LocalTime.now())
-                    .reason("Hospital Request")
-                    .referenceId(referenceNote)
-                    .notes("Issued to hospital via request service")
-                    // performedBy will be set to null for system operations
-                    // or you can create a system user
-                    .build();
-            
-            // Only save movement if we have a user context
-            // For now, skip movement recording for system operations
-            // movementRepository.save(movement);
-            
-            log.info("Blood unit issued: {}", unit.getBarcode());
-        }
-        
+
         // Check and generate alerts after issuing
         checkAndGenerateAlerts();
         
         log.info("Successfully issued {} units of {}", unitsRequested, bloodGroupStr);
+    }
+
+    private void issueWholeBlood(Donor.BloodGroup bloodGroup, int unitsRequested, String referenceNote) {
+        List<BloodUnit> availableUnits = bloodUnitRepository
+                .findByBloodGroupAndStatus(bloodGroup, BloodUnit.BloodUnitStatus.AVAILABLE);
+        availableUnits.sort(Comparator.comparing(BloodUnit::getExpiryDate));
+
+        if (availableUnits.size() < unitsRequested) {
+            throw new BadRequestException(
+                    String.format("Insufficient stock. Available: %d, Requested: %d",
+                            availableUnits.size(), unitsRequested));
+        }
+
+        for (int i = 0; i < unitsRequested; i++) {
+            BloodUnit unit = availableUnits.get(i);
+            unit.setStatus(BloodUnit.BloodUnitStatus.ISSUED);
+            bloodUnitRepository.save(unit);
+            log.info("Blood unit issued: {} ({})", unit.getBarcode(), referenceNote);
+        }
+    }
+
+    private void issueComponents(Donor.BloodGroup bloodGroup,
+                                 int unitsRequested,
+                                 String componentTypeName,
+                                 String referenceNote) {
+        ComponentType componentType = resolveComponentType(componentTypeName);
+        if (componentType == null) {
+            throw new BadRequestException("Component type not configured: " + componentTypeName);
+        }
+
+        List<BloodComponent> availableComponents =
+                componentRepository.findByBloodGroupAndComponentType_ComponentTypeIdAndStatusOrderByExpiryDateAsc(
+                        bloodGroup,
+                        componentType.getComponentTypeId(),
+                        BloodComponent.ComponentStatus.AVAILABLE
+                );
+
+        if (availableComponents.size() < unitsRequested) {
+            throw new BadRequestException(
+                    String.format("Insufficient %s stock. Available: %d, Requested: %d",
+                            componentType.getName(), availableComponents.size(), unitsRequested));
+        }
+
+        for (int i = 0; i < unitsRequested; i++) {
+            BloodComponent component = availableComponents.get(i);
+            component.setStatus(BloodComponent.ComponentStatus.ISSUED);
+            componentRepository.save(component);
+            log.info("Blood component issued: {} ({})", component.getComponentCode(), referenceNote);
+        }
+    }
+
+    private ComponentType resolveComponentType(String componentTypeName) {
+        String normalized = normalizeComponentType(componentTypeName);
+        if ("WHOLE_BLOOD".equals(normalized)) {
+            return null;
+        }
+
+        return componentTypeRepository.findAllActive().stream()
+                .filter(type -> matchesComponentType(type.getName(), normalized))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private boolean matchesComponentType(String configuredName, String requestedName) {
+        String normalizedConfigured = configuredName == null
+                ? ""
+                : configuredName.trim().toUpperCase().replace(' ', '_').replace('-', '_');
+        return normalizedConfigured.equals(requestedName)
+                || ("PACKED_RED_CELLS".equals(normalizedConfigured) && "RBC".equals(requestedName))
+                || ("RED_BLOOD_CELLS".equals(normalizedConfigured) && "RBC".equals(requestedName))
+                || ("FRESH_FROZEN_PLASMA".equals(normalizedConfigured) && "PLASMA".equals(requestedName));
+    }
+
+    private String normalizeComponentType(String componentTypeName) {
+        if (componentTypeName == null || componentTypeName.trim().isEmpty()) {
+            return "WHOLE_BLOOD";
+        }
+        return componentTypeName.trim().toUpperCase().replace(' ', '_').replace('-', '_');
     }
 }

@@ -4,13 +4,15 @@ import Card from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
 
 const STATUS_CONFIG = {
-  WAITING_APPROVAL: { cls: 'bg-amber-100 text-amber-800',     label: 'Pending' },
-  APPROVED:         { cls: 'bg-blue-100 text-blue-800',       label: 'Approved' },
-  REJECTED:         { cls: 'bg-red-100 text-red-700',         label: 'Rejected' },
-  COMPLETED:        { cls: 'bg-emerald-100 text-emerald-800', label: 'Completed' },
+  WAITING_APPROVAL: { cls: 'bg-amber-100 text-amber-800', label: 'Pending' },
+  READY_FOR_PAYMENT: { cls: 'bg-blue-100 text-blue-800', label: 'Ready for Payment' },
+  REJECTED: { cls: 'bg-red-100 text-red-700', label: 'Rejected' },
+  COMPLETED: { cls: 'bg-emerald-100 text-emerald-800', label: 'Completed' },
+  PAID: { cls: 'bg-indigo-100 text-indigo-700', label: 'Paid' },
 };
 
-const STATUSES = ['ALL', 'WAITING_APPROVAL', 'APPROVED', 'REJECTED', 'COMPLETED'];
+const STATUSES = ['ALL', 'WAITING_APPROVAL', 'READY_FOR_PAYMENT', 'REJECTED', 'COMPLETED', 'PAID'];
+const getUnits = (req) => Number(req.unitsRequested ?? req.units ?? 0);
 
 export default function RequestManagement() {
   const [requests, setRequests] = useState([]);
@@ -19,29 +21,33 @@ export default function RequestManagement() {
 
   useEffect(() => {
     apiClient.get('/api/admin/requests')
-      .then(res => setRequests(res.data?.data || []))
+      .then((res) => setRequests(res.data?.data || []))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = statusFilter === 'ALL' ? requests : requests.filter(r => r.status === statusFilter);
+  const filtered = statusFilter === 'ALL' ? requests : requests.filter((r) => r.status === statusFilter);
 
   const approve = async (id) => {
     try {
       await apiClient.put(`/api/admin/requests/${id}/approve`, {});
-      setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'APPROVED' } : r));
-    } catch (e) { console.error(e); }
+      setRequests((prev) => prev.map((r) => (r.requestId === id ? { ...r, status: 'READY_FOR_PAYMENT' } : r)));
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const reject = async (id) => {
     try {
       await apiClient.put(`/api/admin/requests/${id}/reject`, {});
-      setRequests(prev => prev.map(r => r.requestId === id ? { ...r, status: 'REJECTED' } : r));
-    } catch (e) { console.error(e); }
+      setRequests((prev) => prev.map((r) => (r.requestId === id ? { ...r, status: 'REJECTED' } : r)));
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const counts = STATUSES.slice(1).reduce((acc, s) => {
-    acc[s] = (requests ?? []).filter(r => r.status === s).length;
+    acc[s] = (requests ?? []).filter((r) => r.status === s).length;
     return acc;
   }, {});
 
@@ -52,7 +58,6 @@ export default function RequestManagement() {
         <p className="text-sm text-gray-500 mt-1">Review and manage all hospital blood requests</p>
       </div>
 
-      {/* Summary badges */}
       <div className="flex flex-wrap gap-3">
         {Object.entries(counts).map(([status, count]) => {
           const cfg = STATUS_CONFIG[status] || { cls: 'bg-gray-100 text-gray-600', label: status };
@@ -64,11 +69,10 @@ export default function RequestManagement() {
         })}
       </div>
 
-      {/* Filter */}
       <div className="flex items-center gap-2">
         <Filter className="w-4 h-4 text-gray-400" />
         <div className="flex gap-2 flex-wrap">
-          {STATUSES.map(s => (
+          {STATUSES.map((s) => (
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
@@ -106,18 +110,18 @@ export default function RequestManagement() {
                 {filtered.length === 0 && (
                   <tr><td colSpan={6} className="text-center text-gray-400 py-10">No requests found</td></tr>
                 )}
-                {filtered.map(req => {
+                {filtered.map((req) => {
                   const s = STATUS_CONFIG[req.status] || { cls: 'bg-gray-100 text-gray-600', label: req.status };
                   return (
                     <tr key={req.requestId} className="hover:bg-gray-50 transition-colors">
                       <td className="px-5 py-4 font-mono text-gray-700">#{req.requestId}</td>
-                      <td className="px-5 py-4 font-semibold text-gray-800">{req.hospital?.name || req.hospitalName || '—'}</td>
+                      <td className="px-5 py-4 font-semibold text-gray-800">{req.hospitalName || req.hospital?.hospitalName || '-'}</td>
                       <td className="px-5 py-4">
                         <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
                           <span className="text-xs font-bold text-white">{req.bloodGroup}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-4 font-bold text-gray-900">{req.units}</td>
+                      <td className="px-5 py-4 font-bold text-gray-900">{getUnits(req)}</td>
                       <td className="px-5 py-4">
                         <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${s.cls}`}>{s.label}</span>
                       </td>
