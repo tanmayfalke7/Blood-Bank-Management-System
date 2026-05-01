@@ -1,0 +1,1050 @@
+23/02/26, 21:07 - Snehal Chavan created group "Super 30 Project"
+23/02/26, 21:07 - Snehal Chavan added you
+23/02/26, 21:08 - Snehal Chavan: Baki members la pn add krun ghya
+23/02/26, 21:08 - Tanmay Falke added Kasturi Mit Aoe
+23/02/26, 21:09 - You added Rohan Wani
+23/02/26, 21:09 - Hrishant motinge added Abhijeet Rane
+25/02/26, 18:04 - Abhijeet Rane changed the group name from "Super 30 Project" to "Super 30 Project sem 3"
+01/03/26, 10:27 - Rohan Wani: Project Title we have to decide and submit
+01/03/26, 10:37 - Tanmay Falke: Rohan will you be lead ?
+01/03/26, 10:38 - Snehal Chavan: from business perspective <This message was edited>
+01/03/26, 10:38 - Tanmay Falke: what
+01/03/26, 10:39 - Snehal Chavan: Arre matlab sir business related Q's puchege lead ko
+01/03/26, 10:39 - Tanmay Falke: ok
+01/03/26, 10:39 - Tanmay Falke: kon lead kartay m ?
+01/03/26, 10:39 - Snehal Chavan: Who is good at it
+01/03/26, 10:40 - Snehal Chavan: Jaldi bolo sb
+01/03/26, 10:41 - Tanmay Falke: should i ?
+01/03/26, 10:41 - Tanmay Falke: team name kay hota ?
+01/03/26, 10:41 - Snehal Chavan: DevBytes
+01/03/26, 10:41 - Rohan Wani: DevBytes
+01/03/26, 10:43 - Tanmay Falke: title
+01/03/26, 10:44 - Tanmay Falke: clothing shopping system ?
+01/03/26, 10:44 - Tanmay Falke: chalega ?
+01/03/26, 10:44 - Rohan Wani: Yes , is anyone else want to take on the role?
+01/03/26, 10:46 - Tanmay Falke: title batao jaldi
+01/03/26, 10:46 - Rohan Wani: No
+01/03/26, 10:46 - Abhijeet Rane: No
+01/03/26, 10:47 - Snehal Chavan: No
+01/03/26, 10:48 - Hrishant motinge: Aaj evening prnt topic dila tr chalel na sir la
+01/03/26, 10:48 - Hrishant motinge: Dupari discuss kru lec made
+01/03/26, 10:48 - Tanmay Falke: ok
+01/03/26, 10:48 - Tanmay Falke: baghu sir kay mhantat
+01/03/26, 10:48 - Hrishant motinge: Han
+01/03/26, 10:50 - Rohan Wani: Society Maintenance & Fund Transparency App
+🇮🇳 Real Problem
+Apartment societies fight over:
+Maintenance money
+Lack of transparency
+Poor communication
+💡 Build
+Maintenance payment tracker
+Expense transparency dashboard
+Voting system for decisions
+Complaint tracking
+💰 Revenue
+Charge ₹2,000–₹5,000 per society annually.
+One city = serious money.
+01/03/26, 10:54 - Tanmay Falke: https://chatgpt.com/share/69a3cd7c-d504-8007-88b5-d61180a62efc
+01/03/26, 10:55 - Hari Sharma: 💼 Project Title:
+Smart Inventory & Order Management System (SIOMS)
+🎯 What Is This Project?
+It is a system used by:
+Warehouses
+Retail stores
+E-commerce companies
+Medical stores
+Manufacturing companies
+To manage:
+Products
+Stock levels
+Orders
+Suppliers
+Customers
+Sales reports
+🏪 Real-Life Example
+Imagine you own a medical store.
+You need to track:
+How many medicines are left
+Which medicines are expiring soon
+Which products are out of stock
+Which supplier to order from
+Daily sales report
+If this is done manually → mistakes happen.
+If done using your system → everything becomes automated.
+🧠 Simple Understanding (Like Real Life)
+Think of it like:
+📦 Warehouse = Storage room
+🧾 Orders = Customer bills
+📊 Dashboard = CCTV + Reports
+⚠ Alerts = Reminder that stock is low
+Your system will manage all of this automatically.
+🏗 System Architecture
+Frontend:
+React dashboard
+Backend:
+Spring Boot REST API
+Database:
+MySQL / PostgreSQL
+Security:
+Spring Security + JWT
+🧩 Core Modules
+🔐 1. Authentication Module
+Admin login
+Staff login
+Role-based access
+Roles:
+ADMIN
+MANAGER
+STAFF
+Example: Staff can create orders but cannot delete products.
+📦 2. Product Management Module
+You can:
+Add product
+Update product
+Delete product
+Search product
+Filter by category
+Product fields:
+Name
+Category
+SKU code
+Price
+Quantity
+Expiry date (optional)
+Supplier
+📊 3. Stock Management Module
+This is important.
+System will:
+Reduce stock when order is placed
+Increase stock when new items arrive
+Show low stock alert
+Show out of stock items
+Example:
+If Paracetamol quantity = 5
+Low stock threshold = 10
+System shows alert.
+🧾 4. Order Management Module
+When customer buys:
+Create order
+Add multiple products
+Auto-calculate total
+Generate invoice number
+Reduce stock automatically
+🚚 5. Supplier Management
+Add suppliers
+Track purchase history
+Track pending payments
+Reorder suggestion
+📈 6. Dashboard & Reports
+Admin dashboard shows:
+Total products
+Total sales
+Today's revenue
+Low stock items
+Top selling products
+You can use charts.
+🏗 Backend Structure (Spring Boot)
+controller/
+service/
+repository/
+entity/
+dto/
+config/
+security/
+exception/
+🔥 Spring Boot Concepts You Will Use
+REST APIs
+CRUD operations
+JPA + Hibernate
+Pagination & sorting
+Validation
+Spring Security
+JWT authentication
+Global exception handling
+Transaction management
+🗄 Database Tables
+users
+roles
+products
+categories
+suppliers
+orders
+order_items
+stock_logs
+🧠 Why This Project Is Good For You
+Because:
+✅ Easy to understand
+✅ Industry relevant
+✅ Uses real business logic
+✅ Teaches transaction management
+✅ Shows stock deduction logic
+✅ Shows proper database relations
+✅ Recruiters understand this domain easily
+01/03/26, 10:55 - Hari Sharma: See this we can sell this as a product
+01/03/26, 10:56 - Rohan Wani: But is id done previously
+01/03/26, 10:57 - Hari Sharma: But it's good from business perspective I guess p
+01/03/26, 10:57 - Hari Sharma: And we can add some unique features which can stand out from existing
+01/03/26, 10:58 - Rohan Wani: To add uniqueness extra efforts will be needed
+01/03/26, 10:59 - Hari Sharma: We can atleast it will be something that we can add as a project in resume
+01/03/26, 10:59 - Hari Sharma: Or else see something
+01/03/26, 11:00 - Hari Sharma: Kiske pass aur ideas honge toh
+01/03/26, 11:05 - Tanmay Falke: blood bank management system made for administrators/receptionists of the bank who manage whole things
+01/03/26, 11:45 - Tanmay Falke: Sab jaldi online aao
+01/03/26, 11:45 - Tanmay Falke: Sabke roles specify krne hai
+01/03/26, 11:45 - Tanmay Falke: To lunch ke baad sab aajao
+01/03/26, 12:29 - Tanmay Falke: Except Hari
+01/03/26, 13:14 - Rohan Wani: Me out of town hu , kal aauga direct
+01/03/26, 14:12 - Snehal Chavan: SRS
+01/03/26, 14:13 - Snehal Chavan: HLD
+01/03/26, 14:38 - Hrishant motinge: https://discord.gg/9VfNkUMY
+01/03/26, 15:29 - Tanmay Falke: WBS is also req
+02/03/26, 11:22 - Tanmay Falke: send your git hub username
+02/03/26, 11:22 - Rohan Wani: wani21
+02/03/26, 11:22 - Abhijeet Rane: abhijeet-rane
+02/03/26, 11:28 - Rohan Wani: https://eraktkosh.mohfw.gov.in/eraktkoshPortal/#/
+02/03/26, 11:28 - Rohan Wani: Reference
+02/03/26, 12:10 - Kasturi Mit Aoe: https://discord.gg/yVmxXEQW
+02/03/26, 16:24 - Tanmay Falke: luckyranger
+sriDevTools
+02/03/26, 16:34 - Abhijeet Rane: srs and brd on the repo (folder Project Documents)
+03/03/26, 10:36 - Hrishant motinge: review kra ekda mg push krun deto
+03/03/26, 11:58 - Snehal Chavan: updated er diag pn add krun de
+03/03/26, 12:03 - Snehal Chavan: ekda db schema check kra
+03/03/26, 14:38 - Hrishant motinge: Okayy
+03/03/26, 15:07 - Hari Sharma: hya madhye aahe purna DB schema tyamadhe sagle fields with example aahe veglya veglya sheets madhye
+03/03/26, 23:00 - Snehal Chavan: https://docs.google.com/spreadsheets/d/1fFUGqHxoCfBUTp8e13IoTC3MMMy3FnUbBuopNHVsuXk/edit?gid=0#gid=0
+03/03/26, 23:01 - Snehal Chavan: API Endpoints
+04/03/26, 12:25 - Tanmay Falke: Sab apne apne usernames bhejo jaldi
+04/03/26, 12:25 - Tanmay Falke: Discord ke
+04/03/26, 12:26 - Abhijeet Rane: abhijeetrane
+04/03/26, 12:27 - Snehal Chavan: snehal_96
+04/03/26, 12:30 - Kasturi Mit Aoe: kasturi30_32338
+04/03/26, 12:30 - Hari Sharma: harry_sharma
+04/03/26, 12:30 - Hrishant motinge: hrushantmotinge5161
+04/03/26, 12:32 - Tanmay Falke: ✅
+04/03/26, 12:36 - Rohan Wani: rohanwani21
+05/03/26, 11:26 - Tanmay Falke: Meeting kadhi karaychi ?
+05/03/26, 11:31 - Hrishant motinge: 2 ??
+05/03/26, 11:32 - Abhijeet Rane: 3 pariyanta maza lab aahe
+05/03/26, 11:32 - Tanmay Falke: 4 paryant maza lab aahe
+05/03/26, 11:33 - Hrishant motinge: Bhai tevach review ahe
+05/03/26, 11:33 - Abhijeet Rane: Mi join karu sakto pan bolu nahi shaknar
+05/03/26, 11:33 - Hari Sharma: Asa pn 5 ch minutes honar aahe
+05/03/26, 11:37 - Tanmay Falke: But tya peksha 4:30 lach deu na m
+05/03/26, 11:42 - Abhijeet Rane: Ha... 4:30 la cha deu... Pan aadhi ke aapan meeting karun gheu..
+05/03/26, 11:43 - Hrishant motinge: Chalal na
+05/03/26, 11:43 - Hrishant motinge: Join kra fkt
+05/03/26, 12:23 - Tanmay Falke: Hotay ka adjust saglyanna ? 1:30-2:00 vajta ?
+05/03/26, 12:26 - Hrishant motinge: Okay chalal
+05/03/26, 12:28 - Abhijeet Rane: Ok chalel
+05/03/26, 13:31 - Abhijeet Rane: https://meet.google.com/vxv-hfis-rwc
+05/03/26, 14:02 - Tanmay Falke: Bhai sir ab ready hai
+05/03/26, 14:02 - Hrishant motinge: Bhai 4.30 ko hi dete hai abhi
+05/03/26, 14:03 - Kasturi Mit Aoe: Areyy apne apne laptop se join karo
+05/03/26, 14:03 - Kasturi Mit Aoe: Abhi
+05/03/26, 14:03 - Hari Sharma: Charter document baaki hai
+05/03/26, 14:04 - Tanmay Falke: https://discord.gg/AgSNqn2tJ
+05/03/26, 14:04 - Tanmay Falke: Sir ne khud se call Kiya tha abhi
+05/03/26, 14:05 - Hari Sharma: .. fir kya karenge charter document nahi hai
+05/03/26, 14:12 - Kasturi Mit Aoe: Karna hai join!?
+05/03/26, 14:13 - Abhijeet Rane: ha
+05/03/26, 14:14 - Rohan Wani: Super 30 server me DevBytes channel pe
+05/03/26, 14:14 - Rohan Wani: https://discord.gg/SccqM56Cu
+05/03/26, 14:16 - Kasturi Mit Aoe: marks dene wale hai kya
+05/03/26, 14:16 - Tanmay Falke: @⁨Hari Sharma⁩ tune jo kiya hai wo bhi bol de
+05/03/26, 14:16 - Rohan Wani: No idea
+05/03/26, 14:16 - Hari Sharma: haa
+05/03/26, 14:16 - Abhijeet Rane: ha
+05/03/26, 14:36 - Rohan Wani: @⁨Tanmay Falke⁩ we need to take a meeting
+05/03/26, 14:37 - Hari Sharma: Yess much needed
+05/03/26, 14:37 - Rohan Wani: RACI I told you they will ask
+05/03/26, 14:37 - Hari Sharma: No problem we have 2 hours
+05/03/26, 14:38 - Tanmay Falke: Abhi kab lenge
+05/03/26, 14:38 - Rohan Wani: Abhi lo
+05/03/26, 14:38 - Hari Sharma: lets take a meeting google meet or something
+05/03/26, 14:38 - Abhijeet Rane: google meet lete
+05/03/26, 14:39 - Snehal Chavan: Communication ke liye Discord ka channel bhi use kro
+05/03/26, 14:39 - Snehal Chavan: We don't have any chats there <This message was edited>
+05/03/26, 14:39 - Snehal Chavan: Sir woh bhi dekhte h sometimes
+05/03/26, 14:40 - Hrishant motinge: https://discord.gg/2KmPXsdn
+05/03/26, 14:40 - Hrishant motinge: join
+05/03/26, 14:47 - Abhijeet Rane: https://1drv.ms/w/c/579bfe385088201b/IQB3DYTf1MJ7S40kYMTo402rAeov3CNDGI3_quVsa3y_Fbs?e=BdvEDm
+05/03/26, 14:47 - Abhijeet Rane: charter document
+05/03/26, 14:53 - Snehal Chavan: Google meet le kya
+05/03/26, 14:53 - Hari Sharma: haa link share kar
+05/03/26, 14:54 - Snehal Chavan: meet.google.com/ejp-hvhw-qfa
+05/03/26, 15:41 - Hrishant motinge: UI UX - Kasturi, Rohan
+
+Frontend dev - UI Dev : Abhijeet, Hari
+			   API Integration : Snehal
+			   
+Backend dev - API Dev : Hari, Rohan, Abhijeet
+			  API Testing : Hrushant
+			  
+DB design - Hari, Tanmay
+
+Project Mgmt - Tanmay, Kasturi
+
+Docs - Document : Hrushant, Snehal
+	   Reviewer : Kasturi, Tanmay
+	   
+Testing - 
+
+Deployment - Snehal, Hrushant, Abhijeet
+05/03/26, 16:33 - Abhijeet Rane: Dear teams please connect your respective voice channels, i will be randomely choosing
+05/03/26, 16:34 - Hari Sharma: https://www.canva.com/design/DAHDEW5ikOY/yZQ4UzvjHanscHLh3VlgZA/edit?ui=eyJBIjp7fX0&continue_in_browser=true
+05/03/26, 16:35 - Hari Sharma: RACI Chart check kara ajun fakta responsible ch add kela aahe sir na vicharun bakicha add karaych aahe
+05/03/26, 16:36 - Rohan Wani: https://www.canva.com/design/DAHDEW5ikOY/yZQ4UzvjHanscHLh3VlgZA/edit?utm_content=DAHDEW5ikOY&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+05/03/26, 16:54 - Hrishant motinge: Ha content pathv mala
+05/03/26, 16:55 - Snehal Chavan: stakeholders me apne bhi name aayenge na
+05/03/26, 16:55 - Hrishant motinge: Nai te BRD cha stakeholder ahe
+05/03/26, 16:55 - Hrishant motinge: Jast technical nai honr ka
+05/03/26, 16:55 - Hrishant motinge: Apla names takle tr
+05/03/26, 17:00 - Snehal Chavan: what about this?
+05/03/26, 17:01 - Hrishant motinge: Done
+05/03/26, 17:09 - Hrishant motinge: ekda bgha
+05/03/26, 17:23 - Tanmay Falke: Meeting join kra discord vr
+05/03/26, 17:24 - Abhijeet Rane: konti...BBMS or review chi?
+05/03/26, 17:25 - Tanmay Falke: Nahi
+05/03/26, 17:25 - Tanmay Falke: Apla channel aahe na devbytes
+05/03/26, 17:28 - Snehal Chavan: https://discord.gg/V4TdMUqV
+05/03/26, 17:29 - Abhijeet Rane: latest docs github var push karshal
+05/03/26, 17:30 - Hrishant motinge: ho krtoy
+05/03/26, 17:38 - Snehal Chavan: ekda review kra
+05/03/26, 17:38 - Rohan Wani: Sir is not going to join now
+05/03/26, 17:38 - Snehal Chavan: Why
+05/03/26, 17:39 - Hari Sharma: He shared a voice message on discord he is travelling
+05/03/26, 17:39 - Rohan Wani: Sir sent a voice note in discord
+05/03/26, 17:39 - Snehal Chavan: Ok
+05/03/26, 17:41 - Tanmay Falke: hosted locally hata de
+05/03/26, 17:42 - Hari Sharma: Haa
+05/03/26, 17:48 - Kasturi Mit Aoe: out scope mein kuch change karu kya
+05/03/26, 17:48 - Kasturi Mit Aoe: BRD should be short hamara thoda bada hua hai
+05/03/26, 17:51 - Snehal Chavan: Current problems and key business problems ko merge kr sakte h
+05/03/26, 17:53 - Kasturi Mit Aoe: Hawo karna hi cahiiye
+05/03/26, 17:53 - Kasturi Mit Aoe: Kyuki dono same hi hai almost
+05/03/26, 17:54 - Kasturi Mit Aoe: Assumptions rehde du na
+05/03/26, 18:05 - Snehal Chavan: Haa
+05/03/26, 21:57 - Tanmay Falke: Udya 1 pm sagle free aahat ?
+05/03/26, 21:57 - Hrishant motinge: 3 pm ???
+05/03/26, 21:57 - Tanmay Falke: Lab aahe WDAD chi
+05/03/26, 21:57 - Hrishant motinge: udya 5 prnt clg ahe
+3 cha skip kru shakto
+05/03/26, 21:57 - Kasturi Mit Aoe: Kal mera 8 se 5 hai
+05/03/26, 21:59 - Tanmay Falke: 3 vajta cha time sangu ka mag ?
+05/03/26, 21:59 - Hrishant motinge: Yesss
+05/03/26, 21:59 - Tanmay Falke: Baki sagle
+05/03/26, 21:59 - Snehal Chavan: 3.15 sang
+05/03/26, 22:00 - Tanmay Falke: Okey
+05/03/26, 22:00 - Hrishant motinge: Bhai 3.05 nntr 10 min ghari yeyla lagto
+05/03/26, 22:01 - Abhijeet Rane: Chalel
+06/03/26, 10:50 - Tanmay Falke: 2:30 time slot diya hai
+06/03/26, 10:50 - Tanmay Falke: Chalega ?
+06/03/26, 10:52 - Hari Sharma: repo update karo usme new Docx dalo usme sab purane docx hai
+06/03/26, 10:52 - Hari Sharma: chalega
+06/03/26, 14:30 - Abhijeet Rane: kiti vajta aahe mag aaplya review?
+06/03/26, 14:41 - Snehal Chavan: Sir is waiting for the review
+06/03/26, 14:42 - Rohan Wani: https://discord.gg/SccqM56Cu
+06/03/26, 14:56 - Hrishant motinge: koni laptop ni joined ahe ka
+06/03/26, 14:56 - Rohan Wani: Nope <This message was edited>
+06/03/26, 14:56 - Abhijeet Rane: ho bol
+06/03/26, 14:56 - Hrishant motinge: sir la raci chart baddl doubt v4ychy apla doc mde link nhi takliy
+06/03/26, 14:57 - Hrishant motinge: tr share krshil k jr ka sir raci dakva mhtkle te
+06/03/26, 14:57 - Rohan Wani: Screen share kar Abhijeet
+06/03/26, 14:57 - Abhijeet Rane: ok
+06/03/26, 14:57 - Abhijeet Rane: raci chi link
+06/03/26, 14:59 - Abhijeet Rane: Scren share keli
+06/03/26, 15:01 - Hrishant motinge: sir satisfied ahet
+06/03/26, 15:01 - Hrishant motinge: gg
+06/03/26, 15:02 - Hrishant motinge: kai changes sangitle hote ka prt me late join zalto
+06/03/26, 15:02 - Tanmay Falke: Extremely sorry yar . Mi ajari aahe . Goli ghetli ani zoplo hoto . Call alela nahi zamajla
+06/03/26, 15:02 - Hrishant motinge: okayy dw
+06/03/26, 15:02 - Tanmay Falke: Kay bolle sir
+06/03/26, 15:03 - Snehal Chavan: You have passed with flying colors
+06/03/26, 15:03 - Tanmay Falke: Mhanje ?
+06/03/26, 15:03 - Rohan Wani: Exceptional work
+06/03/26, 15:04 - Abhijeet Rane: Te websocket remove karycha aahe
+06/03/26, 15:04 - Rohan Wani: +1
+06/03/26, 15:04 - Hrishant motinge: kela hota re te
+06/03/26, 15:04 - Snehal Chavan: Ha te diag ch kelela
+06/03/26, 15:04 - Hrishant motinge: updateed doc made nahiye te
+06/03/26, 15.04 - Hrishant motinge: apn chukicha push kela vatay
+06/03/26, 15:04 - Snehal Chavan: Text ch baghitla nahi
+06/03/26, 15:04 - Abhijeet Rane: Presentation layer madhe aahe
+06/03/26, 15:04 - Snehal Chavan: Aahe pn para madhe aahw
+06/03/26, 15:05 - Hrishant motinge: achaa
+07/03/26, 19:18 - Snehal Chavan: Send your half weekly updates on 
+support@coredecimal.com
+&
+sridevtools4682@gmail.com
+07/03/26, 19:18 - Snehal Chavan: Updates kay dyayche
+07/03/26, 19:18 - Hari Sharma: Donor module cha ek aahe update ajun nahi aahe kahi
+07/03/26, 19:22 - Hrishant motinge: Nako te implementation nahi ahe 1st week made apla
+07/03/26, 19:22 - Hrishant motinge: Sir boltil prt
+07/03/26, 19:23 - Hari Sharma: Hoo mg Kay dakhvaych
+07/03/26, 19:24 - Hrishant motinge: Documents completed
+Raci chart completed
+Updated gantt chart
+All issues created ani te allocation kon ky ky krnr ahw kiva kela ahe
+07/03/26, 19:28 - Snehal Chavan: Infrastructure and Auth - 20-30% 
+Planning and Architecture - 100%
+He pn add kru shakto
+07/03/26, 19:28 - Snehal Chavan: Milestones pn create krave lagtil
+14/03/26, 20:38 - Rohan Wani: Ek short meeting leke upcoming tasks discuss kar lete hai for next 3 days. <This message was edited>
+14/03/26, 21:00 - Tanmay Falke: 10:30 ko krte
+14/03/26, 22:29 - Tanmay Falke: To join the meeting on Google Meet, click this link: 
+https://meet.google.com/kti-eqpg-mkc 
+ 
+Or open Meet and enter this code: kti-eqpg-mkc
+14/03/26, 22:39 - Rohan Wani: I am in meeting lobby
+14/03/26, 22:45 - Rohan Wani: wanirohan21@gmail.com
+16/03/26, 19:41 - Rohan Wani: https://zingy-lily-9603f2.netlify.app/
+16/03/26, 19:42 - Rohan Wani: Which one To continue with ?
+16/03/26, 19:43 - Kasturi Mit Aoe: Ha thus us better
+16/03/26, 19:43 - Kasturi Mit Aoe: Ye wala meine kisi aur se inspiration liya tha
+16/03/26, 19:44 - Kasturi Mit Aoe: Par ye jya appropriate hai
+16/03/26, 19:44 - Hari Sharma: Ye wala thoda unprofessional hai
+16/03/26, 19:44 - Hari Sharma: This is better
+17/03/26, 00:31 - Abhijeet Rane: I have implemented the CI. pull latest code.
+18/03/26, 15:30 - Tanmay Falke: **Biweekly Progress Report – 2**
+**Project:** Blood Bank Management System
+
+During this reporting period, the team progressed from the planning phase to the implementation phase of the project. The backend development for user authentication has been completed, including the implementation of login and signup functionality with proper validation and authentication logic.
+
+On the frontend side, the login page, signup page, and home page have been designed and developed. The frontend has been successfully integrated with the backend APIs, allowing users to register and log in through the system interface.
+
+The GitHub repository is being actively used for version control, and tasks are being updated regularly to track completed and pending work. The team is currently working in parallel on backend module development and frontend interface improvements.
+
+The project is progressing according to the planned schedule, and the next phase will focus on core module implementation including donor management, blood inventory management, and hospital request handling.
+18/03/26, 15:30 - Tanmay Falke: Check and edit if anything is missed
+18/03/26, 15:35 - Abhijeet Rane: Biweekly Progress Report – 2
+Project: Blood Bank Management System
+
+During this reporting period, the team progressed from the planning phase to the implementation phase of the project. The backend development for user authentication has been completed, including the implementation of login and signup functionality with proper validation and authentication logic.
+
+On the frontend side, the login page, signup page, and home page have been designed and developed. The frontend has been successfully integrated with the backend APIs, allowing users to register and log in through the system interface.
+
+The GitHub repository is being actively used for version control, and tasks are being updated regularly to track completed and pending work. Additionally, the team has implemented Continuous Integration (CI) using GitHub-based automation workflows. This CI pipeline automatically builds the application and performs validation checks whenever new code is pushed to the repository, helping ensure early detection of issues and maintaining consistent code quality during development.
+
+The team is currently working in parallel on backend module development and frontend interface improvements. The project is progressing according to the planned schedule, and the next phase will focus on core module implementation including donor management, blood inventory management, and hospital request handling.
+18/03/26, 19:31 - Rohan Wani: Project name and logo we haven't decided to showcase on website
+18/03/26, 19:38 - Tanmay Falke: Project name Kay thevaych ...?
+18/03/26, 19:41 - Kasturi Mit Aoe: Haa this is better
+18/03/26, 19:41 - Kasturi Mit Aoe: Ab bass naam kya rakhe
+18/03/26, 19:42 - Rohan Wani: Are pehle naam decide karo fir logo banega
+18/03/26, 19:43 - Hari Sharma: Pulse Bank
+18/03/26, 19:44 - Tanmay Falke: Naam finalise hone ke baad logo banata ✅
+18/03/26, 19:44 - Rohan Wani: @⁨Tanmay Falke⁩ Take atleast 10 mins meeting daily
+18/03/26, 19:44 - Rohan Wani: For updates
+18/03/26, 19:44 - Tanmay Falke: Ok
+18/03/26, 19:45 - Tanmay Falke: Today 10:30
+18/03/26, 19:45 - Rohan Wani: Sir ko project se jyada matlab nahi hai but How we are doing project management that is Sir is looking for
+18/03/26, 22:29 - Kasturi Mit Aoe: https://meet.google.com/vtc-wsew-iqf
+18/03/26, 22:31 - Tanmay Falke: Join kro jldi
+18/03/26, 22:33 - Rohan Wani: Ha
+18/03/26, 22:36 - Kasturi Mit Aoe: Hari jaldi aa
+18/03/26, 23:11 - Tanmay Falke: Kon kon konta module krnar aahe te text kara ekda : 
+
+Hari : Authentication , forgot password 
+Tanmay : Hospital requests , payment 
+Abhijeet : 
+Rohan :
+18/03/26, 23:41 - Abhijeet Rane: Kon kon konta module krnar aahe te text kara ekda : 
+
+Hari : Authentication , forgot password 
+Tanmay : Hospital requests , payment 
+Abhijeet : bloodbank
+Rohan :
+18/03/26, 23:44 - Hari Sharma: https://docs.google.com/spreadsheets/d/1fFUGqHxoCfBUTp8e13IoTC3MMMy3FnUbBuopNHVsuXk/edit?gid=354177053#gid=354177053
+18/03/26, 23:44 - Hari Sharma: API endpoint aahe veglya veglya sheets madhye aahe
+18/03/26, 23:45 - Hari Sharma: Ani @⁨Abhijeet Rane⁩ @⁨Tanmay Falke⁩  mail Id pathva insomnia vr add karto mi API test karaysathi
+18/03/26, 23:47 - Abhijeet Rane: abhijeetrane204@gmail.com
+18/03/26, 23:49 - Tanmay Falke: tanmayfalke7@gmail.com
+19/03/26, 09:18 - Hari Sharma: Note: code push kartana database cha password root theva CI madhye maven build la error yetoi <This message was edited>
+19/03/26, 19:15 - Rohan Wani: UML diagrams saare bache na apne ?
+19/03/26, 21:09 - Tanmay Falke: Ha
+19/03/26, 21:09 - Rohan Wani: Kar diye Maine
+19/03/26, 21:09 - Rohan Wani: Dalta hu git pe
+19/03/26, 21:09 - Tanmay Falke: Kitne ? 12 ?
+19/03/26, 21:09 - Rohan Wani: 8 kiye
+19/03/26, 21:10 - Tanmay Falke: Ok k
+19/03/26, 21:10 - Tanmay Falke: Bache hue mai kardunga
+19/03/26, 21:10 - Rohan Wani: Ok
+20/03/26, 00:19 - Rohan Wani: https://github.com/tanmayfalke7/Blood-Bank-Management-System
+20/03/26, 00:19 - Rohan Wani pinned a message
+20/03/26, 12:59 - Hari Sharma: looks great👍
+20/03/26, 14:15 - Tanmay Falke: @⁨Rohan Wani⁩ diagrams push krde
+20/03/26, 14:15 - Rohan Wani: Ha
+20/03/26, 14:39 - Rohan Wani: Dn
+20/03/26, 16:36 - Rohan Wani: Should I push Admin Backend only ? or both Backend with  Frontend ?
+20/03/26, 16:39 - Tanmay Falke: agar dono ho gaye hai to krde
+20/03/26, 16:47 - Rohan Wani: Pushed into a new branch admin-module (Admin-Backend only)
+20/03/26, 19:35 - Kasturi Mit Aoe: ha frontend mein abhi karti hu push
+20/03/26, 20:17 - Tanmay Falke: Meeting 9:00 pm tonight
+20/03/26, 20:17 - Tanmay Falke: Is everyone available ?
+20/03/26, 20:53 - Tanmay Falke: To join the meeting on Google Meet, click this link: 
+https://meet.google.com/tmy-azqt-urx 
+ 
+Or open Meet and enter this code: tmy-azqt-urx
+20/03/26, 21:03 - Tanmay Falke: Join fast
+20/03/26, 21:16 - Abhijeet Rane: @⁨Rohan Wani⁩ raise PR for latest commit in admin-module
+20/03/26, 21:17 - Rohan Wani: Okay w8
+20/03/26, 22:29 - Rohan Wani: dn
+20/03/26, 22:37 - Rohan Wani: I forgot to replace the mysql password default to root
+20/03/26, 22:38 - Rohan Wani: sorry visarlo
+20/03/26, 22:38 - Abhijeet Rane: make other commit with password update
+20/03/26, 22:38 - Abhijeet Rane: that commit will be automatically added in same PR <This message was edited>
+20/03/26, 22:40 - Abhijeet Rane: aur vo data local system me stored hai
+20/03/26, 22:45 - Abhijeet Rane: @⁨Rohan Wani⁩ tu PR close ka kela?
+20/03/26, 22:46 - Rohan Wani: ho to old vala close kela
+20/03/26, 22:46 - Rohan Wani: aata parat kartoy
+20/03/26, 22:46 - Rohan Wani: kela aata
+21/03/26, 13:44 - Hari Sharma: merged,tested and pushed the tanmay's code with the donor module and payment module
+21/03/26, 13:45 - Kasturi Mit Aoe: Who is working with Hospital module
+21/03/26, 13:45 - Hari Sharma: Done ✅
+21/03/26, 13:46 - Hari Sharma: Tanmay ka module hospital wala h thi usko donors k saath merge karke push kiya hai
+21/03/26, 13:46 - Abhijeet Rane: Me... Almost 70-80 %is done... Will commit in 2-3 hrs
+22/03/26, 11:50 - Abhijeet Rane: blood-bank-module merged into master branch. <This message was edited>
+22/03/26, 11:52 - Abhijeet Rane: @⁨Hari Sharma⁩ while merging there were issues coming. So i have merged your latest commit code with my code using AI. Anyway, i have checked it. but then also you check it once again that your implementation is  not impacted. <This message was edited>
+22/03/26, 12:09 - Hari Sharma: Okk
+22/03/26, 22:49 - Tanmay Falke: Bhai kal tak frontend complete kardo if possible .
+Wo sir review lega maybe next week .
+22/03/26, 22:52 - Abhijeet Rane: Aata backend madhe kay kay baki aahe?
+22/03/26, 22:57 - Tanmay Falke: Ho gaya na sab
+22/03/26, 23:01 - Hari Sharma: Ek baar sabke API jo test kiye hai vo is excel sheet m dal do, or postman se export karke json send kardo group p kal test kar lete poora
+22/03/26, 23:11 - Abhijeet Rane: in this collection all endpoints are included till last commit by me.
+22/03/26, 23:12 - Rohan Wani: Nicely done
+23/03/26, 00:18 - Hari Sharma: frontend backend integration zhala aahe ka ki baaki aahe??
+23/03/26, 00:18 - Hari Sharma: test karayla
+23/03/26, 01:44 - Kasturi Mit Aoe: admin module k frontend meiene sample data se kiya admindata.js mein hai
+23/03/26, 01:44 - Kasturi Mit Aoe: api integration bhi kiya par wo test nai kiya meine
+23/03/26, 01:46 - Kasturi Mit Aoe: and admin login register toh front page pe tha 
+so admin k direct dashboard open hoga
+23/03/26, 01:46 - Kasturi Mit Aoe: usko merge karna baki hai master mein
+23/03/26, 09:31 - Abhijeet Rane: use below command for automated API testing and calculating avg. response time (performance)
+
+newman run BBMS_Postman_Collection.json
+23/03/26, 09:31 - Abhijeet Rane: current avg response time. 34ms
+23/03/26, 20:27 - Rohan Wani: Can I consider this as the final logo ?
+23/03/26, 20:28 - Tanmay Falke: Ek ye bhi tha
+23/03/26, 20:28 - Tanmay Falke: Inn teeno mese jo accha Lage wo lele
+23/03/26, 20:29 - Rohan Wani: iska png file bhejna with good quality
+23/03/26, 21:13 - Hari Sharma: Ispe click karne p jaa raha hai kya
+23/03/26, 21:14 - Hari Sharma: Password change p
+23/03/26, 21:15 - Rohan Wani: Nahi ja rha
+23/03/26, 21:15 - Hari Sharma: Postman p jake change ko raha hai means password change karte aa raha hai ya nahi?
+23/03/26, 21:16 - Rohan Wani: postman se nahi kiya test , postman se karke dekhta ekbaar
+23/03/26, 21:16 - Hari Sharma: Maine Kiya work kar raha tha
+23/03/26, 21:16 - Hari Sharma: Ek baar fir bhi check karle
+23/03/26, 21:16 - Rohan Wani: Thike me dekh leta kya problem hai
+23/03/26, 22:11 - Rohan Wani: wo pehle vala URL localhost 3000 pe leke jaa raha tha :")
+23/03/26, 22:12 - Rohan Wani: pushed on github
+23/03/26, 22:13 - Rohan Wani: @⁨Tanmay Falke⁩ next review kadhi ahe ?
+23/03/26, 22:16 - Tanmay Falke: Abhi tak kuch bola nahi hai
+23/03/26, 22:16 - Tanmay Falke: And we are safe as I didn't get any mail from sir regarding poor performance and we are not in those 6
+23/03/26, 22:17 - Tanmay Falke: Aaj raat tak frontend complete hona chahiye tha . Ho gaya hai na ?ya kuch baki hai <This message was edited>
+23/03/26, 22:21 - Rohan Wani: Baki hai thoda abhi
+23/03/26, 22:34 - Abhijeet Rane: feat: rebrand to RedCatalyst, implement dynamic homepage stats, integration.
+
+merged into master branch and feature/frontend-fixes-and-rebrand branch deleted
+26/03/26, 01:11 - Kasturi Mit Aoe: hospital wala module abhi master mein hai direct 
+i need its backend
+26/03/26, 01:11 - Hari Sharma: It's on main branch
+26/03/26, 01:12 - Kasturi Mit Aoe: ok
+26/03/26, 12:12 - Kasturi Mit Aoe: Mail mein dalne ke liye 
+Iss week k kkya kya updates daalu
+26/03/26, 12:33 - Rohan Wani: @⁨Tanmay Falke⁩ Meeting when ?
+26/03/26, 12:42 - Tanmay Falke: 2 baje lete
+26/03/26, 13:09 - Kasturi Mit Aoe: Respected sir,
+
+This mail is regarding our biweekly progress update for our project – Blood Bank Management System.
+
+During this reporting period, the team has made proper progress in the implementation phase. The backend development has been fully developed, including secure login and signup functionality supported by validation and authentication mechanisms.
+
+On the frontend side, key interfaces—including the login page, signup page, home page, and major modules Admin, Hospital, Donor, and Blood Inventory have been developed and integrated with the backend through APIs.
+
+We are actively using GitHub for version control and task management, with regular updates to track completed and pending tasks. The team has been working in parallel, maintaining steady progress and timely delivery. Regular meetings are being conducted to ensure proper coordination and track overall progress.
+
+In the next phase, we will focus on upgrading features and enhancing the overall flow of the project
+
+Sincerely,
+Team- DevBytes <This message was edited>
+26/03/26, 13:10 - Kasturi Mit Aoe: 1 20 ko mail daal dugi 
+ki changes hai toh lemme know
+26/03/26, 13:11 - Rohan Wani: In the next phase Deployment mat likho abhi
+26/03/26, 13:12 - Rohan Wani: We will Upgrade the features and Enhance overall Flow of project.  project still needs improvement we will be doing this in next phase <This message was edited>
+26/03/26, 13:13 - Kasturi Mit Aoe: ok
+26/03/26, 13:13 - Kasturi Mit Aoe: deployment k naam lu hi nai kay
+26/03/26, 13:14 - Hari Sharma: Nhii
+26/03/26, 13:14 - Hari Sharma: Abhi nahi
+26/03/26, 13:14 - Kasturi Mit Aoe: In the next phase we will focus on upgrading features and enhancing the overall flow of the project..
+26/03/26, 13:14 - Kasturi Mit Aoe: ye dalti hu and send kru??
+26/03/26, 13:56 - Tanmay Falke: To join the meeting on Google Meet, click this link: 
+https://meet.google.com/tmy-azqt-urx 
+ 
+Or open Meet and enter this code: tmy-azqt-urx
+26/03/26, 13:59 - Tanmay Falke: Join fast
+26/03/26, 14:13 - Snehal Chavan: Waiting in lobby
+26/03/26, 15:11 - Abhijeet Rane: feature/role-based-dashboards merged into Master branch
+01/04/26, 10:35 - Tanmay Falke: Give updates of last week work in short
+02/04/26, 14:19 - Abhijeet Rane: aaplya project madhe aata kay kay baki aahe?
+02/04/26, 14:22 - Tanmay Falke: frontend backend integration ani deployment
+02/04/26, 15:09 - Abhijeet Rane: @⁨Tanmay Falke⁩ aapan milestones banavlecha nahi aahe <This message was edited>
+02/04/26, 15:17 - Tanmay Falke: Banavle
+02/04/26, 16:48 - Tanmay Falke: Issues madhe milestone ch section aahe titha aahe
+02/04/26, 17:31 - Abhijeet Rane: Dear Students , 
+
+I will be reviewing your project work from today 
+plshare all your super 30 group projects with annuradhapawar
+
+email : er.anuradhapawar@gmail.com
+02/04/26, 17:31 - Abhijeet Rane: @⁨Tanmay Falke⁩ give git accesa to maam <This message was edited>
+02/04/26, 17:50 - Tanmay Falke: Add Kiya hai mam ko
+02/04/26, 17:50 - Tanmay Falke: Mam ne accept nahi Kiya ab tk
+03/04/26, 20:36 - Tanmay Falke: Bhai wo cloud ke course la kuch jugaad mila kya ?
+03/04/26, 20:36 - Tanmay Falke: Koi extension /repo
+03/04/26, 20:37 - Abhijeet Rane: jugaad to nahi hai...
+
+KC manually karna padega.
+aur labs, start lab karke resource allocate hone ke bad direct submit button pe click kar dena
+03/04/26, 20:39 - Tanmay Falke: Kk 👍🏻
+03/04/26, 21:40 - Kasturi Mit Aoe: Progress vegera kuch save nai hota labs mein
+06/04/26, 11:38 - Tanmay Falke: Cloud cha course zala ka saglyancha ? @⁨all⁩
+08/04/26, 19:41 - Tanmay Falke: Deployment status kya hai ? @⁨Snehal Chavan⁩ tere saath aur kon tha
+08/04/26, 19:41 - Tanmay Falke: aaj usko mail krna hai
+08/04/26, 19:42 - Snehal Chavan: not yet started
+Abhijeet & Hrushant
+08/04/26, 19:43 - Tanmay Falke: Ok
+08/04/26, 19:57 - Abhijeet Rane: Frontend aur backend integration complete huva hai kya?
+08/04/26, 20:03 - Hari Sharma: Nhi problem aahe kahi tri tyat aaj mi test karat hoto error yet hota frontend madhye
+08/04/26, 22:17 - Kasturi Mit Aoe: Konse module mein aye hai
+08/04/26, 22:21 - Hari Sharma: Jab account create kar rahe hai tb h aa raha hai
+08/04/26, 22:22 - Kasturi Mit Aoe: Achaa
+08/04/26, 22:22 - Kasturi Mit Aoe: Rohan did you integrate login register wale api
+08/04/26, 22:23 - Kasturi Mit Aoe: Wo baki hai shayd
+08/04/26, 22:23 - Kasturi Mit Aoe: Modules k ho gaya hai
+09/04/26, 16:56 - Abhijeet Rane: Super 30 3.0  Review meeting 
+Thursday, April 9 · 5PM
+Google Meet joining info
+Video call link: https://meet.google.com/fpp-vrdj-csw
+Or dial: ‪(US) +1 414-909-7688‬ PIN: ‪283 592 331‬#
+09/04/26, 16:57 - Tanmay Falke: Ye kya surprise hai
+09/04/26, 16:57 - Tanmay Falke: 15 ki deadline thi na ?
+09/04/26, 16:57 - Abhijeet Rane: final review nahi hai
+09/04/26, 16:58 - Abhijeet Rane: multitasking kar fir
+13/04/26, 12:28 - Abhijeet Rane: What is the status of Integration? <This message was edited>
+13/04/26, 12:29 - Abhijeet Rane: 15 april is deadline
+13/04/26, 13:09 - Snehal Chavan: Hospital module isn't present in main frontend 
+
+So that's left
+Rest is done <This message was edited>
+13/04/26, 13:12 - Rohan Wani: @⁨Tanmay Falke⁩ you should take the meeting 🙂
+13/04/26, 13:17 - Tanmay Falke: Aaj 7 pm
+13/04/26, 19:33 - Snehal Chavan: @⁨Abhijeet Rane⁩ git la code push kela .... ekda check krshil <This message was edited>
+13/04/26, 19:35 - Rohan Wani: Link share krdo
+13/04/26, 19:38 - Tanmay Falke: Ho gayi bhai
+13/04/26, 19:38 - Abhijeet Rane: Ho gai meeting
+13/04/26, 19:50 - Rohan Wani: Mujhe kya karna baki hai ?
+13/04/26, 19:53 - Tanmay Falke: kuch nahi
+13/04/26, 19:53 - Tanmay Falke: Ab testing keliye varad kolhe ko bolna hai
+13/04/26, 19:53 - Tanmay Falke: And then deploy kardenge
+13/04/26, 19:53 - Tanmay Falke: Ek instance pe
+13/04/26, 19:54 - Rohan Wani: okk
+13/04/26, 20:01 - Abhijeet Rane: @⁨Snehal Chavan⁩ 
+send below comments to AI and ask him to correct the implementation.
+and also before making the commit run `pnpm run lint` . frontend CI failed due to that.
+13/04/26, 20:01 - Abhijeet Rane: Backend/src/main/java/org/backend/bbms/controllers/RequestController.java
+Comment on lines 184 to 186
+    @PostMapping("/bloodbank/approve/{id}")
+    @PreAuthorize("hasRole('BLOOD_BANK')")
+    @PreAuthorize("hasAnyAuthority('BLOOD_BANK','RECEPTIONIST')")
+    public ResponseEntity<?> approveRequest(@PathVariable Long id) {
+Copilot AI
+4 minutes ago
+hasAnyAuthority('BLOOD_BANK','RECEPTIONIST') won't match the authorities produced by the JWT filter (which are prefixed with ROLE_). This will deny access for valid BLOOD_BANK/RECEPTIONIST users. Use hasAnyRole('BLOOD_BANK','RECEPTIONIST') (preferred) or hasAnyAuthority('ROLE_BLOOD_BANK','ROLE_RECEPTIONIST'). Also note /api/bloodbank/** is currently restricted to ADMIN/BLOOD_BANK in SecurityConfig, so RECEPTIONIST will still be blocked at the filter layer unless that is updated.
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+Backend/src/main/java/org/backend/bbms/controllers/RequestController.java
+Comment on lines 198 to 200
+    @PostMapping("/bloodbank/reject/{id}")
+    @PreAuthorize("hasRole('BLOOD_BANK')")
+    @PreAuthorize("hasAnyAuthority('BLOOD_BANK','RECEPTIONIST')")
+    public ResponseEntity<?> rejectRequest(
+Copilot AI
+4 minutes ago
+Same issue as above: hasAnyAuthority('BLOOD_BANK','RECEPTIONIST') won't match ROLE_* authorities set by JwtFilter, so this endpoint will be effectively inaccessible to BLOOD_BANK/RECEPTIONIST. Switch to hasAnyRole(...) or include the ROLE_ prefix.
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+Backend/src/main/java/org/backend/bbms/controllers/RequestController.java
+Comment on lines 219 to 221
+    @GetMapping("/request/{id}")
+    @PreAuthorize("hasAnyRole('HOSPITAL', 'BLOOD_BANK', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('HOSPITAL', 'BLOOD_BANK', 'ADMIN', 'RECEPTIONIST')")
+    public ResponseEntity<?> getRequestById(@PathVariable Long id) {
+Copilot AI
+4 minutes ago
+hasAnyAuthority('HOSPITAL', 'BLOOD_BANK', 'ADMIN', 'RECEPTIONIST') won't match ROLE_* authorities set by JwtFilter, causing authorization failures. Use hasAnyRole('HOSPITAL','BLOOD_BANK','ADMIN','RECEPTIONIST') or prefix the authorities with ROLE_.
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+Backend/src/main/java/org/backend/bbms/controllers/RequestController.java
+Comment on lines 233 to 235
+    @GetMapping("/payment/request/{requestId}")
+    @PreAuthorize("hasAnyRole('HOSPITAL', 'BLOOD_BANK', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('HOSPITAL', 'BLOOD_BANK', 'ADMIN', 'RECEPTIONIST')")
+    public ResponseEntity<?> getPaymentByRequestId(@PathVariable Long requestId) {
+Copilot AI
+4 minutes ago
+hasAnyAuthority('HOSPITAL', 'BLOOD_BANK', 'ADMIN', 'RECEPTIONIST') won't match ROLE_* authorities set by the JWT filter. Use hasAnyRole(...) or include ROLE_ prefixes so authenticated users can actually call this endpoint.
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+Backend/src/main/java/org/backend/bbms/services/admin/AdminService.java
+Comment on lines +172 to 185
+        BloodInventory inventory = bloodInventoryRepository
+            .findByBloodGroup(dto.getBloodGroup())
+            .orElse(null);
+
+        if (inventory == null) {
+            inventory = new BloodInventory();
+            inventory.setBloodGroup(dto.getBloodGroup());
+            inventory.setQuantityUnits(dto.getQuantityUnits());
+            inventory.setExpiryDate(dto.getExpiryDate());
+        } else {
+            inventory.setQuantityUnits(
+                inventory.getQuantityUnits() + dto.getQuantityUnits()
+            );
+        }
+Copilot AI
+4 minutes ago
+quantityUnits is now an Integer, but this method unboxes it via setQuantityUnits(dto.getQuantityUnits()) and inventory.getQuantityUnits() + dto.getQuantityUnits(). If the client omits quantityUnits, this will throw a NullPointerException at runtime (and may persist null into a non-nullable/primitive field). Consider enforcing @NotNull on InventoryDTO.quantityUnits and/or null-coalescing/validating here before unboxing. Also, when merging into an existing blood group, expiryDate is ignored—if expiry is meant to track the latest/earliest batch, this should be explicitly handled.
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+Backend/src/main/java/org/backend/bbms/DTO/admin/InventoryDTO.java
+@@ -22,7 +22,7 @@ public class InventoryDTO {
+    private String bloodGroup;
+
+Copilot AI
+4 minutes ago
+With quantityUnits changed to Integer, @Min alone allows null values to pass validation. If quantityUnits is required (and is unboxed into a primitive in BloodInventory), add @NotNull (or a sensible default) to prevent NullPointerExceptions downstream.
+
+Suggested change
+    @NotNull(message = "Quantity is required")
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+Backend/src/main/java/org/backend/bbms/Config/Blood_Bank_Management_System.code-workspace
+Comment on lines +1 to +8
+{
+	"folders": [
+		{
+			"path": "../../../../../../../../.."
+		}
+	],
+	"settings": {}
+} No newline at end of file
+Copilot AI
+4 minutes ago
+This VS Code workspace file is checked in under src/main/java and uses a very broad relative path (../../../../...) that resolves outside the module. Editor/workspace artifacts should live at the repo root (or be excluded) and should not reference paths outside the project. Consider removing this file from source control (or relocating it) and/or updating the workspace folder path to the project root.
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/utils/apiClient.js
+Comment on lines +10 to +14
+
+// Create axios instance
+const apiClient = axios.create({
+  baseURL: API_URL,
+  timeout: import.meta.env.VITE_API_TIMEOUT || 30000,
+Copilot AI
+4 minutes ago
+timeout from import.meta.env is always a string in Vite. Passing a string may lead to axios ignoring the timeout or behaving unexpectedly. Coerce it to a number (e.g., Number(...) / parseInt(...)) before supplying it to axios.
+
+Suggested change
+// Create axios instance
+const apiClient = axios.create({
+  baseURL: API_URL,
+  timeout: import.meta.env.VITE_API_TIMEOUT || 30000,
+const API_TIMEOUT = Number(import.meta.env.VITE_API_TIMEOUT || 30000);
+// Create axios instance
+const apiClient = axios.create({
+  baseURL: API_URL,
+  timeout: API_TIMEOUT,
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/pages/LoginPage.jsx
+Comment on lines +35 to +38
+        console.log("ROLE:", role);
+
+        const dashboardPath = getDashboardPath(role);
+        console.log("PATH:", dashboardPath);
+Copilot AI
+4 minutes ago
+Remove these console.log statements before merging—they leak auth/role information into the console and add noise in production. If logging is needed, gate it behind an environment flag.
+
+Suggested change
+        console.log("ROLE:", role);
+        const dashboardPath = getDashboardPath(role);
+        console.log("PATH:", dashboardPath);
+        const dashboardPath = getDashboardPath(role);
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/pages/admin/InventoryManagement.jsx
+    apiClient.get('/api/admin/inventory')
+      .then(res => 
+      {
+        console.log("INVENTORY RESPONSE:", res.data); 
+Copilot AI
+4 minutes ago
+Avoid logging full inventory API responses in production (console.log("INVENTORY RESPONSE", ...)). This can leak data and clutters logs. Remove it or guard behind a development-only flag.
+
+Suggested change
+        console.log("INVENTORY RESPONSE:", res.data); 
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/pages/admin/InventoryManagement.jsx
+Comment on lines +50 to +54
+  try {
+    const payload = {
+    bloodGroup: form.bloodGroup,
+    quantityUnits: Number(form.units || 0),
+    expiryDate: form.expiryDate || null
+Copilot AI
+4 minutes ago
+The UI and payload treat expiryDate as optional (expiryDate: form.expiryDate || null and label says optional), but the backend InventoryDTO enforces @NotNull(message = "Expiry date is required"). This will cause validation failures when users save without an expiry date. Align frontend/backed expectations: either require an expiry date in the UI and always send it, or relax the backend validation.
+
+Suggested change
+  try {
+    const payload = {
+    bloodGroup: form.bloodGroup,
+    quantityUnits: Number(form.units || 0),
+    expiryDate: form.expiryDate || null
+  if (!form.expiryDate) {
+    console.error('Expiry date is required');
+    window.alert('Expiry date is required');
+    setSaving(false);
+    return;
+  }
+  try {
+    const payload = {
+    bloodGroup: form.bloodGroup,
+    quantityUnits: Number(form.units || 0),
+    expiryDate: form.expiryDate
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/pages/admin/UserManagement.jsx
+Comment on lines 41 to 48
+  const toggleStatus = async (id, currentActive) => {
+    setActionLoading(id + '_status');
+    try {
+      await axios.put(`${BASE}/api/admin/users/${id}/status`,
+        { active: !currentActive },
+        { headers: getAuthHeaders() }
+      await apiClient.put(`/api/admin/users/${id}/status`,
+        { active: !currentActive }
+      );
+      setUsers(prev => prev.map(u => u.id === id ? { ...u, active: !currentActive } : u));
+    } catch (e) { console.error(e); }
+Copilot AI
+4 minutes ago
+Local state updates use u.id, but the backend UserDTO uses userId (and the UI already falls back to user.userId elsewhere). As a result, the status toggle won't update the affected row after the API call. Update the state mapping to compare against u.userId (or normalize IDs when loading).
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/pages/admin/UserManagement.jsx
+Comment on lines 52 to 59
+  const changeRole = async (id, newRole) => {
+    setActionLoading(id + '_role');
+    try {
+      await axios.put(`${BASE}/api/admin/users/${id}/role`,
+        { role: newRole },
+        { headers: getAuthHeaders() }
+      await apiClient.put(`/api/admin/users/${id}/role`,
+        { role: newRole }
+      );
+      setUsers(prev => prev.map(u => u.id === id ? { ...u, role: newRole } : u));
+    } catch (e) { console.error(e); }
+Copilot AI
+4 minutes ago
+Local state updates use u.id and set a role field, but the backend payload uses roles and userId. This means the role-change UI may not update correctly (and it creates mixed role vs roles shapes). Consider normalizing to userId/roles everywhere (and updating the ROLES list/ROLE_STYLES to include RECEPTIONIST, which exists in the backend enum).
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/pages/receptionist/ReceptionistDashboard.jsx
+@@ -73,8 +73,10 @@ export default function ReceptionistDashboard() {
+          { label: 'Approved Today',   value: approvedToday,  icon: CheckCircle,     color: 'text-blue-600',    bg: 'bg-blue-100' },
+          { label: 'Eligible Donors',  value: eligibleDonors.length, icon: Users,   color: 'text-emerald-600', bg: 'bg-emerald-100' },
+        {/* eslint-disable-next-line no-unused-vars */}
+Copilot AI
+4 minutes ago
+{/* eslint-disable-next-line ... */} is placed inside a JavaScript array literal ([{...}, ...]), which is invalid syntax in JS/JSX and will break builds. If you need to disable eslint, use a normal JS comment (// eslint-disable-next-line ...) on the line above the .map(...), or remove the disable entirely if it's no longer needed.
+
+Suggested change
+        {/* eslint-disable-next-line no-unused-vars */}
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/pages/donor/DonorDashboard.jsx
+Comment on lines 134 to +145
+            {[
+              { label: 'Total Donors',    value: publicStats.totalDonors,         icon: Users,    color: 'text-blue-600',    bg: 'bg-blue-100' },
+              { label: 'Blood Units',     value: publicStats.totalBloodUnits,      icon: Droplets, color: 'text-primary',     bg: 'bg-highlight' },
+              { label: 'Platform Users',  value: publicStats.totalUsers,           icon: Users,    color: 'text-violet-600',  bg: 'bg-violet-100' },
+              { label: 'Pending Requests',value: publicStats.totalPendingRequests, icon: Activity, color: 'text-amber-600',   bg: 'bg-amber-100' },
+            {/* eslint-disable-next-line no-unused-vars */}
+Copilot AI
+4 minutes ago
+{/* eslint-disable-next-line ... */} appears inside a JavaScript array literal, which is invalid syntax and will break compilation. Remove it or move the eslint disable to a valid location (e.g., a // eslint-disable-next-line ... comment directly above the .map). Also prefer using a stable key like label instead of the array index.
+
+Copilot uses AI. Check for mistakes.
+@abhijeet-rane	Reply...
+frontend/src/components/ProtectedRoute.jsx
+Comment on lines +50 to +55
+        <a
+          href="/"
+          className="inline-block px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/80 transition-colors"
+        >
+          Go Home
+        </a>
+Copilot AI
+4 minutes ago
+Using a plain <a href="/"> triggers a full page reload and bypasses client-side routing. Prefer react-router-dom's <Link to="/"> (or useNavigate) so navigation stays in-app and preserves SPA behavior.
+
+Copilot uses AI. Check for mistakes.
+13/04/26, 20:04 - Abhijeet Rane: after correction, make commit again and let me know
+13/04/26, 22:29 - Snehal Chavan: done
+14/04/26, 01:59 - Abhijeet Rane: branch merged into main.
+14/04/26, 17:22 - Snehal Chavan: http://15.206.157.25/
+14/04/26, 17:23 - Snehal Chavan: check if project is accessible and let me know
+14/04/26, 17:25 - Abhijeet Rane: i think backend is not working. because i am not able to register myself
+14/04/26, 17:29 - Snehal Chavan: ok let me check
+18/04/26, 22:40 - Tanmay Falke: Kal review hai
+18/04/26, 22:41 - Rohan Wani: Bacha lena hame 🙏🏻
+18/04/26, 22:41 - Tanmay Falke: Deployment team ...
+18/04/26, 22:41 - Tanmay Falke: Ha
+18/04/26, 22:42 - Rohan Wani: Risk mitigation dala hai maine GitHub me
+18/04/26, 22:42 - Rohan Wani: Cost estimation bhi dalna hai kya ?
+18/04/26, 22:42 - Rohan Wani: Gantt chart ??
+18/04/26, 22:42 - Tanmay Falke: Deployment ko consider krte hue banana padega
+18/04/26, 22:42 - Rohan Wani: Download karle push krdo bna hoga toh
+18/04/26, 22:43 - Tanmay Falke: Excel pe banana baki hai kr deta hu
+18/04/26, 22:44 - Rohan Wani: Check karlo ekbaar
+18/04/26, 22:45 - Rohan Wani: Unhe Gantt chart lagega uska kuch karna padega
+18/04/26, 22:46 - Tanmay Falke: Deployment ki cost zyada aani chahiye na ..as compared to frontend
+18/04/26, 22:46 - Tanmay Falke: Ha dekhta hu
+18/04/26, 22:46 - Rohan Wani: Employee jyada hai udhar frontend me <This message was edited>
+18/04/26, 22:46 - Tanmay Falke: Kk
+18/04/26, 22:48 - Rohan Wani: Jaldi karo agar deploy nahi hua hai to..
+18/04/26, 22:48 - Rohan Wani: @⁨Hrishant motinge⁩
+18/04/26, 22:49 - Abhijeet Rane: @⁨Snehal Chavan⁩ aws che kon konte services use kele aahe deployment sathi?
+18/04/26, 22:49 - Snehal Chavan: Single EC2 vr kelela
+18/04/26, 22:49 - Abhijeet Rane: Tynusar deployment cost kadhshil @⁨Rohan Wani⁩
+18/04/26, 22:49 - Rohan Wani: Okk
+18/04/26, 22:49 - Rohan Wani: I will update
+18/04/26, 22:50 - Abhijeet Rane: Alb asg vagera nahi ka?
+18/04/26, 22:50 - Rohan Wani: Gantt chart kaha hai
+18/04/26, 22:50 - Snehal Chavan: Frontend chi request to Backend la navhti jat so mi EC2 terminate kelela
+18/04/26, 22:51 - Snehal Chavan: Cost vadhtey tyachi
+18/04/26, 22:51 - Snehal Chavan: Hamne banaya tha shayad first review k time
+18/04/26, 22:52 - Rohan Wani: Kaha gaya use dhundo <This message was edited>
+18/04/26, 22:52 - Snehal Chavan: Canva pe tha shayad
+18/04/26, 22:52 - Abhijeet Rane: Fakta issue raise kele hote... Gyantt chart prepare nahi kela hota
+18/04/26, 22:53 - Snehal Chavan: Ohk
+18/04/26, 22:54 - Rohan Wani: Nahi hai
+18/04/26, 22:54 - Snehal Chavan: Total 7 members hone chahiye isme
+18/04/26, 22:55 - Rohan Wani: Ha kon rehgya
+18/04/26, 22:55 - Snehal Chavan: Ha....woh Raci chart tha
+18/04/26, 22:55 - Rohan Wani: Abhijeet rehgya
+18/04/26, 22:55 - Rohan Wani: Sorry @⁨Abhijeet Rane⁩ 🙏🏻
+18/04/26, 22:56 - Rohan Wani: Krta update
+19/04/26, 11:05 - Snehal Chavan: http://52.66.198.224
+19/04/26, 11:06 - Snehal Chavan: check if its working
+19/04/26, 11:10 - Kasturi Mit Aoe: it is
+19/04/26, 11:11 - Hrishant motinge: http://bbms-frontend.s3-website.ap-south-1.amazonaws.com/dashboard/donor
+19/04/26, 11:13 - Hrishant motinge: check this once
+19/04/26, 11:13 - Kasturi Mit Aoe: nai
+19/04/26, 11:13 - Hrishant motinge: dont redirect from wp, copy the link and paste on browser
+19/04/26, 11:14 - Kasturi Mit Aoe: nai
+19/04/26, 11:14 - Snehal Chavan: http://bbms-frontend.s3-website.ap-south-1.amazonaws.com/
+19/04/26, 11:15 - Kasturi Mit Aoe: ha this working
+19/04/26, 11:26 - Hrishant motinge: http://bbms-frontend.s3-website.ap-south-1.amazonaws.com
+20/04/26, 23:43 - Rohan Wani: /api/donors/me, /api/bloodbank/units/donor/{id} for DONOR role, /api/contact endpoint, medical history fields on Donor entity, appointment/booking endpoints.
+
+
+In routes ka backend nahi hai
+20/04/26, 23:43 - Rohan Wani: Frontend Fixed and merged
+29/04/26, 23:00 - Rohan Wani: @⁨Tanmay Falke⁩ Present karke khatam karte ek baar me
+29/04/26, 23:01 - Rohan Wani: Fir exams hai
+29/04/26, 23:14 - Abhijeet Rane: Ha... Friday ko hi de dete
+29/04/26, 23:14 - Abhijeet Rane: Agar slot khali hoganto
+29/04/26, 23:39 - Tanmay Falke: 👍🏻
+30/04/26, 14:23 - Tanmay Falke: Ab tak jitne group ke presentation hue hai unme koi pehchaan ka hoga to usko pucho ki kaise liya kya pucha ..
+01/05/26, 11:13 - Tanmay Falke: 12:30 ko review hai
+01/05/26, 11:13 - Tanmay Falke: Aaj
+01/05/26, 11:13 - Rohan Wani: Kya bolna hai
+01/05/26, 11:14 - Tanmay Falke: Maine pucha jiska hua hai
+01/05/26, 11:14 - Rohan Wani: Ok
+01/05/26, 11:14 - Tanmay Falke: And live demonstration dekhta hai project ka
+01/05/26, 11:15 - Tanmay Falke: Instance wapis se launch kardo
+01/05/26, 11:15 - Tanmay Falke: Link de denge sir ko discord pe
+01/05/26, 11:15 - Rohan Wani: Ok
+01/05/26, 11:15 - Rohan Wani: Main update Kiya hai mene deadline ke badme , bahot incomplete tha
+01/05/26, 11:17 - Tanmay Falke: To ab ?
+01/05/26, 11:17 - Tanmay Falke: Local host ?
+01/05/26, 11:17 - Rohan Wani: Updated vala dikhana bss ye bol rha
+01/05/26, 11:17 - Rohan Wani: Haa , ya to fir new instance banado uska
+01/05/26, 11:18 - Tanmay Falke: Tu screen present kardega ?
+01/05/26, 11:23 - Hrishant motinge: Github pe jo hai abhi wo hi final hai na ?
+01/05/26, 11:23 - Hrishant motinge: ?
+01/05/26, 11:26 - Tanmay Falke: Ha
+01/05/26, 11:48 - Abhijeet Rane: if other 4 branches are of no use then delete it.
+01/05/26, 11:49 - Rohan Wani: who's gonna present ?? decide it first
+01/05/26, 11:52 - Abhijeet Rane: tanmay karega?
+01/05/26, 12:24 - Abhijeet Rane: main gorup var takla @⁨Rohan Wani⁩
+01/05/26, 12:24 - Snehal Chavan: call kro usko
+01/05/26, 12:25 - Rohan Wani: Sorry
+01/05/26, 12:26 - Hrishant motinge: Kiya but issue aare
+01/05/26, 12:27 - Hrishant motinge: Screen kon present krega fir
+01/05/26, 12:27 - Tanmay Falke: mai krra
+01/05/26, 12:27 - Hrishant motinge: Okk
+01/05/26, 12:27 - Rohan Wani: run hua hai na properly
+01/05/26, 12:27 - Tanmay Falke: ha
+01/05/26, 12:27 - Tanmay Falke: lekin ek problem hai
+01/05/26, 12:28 - Tanmay Falke: donor register ho raha hai
+01/05/26, 12:28 - Rohan Wani: data hai kya usme ?
+01/05/26, 12:28 - Tanmay Falke: but receptionist ko nahi dikh raha
+01/05/26, 12:29 - Rohan Wani: bta jaldi
+01/05/26, 12:30 - Hrishant motinge: https://3.108.193.196/
+01/05/26, 12:30 - Hrishant motinge: backend me issue hai kuch
+01/05/26, 12:31 - Hrishant motinge: mere system pe run hua butjabse ip replace kiya
+01/05/26, 12:31 - Hrishant motinge: tabse network issue
+01/05/26, 12:31 - Rohan Wani: register nahi ho rha kya ?
+01/05/26, 12:32 - Tanmay Falke: Nahi
+01/05/26, 12:33 - Tanmay Falke: yaha donor aa hi nahi raha
+01/05/26, 12:34 - Abhijeet Rane: lekin donor register hai kya already?
+01/05/26, 12:34 - Hrishant motinge: link ali
+01/05/26, 12:34 - Rohan Wani: database me donar hai kya lekin ??
+01/05/26, 12:34 - Rohan Wani: tabhi ayega
+01/05/26, 12:34 - Tanmay Falke: Account create Kiya na naya
+01/05/26, 12:35 - Hari Sharma: sir n meeting chalu kari hai link join karo
+01/05/26, 12:35 - Tanmay Falke: Ha
+01/05/26, 12:36 - Abhijeet Rane: join fast
+01/05/26, 12:37 - Tanmay Falke: @⁨Snehal Chavan⁩ join kr
+01/05/26, 12:57 - Rohan Wani: @tanmay database me Entries dikh rahe hai kya ?
+01/05/26, 13:03 - Hari Sharma: Ye dal sir ko
+01/05/26, 13:03 - Hari Sharma: http://3.108.193.196/
+01/05/26, 13:06 - Snehal Chavan: receptionist donor ko add nhi kr sakta kya
+01/05/26, 13:06 - Rohan Wani: Aree ye updated nahi dikha raha hai tanmay
+01/05/26, 13:09 - Hari Sharma: Tu live flow bata sakta hai kya
+01/05/26, 13:11 - Rohan Wani: isliye me puch raha sab barabar chal raha ki nahi
+01/05/26, 13:12 - Abhijeet Rane: jj donar cha aahe
+01/05/26, 13:13 - Abhijeet Rane: donar register kela tari pan dhakvat nahi aahe <This message was edited>
+01/05/26, 13:13 - Hari Sharma: Bug aahe tyat
+01/05/26, 13:14 - Abhijeet Rane: ha..
+01/05/26, 13:18 - Hari Sharma: Users table
+01/05/26, 13:18 - Hari Sharma: Bgh open karun
+01/05/26, 13:18 - Hari Sharma: Tyat save hota
+01/05/26, 13:19 - Kasturi Mit Aoe: Register donar k agal sa tab upar hai
+01/05/26, 13:19 - Hari Sharma: Ani donor table madhye tevhach add hoil jevha receptionist approve karal
