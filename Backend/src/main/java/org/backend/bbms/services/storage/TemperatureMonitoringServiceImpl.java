@@ -194,7 +194,7 @@ public class TemperatureMonitoringServiceImpl implements TemperatureMonitoringSe
             .recordedBy(log.getRecordedBy().getUserId())
             .recordedByUsername(log.getRecordedBy().getUsername())
             .isDeviation(log.getIsDeviation())
-            .deviationType(log.getDeviationType().name())
+            .deviationType(log.getDeviationType() != null ? log.getDeviationType().name() : TemperatureLog.DeviationType.NORMAL.name())
             .notes(log.getNotes())
             .createdAt(log.getCreatedAt())
             .build();

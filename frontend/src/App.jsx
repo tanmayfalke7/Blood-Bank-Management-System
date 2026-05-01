@@ -25,6 +25,7 @@ import UserManagement from './pages/admin/UserManagement';
 import RequestManagement from './pages/admin/RequestManagement';
 import InventoryManagement from './pages/admin/InventoryManagement';
 import Reports from './pages/admin/Reports';
+import AdminProfile from './pages/admin/AdminProfile';
 
 // Receptionist pages
 import ReceptionistDashboard from './pages/receptionist/ReceptionistDashboard';
@@ -103,6 +104,10 @@ function App() {
           <Route
             path="admin/reports"
             element={<ProtectedRoute allowedRoles={['ADMIN', 'BLOOD_BANK']}><Reports /></ProtectedRoute>}
+          />
+          <Route
+            path="admin/profile"
+            element={<AdminRoute><AdminProfile /></AdminRoute>}
           />
 
           {/* Receptionist / Blood Bank - PROTECTED */}

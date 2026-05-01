@@ -1,9 +1,11 @@
 package org.backend.bbms.controllers.bloodbank;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.backend.bbms.DTO.ApiResponse;
 import org.backend.bbms.DTO.bloodbank.*;
+import org.backend.bbms.entity.User;
 import org.backend.bbms.services.bloodbank.WastageManagementService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,11 +34,12 @@ public class WastageManagementController {
      */
     @PostMapping
     public ResponseEntity<ApiResponse<WastageRecordDTO>> recordWastage(
-            @RequestBody WastageRecordCreateDTO dto) {
+            @RequestBody WastageRecordCreateDTO dto,
+            HttpServletRequest request) {
         log.info("Recording wastage: {}", dto);
         
-        // TODO: Extract userId from JWT token
-        Long userId = 17L; // Hardcoded for now
+        User currentUser = (User) request.getAttribute("user");
+        Long userId = currentUser.getUserId();
         
         WastageRecordDTO wastage = wastageManagementService.recordWastage(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED)

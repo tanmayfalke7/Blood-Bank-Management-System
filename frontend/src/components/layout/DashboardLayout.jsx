@@ -5,7 +5,7 @@ import {
   LogOut, Menu, X, ChevronDown, Building2, PlusSquare,
   Package, Beaker, CalendarClock, Trash2, Thermometer,
   Refrigerator, Truck, ArrowLeftRight, BarChart3,
-  History, CalendarCheck
+  History, CalendarCheck, UserCircle
 } from 'lucide-react';
 import { isAuthenticated, getUserRole, getUserEmail, logout } from '../../utils/auth';
 import Logo from '../ui/Logo';
@@ -18,6 +18,7 @@ const NAV_CONFIG = {
     { label: 'Inventory',   to: '/dashboard/admin/inventory',   icon: Droplets },
     { label: 'Storage',     to: '/dashboard/admin/storage',     icon: Refrigerator },
     { label: 'Reports',     to: '/dashboard/admin/reports',     icon: BarChart3 },
+    { label: 'Profile',     to: '/dashboard/admin/profile',     icon: UserCircle },
   ],
   BLOOD_BANK: [
     { label: 'Dashboard',     to: '/dashboard/receptionist',              icon: LayoutDashboard },
@@ -174,6 +175,18 @@ export default function DashboardLayout() {
                     <p className="text-xs text-gray-500 truncate">{email}</p>
                     <p className="text-xs font-semibold text-primary">{roleLabel}</p>
                   </div>
+                  {role === 'ADMIN' && (
+                    <button
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate('/dashboard/admin/profile');
+                      }}
+                      className="flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    >
+                      <UserCircle className="w-4 h-4" />
+                      Profile
+                    </button>
+                  )}
                   <button
                     onClick={handleLogout}
                     className="flex items-center gap-2 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
