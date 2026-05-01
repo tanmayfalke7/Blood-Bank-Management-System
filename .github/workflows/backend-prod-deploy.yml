@@ -1,0 +1,67 @@
+name: Backend Production Deploy
+
+on:
+  push:
+    branches: [ "prod" ]
+    paths:
+      - "Backend/**"
+      - ".github/workflows/backend-prod-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: maven
+
+      - name: Build backend jar
+        run: mvn -q -DskipTests package
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Upload backend artifact
+        shell: bash
+        run: |
+          JAR_FILE="$(ls target/*.jar | grep -v 'original' | head -n 1)"
+          aws s3 cp "$JAR_FILE" "s3://${{ secrets.BACKEND_ARTIFACT_BUCKET }}/backend/latest/app.jar" --region "${{ secrets.AWS_REGION }}"
+
+      - name: Restart backend instances through SSM
+        shell: bash
+        run: |
+          INSTANCE_IDS="$(aws ec2 describe-instances \
+            --region "${{ secrets.AWS_REGION }}" \
+            --filters "Name=tag:Project,Values=${{ secrets.PROJECT_NAME }}" "Name=tag:Environment,Values=prod" "Name=tag:Role,Values=backend" "Name=instance-state-name,Values=running" \
+            --query "Reservations[].Instances[].InstanceId" \
+            --output text)"
+
+          if [ -z "$INSTANCE_IDS" ]; then
+            echo "No running backend instances found. The ASG will pull the latest jar on the next launch."
+            exit 0
+          fi
+
+          aws ssm send-command \
+            --region "${{ secrets.AWS_REGION }}" \
+            --document-name "AWS-RunShellScript" \
+            --instance-ids $INSTANCE_IDS \
+            --comment "Deploy RedCatalyst backend from GitHub Actions" \
+            --parameters "commands=[\"aws s3 cp s3://${{ secrets.BACKEND_ARTIFACT_BUCKET }}/backend/latest/app.jar /opt/redcatalyst/app.jar --region ${{ secrets.AWS_REGION }}\",\"systemctl restart redcatalyst-backend\",\"systemctl --no-pager status redcatalyst-backend\"]"

@@ -2,6 +2,7 @@ package org.backend.bbms.Config;
 
 import lombok.RequiredArgsConstructor;
 import org.backend.bbms.Utils.JwtFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -37,6 +38,9 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
+
+    @Value("${app.cors.allowed-origins:http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4200,https://bloodbank.example.com}")
+    private String allowedOrigins;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -133,13 +137,10 @@ public class SecurityConfig {
         
         // Allowed origins - Configure based on environment
         // In production, specify exact domains
-        configuration.setAllowedOrigins(Arrays.asList(
-                "http://localhost:3000",  // React dev server (CRA)
-                "http://localhost:5173",  // Vite React dev server
-                "http://127.0.0.1:5173",  // Vite local IP
-                "http://localhost:4200",  // Angular dev server
-                "https://bloodbank.example.com"  // Production domain
-        ));
+        configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList());
         
         // Allowed HTTP methods
         configuration.setAllowedMethods(Arrays.asList(

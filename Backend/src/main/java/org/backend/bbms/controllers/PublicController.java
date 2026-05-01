@@ -25,6 +25,11 @@ public class PublicController {
     private final AdminService adminService;
     private final StockManagementService stockManagementService;
 
+    @GetMapping("/health")
+    public ApiResponse<Map<String, String>> health() {
+        return ApiResponse.success("Service is healthy", Map.of("status", "UP"));
+    }
+
     @GetMapping("/home-stats")
     public ApiResponse<Map<String, Object>> getHomeStats() {
         log.info("Fetching public home stats");

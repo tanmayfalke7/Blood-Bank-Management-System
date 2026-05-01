@@ -2,11 +2,11 @@ name: Frontend CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "prod" ]
     paths:
       - 'frontend/**'
   pull_request:
-    branches: [ "master" ]
+    branches: [ "master", "prod" ]
     paths:
       - 'frontend/**'
 

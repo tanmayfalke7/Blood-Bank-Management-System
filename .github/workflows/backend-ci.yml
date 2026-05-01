@@ -2,11 +2,11 @@ name: Backend CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "prod" ]
     paths:
       - 'Backend/**'
   pull_request:
-    branches: [ "master" ]
+    branches: [ "master", "prod" ]
     paths:
       - 'Backend/**'
 
