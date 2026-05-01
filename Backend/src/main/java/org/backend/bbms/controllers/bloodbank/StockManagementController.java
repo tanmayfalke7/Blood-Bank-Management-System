@@ -19,7 +19,6 @@ import java.util.List;
 @RequestMapping("/api/bloodbank/stock")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = "*")
 @PreAuthorize("hasAnyRole('ADMIN', 'BLOOD_BANK', 'RECEPTIONIST')")
 public class StockManagementController {
 

@@ -39,6 +39,7 @@ public class BootstrapDataInitializer implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         ensureAdminAccount();
+        backfillLegacyEmailVerification();
         ensureDefaultComponentTypes();
         backfillDonorProfiles();
         backfillHospitalProfiles();
@@ -55,6 +56,7 @@ public class BootstrapDataInitializer implements ApplicationRunner {
                     .roles(User.Roles.ADMIN)
                     .active(true)
                     .emailVerified(true)
+                    .passwordResetVersion(0)
                     .build();
             userRepository.save(newAdmin);
             log.info("Seeded default admin account: {}", ADMIN_EMAIL);
@@ -81,6 +83,23 @@ public class BootstrapDataInitializer implements ApplicationRunner {
         if (changed) {
             userRepository.save(admin);
             log.info("Updated default admin account: {}", ADMIN_EMAIL);
+        }
+    }
+
+    private void backfillLegacyEmailVerification() {
+        List<User> users = userRepository.findAll();
+        int verified = 0;
+
+        for (User user : users) {
+            if (!user.isEmailVerified() && user.getEmailVerificationSentAt() == null) {
+                user.setEmailVerified(true);
+                userRepository.save(user);
+                verified++;
+            }
+        }
+
+        if (verified > 0) {
+            log.info("Marked {} legacy users as email verified", verified);
         }
     }
 

@@ -4,7 +4,7 @@
  */
 
 import axios from 'axios';
-import { getToken, logout } from './auth';
+import { getRefreshToken, getToken, logout, setAccessToken } from './auth';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
 
@@ -77,7 +77,7 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = localStorage.getItem('refreshToken');
+        const refreshToken = getRefreshToken();
         if (!refreshToken) {
           throw new Error('No refresh token available');
         }
@@ -88,7 +88,7 @@ apiClient.interceptors.response.use(
 
         if (response.data?.data?.accessToken) {
           const { accessToken } = response.data.data;
-          localStorage.setItem('accessToken', accessToken);
+          setAccessToken(accessToken);
 
           // Update original request and retry
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;

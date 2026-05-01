@@ -25,7 +25,6 @@ import java.util.List;
 @RequestMapping("/api/bloodbank/storage")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = "*")
 public class TemperatureMonitoringController {
 
     private final TemperatureMonitoringService temperatureMonitoringService;

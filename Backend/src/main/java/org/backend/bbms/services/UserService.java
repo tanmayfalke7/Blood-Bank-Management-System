@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -63,6 +64,8 @@ public class UserService {
                 .phone(phone)
                 .active(true)
                 .emailVerified(false)
+                .emailVerificationSentAt(LocalDateTime.now())
+                .passwordResetVersion(0)
                 .build();
 
         User savedUser = userRepository.save(user);
@@ -92,6 +95,9 @@ public class UserService {
         }
         if (!user.isActive()) {
             throw new RuntimeException("Account is inactive");
+        }
+        if (!user.isEmailVerified()) {
+            throw new RuntimeException("Please verify your email before logging in");
         }
         return jwtUtil.generateToken(user);
     }

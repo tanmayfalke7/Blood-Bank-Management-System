@@ -17,7 +17,6 @@ import java.util.List;
 @RequestMapping("/api/bloodbank/storage")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = "*")
 public class StorageAssignmentController {
 
     private final StorageAssignmentService storageAssignmentService;

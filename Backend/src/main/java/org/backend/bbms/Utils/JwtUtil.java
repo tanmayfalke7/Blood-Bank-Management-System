@@ -50,6 +50,7 @@ public class JwtUtil {
         return Jwts.builder()
                 .setSubject(user.getUsername())
                 .claim("type", "PASSWORD_RESET") // Password reset token
+                .claim("resetVersion", user.getPasswordResetVersion())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + RESET_TOKEN_EXPIRATION))
                 .signWith(getKey())
@@ -76,6 +77,13 @@ public class JwtUtil {
      */
     public String extractUsername(String token) {
         return getClaims(token).getSubject();
+    }
+
+    /**
+     * Extract password reset version from token
+     */
+    public Integer extractPasswordResetVersion(String token) {
+        return getClaims(token).get("resetVersion", Integer.class);
     }
 
     /**

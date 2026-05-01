@@ -28,7 +28,6 @@ import java.util.Map;
 @RequestMapping("/api/bloodbank/components")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = "*")
 public class BloodComponentController {
 
     private final BloodComponentService componentService;

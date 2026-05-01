@@ -3,13 +3,40 @@
  * Helpers for JWT token management and role extraction
  */
 
-/** Read raw access token from localStorage */
-export const getToken = () => localStorage.getItem('accessToken');
+const ACCESS_TOKEN_KEY = 'accessToken';
+const REFRESH_TOKEN_KEY = 'refreshToken';
+
+const clearLegacyLocalStorageTokens = () => {
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+};
+
+clearLegacyLocalStorageTokens();
+
+/** Read raw access token from sessionStorage */
+export const getToken = () => sessionStorage.getItem(ACCESS_TOKEN_KEY);
+
+/** Read raw refresh token from sessionStorage */
+export const getRefreshToken = () => sessionStorage.getItem(REFRESH_TOKEN_KEY);
+
+/** Store both tokens for the current browser tab session */
+export const setTokens = ({ accessToken, refreshToken }) => {
+  if (accessToken) sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  if (refreshToken) sessionStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  clearLegacyLocalStorageTokens();
+};
+
+/** Update access token after refresh */
+export const setAccessToken = (accessToken) => {
+  if (accessToken) sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  clearLegacyLocalStorageTokens();
+};
 
 /** Remove both tokens — effectively logout */
 export const logout = () => {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
+  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+  clearLegacyLocalStorageTokens();
 };
 
 /** Return true if a token exists (basic check) */
