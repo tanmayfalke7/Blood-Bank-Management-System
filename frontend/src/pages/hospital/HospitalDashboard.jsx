@@ -49,21 +49,24 @@ export default function HospitalDashboard() {
 
   useEffect(() => {
     if (!hospital?.hospitalId) return;
-    setLoading(true);
-    apiClient
-      .get(`/api/hospital/orders/${hospital.hospitalId}`)
-      .then((res) => {
-        const payload = res.data?.data ?? res.data;
-        const list = Array.isArray(payload) ? payload : payload?.content || [];
-        list.sort((a, b) => {
-          const da = new Date(a.requestDate || a.createdAt || 0).getTime();
-          const db = new Date(b.requestDate || b.createdAt || 0).getTime();
-          return db - da;
-        });
-        setRequests(list);
-      })
-      .catch(() => setRequests([]))
-      .finally(() => setLoading(false));
+    const timer = setTimeout(() => {
+      setLoading(true);
+      apiClient
+        .get(`/api/hospital/orders/${hospital.hospitalId}`)
+        .then((res) => {
+          const payload = res.data?.data ?? res.data;
+          const list = Array.isArray(payload) ? payload : payload?.content || [];
+          list.sort((a, b) => {
+            const da = new Date(a.requestDate || a.createdAt || 0).getTime();
+            const db = new Date(b.requestDate || b.createdAt || 0).getTime();
+            return db - da;
+          });
+          setRequests(list);
+        })
+        .catch(() => setRequests([]))
+        .finally(() => setLoading(false));
+    }, 0);
+    return () => clearTimeout(timer);
   }, [hospital?.hospitalId]);
 
   const counts = requests.reduce(

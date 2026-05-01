@@ -107,7 +107,6 @@ export default function DashboardLayout() {
 
         {/* Nav Links */}
         <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
-          {/* eslint-disable-next-line no-unused-vars */}
           {navItems.map(({ label, to, icon: IconComp }) => (
             <NavLink
               key={to}

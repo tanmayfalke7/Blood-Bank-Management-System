@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -20,15 +20,20 @@ export default function InventoryManagement() {
   const [saving, setSaving] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
 
-  const fetchInventory = () => {
+  const fetchInventory = useCallback(() => {
     setLoading(true);
     apiClient.get('/api/admin/inventory?page=0&size=10')
       .then(res => { setInventory(res.data?.data || []); })
       .catch(() => toast.error('Failed to load inventory.'))
       .finally(() => setLoading(false));
-  };
+  }, [toast]);
 
-  useEffect(fetchInventory, []);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchInventory();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchInventory]);
 
   const openAdd = () => { setForm(EMPTY_FORM); setEditTarget(null); setModal('add'); };
   const openEdit = (inv) => {

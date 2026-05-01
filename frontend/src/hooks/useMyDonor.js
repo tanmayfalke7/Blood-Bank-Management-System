@@ -41,7 +41,10 @@ export default function useMyDonor() {
   }, [email]);
 
   useEffect(() => {
-    fetchDonor();
+    const timer = setTimeout(() => {
+      fetchDonor();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchDonor]);
 
   return { donor, loading, error, refetch: fetchDonor };

@@ -407,7 +407,12 @@ export default function Reports() {
     Promise.resolve(req).finally(() => setLoading(false));
   }, [tab, collectionDate, issueDate, utilRange, trendsRange, trendsPeriod, toast]);
 
-  useEffect(() => { loadTab(); }, [loadTab]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadTab();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loadTab]);
 
   const handleExport = () => {
     try {
