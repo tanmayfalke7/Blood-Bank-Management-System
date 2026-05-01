@@ -62,6 +62,7 @@ public class UserService {
                 .email(email)
                 .phone(phone)
                 .active(true)
+                .emailVerified(false)
                 .build();
 
         User savedUser = userRepository.save(user);

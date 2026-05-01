@@ -58,7 +58,7 @@ const SignUpPage = () => {
 
       await apiClient.post('/api/auth/register', payload);
       
-      setMessage({ type: 'success', text: 'Registration successful! Redirecting to login...' });
+      setMessage({ type: 'success', text: 'Registration successful! Please check your email for the verification link. Redirecting to login...' });
       
       setTimeout(() => {
         navigate('/login');

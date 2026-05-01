@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Search, UserCheck, UserX, Loader2 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
+import { getUserEmail } from '../../utils/auth';
 
 const ROLE_STYLES = {
   ADMIN:      'bg-violet-100 text-violet-700',
@@ -20,6 +21,7 @@ export default function UserManagement() {
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const currentUserEmail = getUserEmail();
 
   useEffect(() => {
     apiClient.get('/api/admin/users?page=0&size=10')
@@ -122,20 +124,26 @@ export default function UserManagement() {
                       </span>
                     </td>
                     <td className="px-5 py-4">
-                      <button
-                        onClick={() => toggleStatus(user.userId, user.active)}
-                        disabled={actionLoading === `${user.userId}_status`}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                          user.active
-                            ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}
-                      >
-                        {actionLoading === `${user.userId}_status`
-                          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          : user.active ? <><UserX className="w-3.5 h-3.5" />Deactivate</> : <><UserCheck className="w-3.5 h-3.5" />Activate</>
-                        }
-                      </button>
+                      {user.active && (user.roles === 'ADMIN' || user.email === currentUserEmail) ? (
+                        <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-500">
+                          Protected
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => toggleStatus(user.userId, user.active)}
+                          disabled={actionLoading === `${user.userId}_status`}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            user.active
+                              ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          }`}
+                        >
+                          {actionLoading === `${user.userId}_status`
+                            ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            : user.active ? <><UserX className="w-3.5 h-3.5" />Deactivate</> : <><UserCheck className="w-3.5 h-3.5" />Activate</>
+                          }
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -69,10 +69,18 @@ public class AdminService {
     }
 
     @Transactional
-    public void updateUserStatus(Long userId, boolean active) {
+    public void updateUserStatus(Long userId, boolean active, User currentUser) {
         log.info("Updating status for user id: {} to {}", userId, active);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        if (!active && currentUser != null && userId.equals(currentUser.getUserId())) {
+            throw new BadRequestException("You cannot deactivate your own account");
+        }
+
+        if (!active && user.getRoles() == User.Roles.ADMIN) {
+            throw new BadRequestException("Admin accounts cannot be deactivated");
+        }
         
         user.setActive(active);
         userRepository.save(user);

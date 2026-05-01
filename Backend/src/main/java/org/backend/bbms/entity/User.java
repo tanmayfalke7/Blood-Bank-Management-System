@@ -33,6 +33,8 @@ public class User {
 
     private boolean active;
 
+    private boolean emailVerified;
+
     public enum Roles {
         ADMIN,
         RECEPTIONIST,

@@ -54,6 +54,7 @@ public class BootstrapDataInitializer implements ApplicationRunner {
                     .password(passwordEncoder.encode(ADMIN_PASSWORD))
                     .roles(User.Roles.ADMIN)
                     .active(true)
+                    .emailVerified(true)
                     .build();
             userRepository.save(newAdmin);
             log.info("Seeded default admin account: {}", ADMIN_EMAIL);
@@ -67,6 +68,10 @@ public class BootstrapDataInitializer implements ApplicationRunner {
         }
         if (!admin.isActive()) {
             admin.setActive(true);
+            changed = true;
+        }
+        if (!admin.isEmailVerified()) {
+            admin.setEmailVerified(true);
             changed = true;
         }
         if (admin.getPassword() == null || admin.getPassword().isBlank()) {
