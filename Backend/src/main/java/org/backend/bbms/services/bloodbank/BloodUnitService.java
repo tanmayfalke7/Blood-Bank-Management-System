@@ -28,6 +28,7 @@ public class BloodUnitService {
     private final BloodUnitHistoryRepository historyRepository;
     private final DonorRepository donorRepository;
     private final UserRepository userRepository;
+    private final BloodInventorySyncService inventorySyncService;
 
     @Transactional
     public BloodUnitDTO registerBloodUnit(BloodUnitCreateDTO dto, User currentUser) {
@@ -83,6 +84,7 @@ public class BloodUnitService {
                 .build();
 
         BloodUnit savedUnit = bloodUnitRepository.save(bloodUnit);
+        inventorySyncService.syncStatusChange(savedUnit, null, savedUnit.getStatus());
 
         // Create history entry
         createHistoryEntry(savedUnit, null, BloodUnit.BloodUnitStatus.COLLECTED, currentUser, "Blood unit registered");
@@ -233,6 +235,7 @@ public class BloodUnitService {
         }
 
         BloodUnit updatedUnit = bloodUnitRepository.save(bloodUnit);
+        inventorySyncService.syncStatusChange(updatedUnit, oldStatus, newStatus);
 
         if (newStatus == BloodUnit.BloodUnitStatus.TESTED_NEGATIVE) {
             bloodUnit.getDonor().setEligible(true);
@@ -263,11 +266,13 @@ public class BloodUnitService {
         }
 
         // Soft delete by marking as discarded
+        BloodUnit.BloodUnitStatus oldStatus = bloodUnit.getStatus();
         bloodUnit.setStatus(BloodUnit.BloodUnitStatus.DISCARDED);
-        bloodUnitRepository.save(bloodUnit);
+        BloodUnit updatedUnit = bloodUnitRepository.save(bloodUnit);
+        inventorySyncService.syncStatusChange(updatedUnit, oldStatus, BloodUnit.BloodUnitStatus.DISCARDED);
 
         // Create history entry
-        createHistoryEntry(bloodUnit, bloodUnit.getStatus(), BloodUnit.BloodUnitStatus.DISCARDED, 
+        createHistoryEntry(updatedUnit, oldStatus, BloodUnit.BloodUnitStatus.DISCARDED, 
                           currentUser, "Blood unit deleted");
 
         log.info("Blood unit marked as discarded");

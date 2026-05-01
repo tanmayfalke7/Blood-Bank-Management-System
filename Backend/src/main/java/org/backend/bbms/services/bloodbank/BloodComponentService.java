@@ -30,6 +30,7 @@ public class BloodComponentService {
     private final ComponentTypeRepository componentTypeRepository;
     private final BloodUnitRepository bloodUnitRepository;
     private final BloodUnitHistoryRepository historyRepository;
+    private final BloodInventorySyncService inventorySyncService;
 
     @Transactional
     public List<BloodComponentDTO> separateBloodIntoComponents(ComponentSeparationDTO dto, User currentUser) {
@@ -108,11 +109,12 @@ public class BloodComponentService {
         if (dto.getNotes() != null) {
             bloodUnit.setNotes(dto.getNotes());
         }
-        bloodUnitRepository.save(bloodUnit);
+        BloodUnit updatedUnit = bloodUnitRepository.save(bloodUnit);
+        inventorySyncService.syncStatusChange(updatedUnit, oldStatus, BloodUnit.BloodUnitStatus.PROCESSING);
 
         // Create history entry
         BloodUnitHistory history = BloodUnitHistory.builder()
-                .bloodUnit(bloodUnit)
+                .bloodUnit(updatedUnit)
                 .statusFrom(oldStatus)
                 .statusTo(BloodUnit.BloodUnitStatus.PROCESSING)
                 .changedBy(currentUser)

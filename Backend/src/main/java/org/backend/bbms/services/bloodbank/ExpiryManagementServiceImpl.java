@@ -28,6 +28,7 @@ public class ExpiryManagementServiceImpl implements ExpiryManagementService {
     private final ComponentTypeRepository componentTypeRepository;
     private final StockAlertRepository alertRepository;
     private final BloodUnitHistoryRepository historyRepository;
+    private final BloodInventorySyncService inventorySyncService;
 
     @Override
     public ExpiryReportDTO getUnitsExpiringToday() {
@@ -102,11 +103,12 @@ public class ExpiryManagementServiceImpl implements ExpiryManagementService {
             BloodUnit.BloodUnitStatus oldStatus = unit.getStatus();
             unit.setStatus(BloodUnit.BloodUnitStatus.EXPIRED);
             unit.setUpdatedAt(LocalDateTime.now());
-            bloodUnitRepository.save(unit);
+            BloodUnit updatedUnit = bloodUnitRepository.save(unit);
+            inventorySyncService.syncStatusChange(updatedUnit, oldStatus, BloodUnit.BloodUnitStatus.EXPIRED);
             
             // Create history record
             BloodUnitHistory history = new BloodUnitHistory();
-            history.setBloodUnit(unit);
+            history.setBloodUnit(updatedUnit);
             history.setStatusFrom(oldStatus);
             history.setStatusTo(BloodUnit.BloodUnitStatus.EXPIRED);
             history.setChangedAt(LocalDateTime.now());

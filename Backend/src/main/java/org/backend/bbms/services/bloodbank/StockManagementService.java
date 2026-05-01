@@ -27,6 +27,7 @@ public class StockManagementService {
     private final StockMovementRepository movementRepository;
     private final StockAlertRepository alertRepository;
     private final ComponentTypeRepository componentTypeRepository;
+    private final BloodInventorySyncService inventorySyncService;
 
     @Transactional(readOnly = true)
     public StockDashboardDTO getStockDashboard() {
@@ -412,8 +413,10 @@ public class StockManagementService {
 
         for (int i = 0; i < unitsRequested; i++) {
             BloodUnit unit = availableUnits.get(i);
+            BloodUnit.BloodUnitStatus oldStatus = unit.getStatus();
             unit.setStatus(BloodUnit.BloodUnitStatus.ISSUED);
-            bloodUnitRepository.save(unit);
+            BloodUnit updatedUnit = bloodUnitRepository.save(unit);
+            inventorySyncService.syncStatusChange(updatedUnit, oldStatus, BloodUnit.BloodUnitStatus.ISSUED);
             log.info("Blood unit issued: {} ({})", unit.getBarcode(), referenceNote);
         }
     }

@@ -29,6 +29,7 @@ public class WastageManagementServiceImpl implements WastageManagementService {
     private final BloodComponentRepository bloodComponentRepository;
     private final ComponentTypeRepository componentTypeRepository;
     private final UserRepository userRepository;
+    private final BloodInventorySyncService inventorySyncService;
 
     @Override
     @Transactional
@@ -50,8 +51,10 @@ public class WastageManagementServiceImpl implements WastageManagementService {
             wastageRecord.setBloodUnit(bloodUnit);
             
             // Update blood unit status to DISCARDED
+            BloodUnit.BloodUnitStatus oldStatus = bloodUnit.getStatus();
             bloodUnit.setStatus(BloodUnit.BloodUnitStatus.DISCARDED);
-            bloodUnitRepository.save(bloodUnit);
+            BloodUnit updatedUnit = bloodUnitRepository.save(bloodUnit);
+            inventorySyncService.syncStatusChange(updatedUnit, oldStatus, BloodUnit.BloodUnitStatus.DISCARDED);
         } else if (dto.getComponentId() != null) {
             BloodComponent component = bloodComponentRepository.findById(dto.getComponentId())
                 .orElseThrow(() -> new ResourceNotFoundException("Component not found with id: " + dto.getComponentId()));
