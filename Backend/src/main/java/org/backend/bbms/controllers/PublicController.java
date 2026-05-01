@@ -7,7 +7,6 @@ import org.backend.bbms.DTO.admin.DashboardStatsDTO;
 import org.backend.bbms.DTO.bloodbank.StockSummaryDTO;
 import org.backend.bbms.services.admin.AdminService;
 import org.backend.bbms.services.bloodbank.StockManagementService;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,7 +19,6 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/public")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 @Slf4j
 public class PublicController {
 

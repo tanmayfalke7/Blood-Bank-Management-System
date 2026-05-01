@@ -80,6 +80,14 @@ public class RefreshTokenService {
         RefreshToken refreshToken = refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Refresh token not found"));
 
+        if (!refreshToken.getUser().isActive()) {
+            log.warn("Refresh token used for inactive user: {}", refreshToken.getUser().getUsername());
+            auditService.logSecurityEvent("REFRESH_TOKEN_INACTIVE_USER",
+                    refreshToken.getUser().getUsername(),
+                    "Attempted to refresh token for inactive account", "WARN");
+            throw new BadRequestException("Account is inactive. Please contact support.");
+        }
+
         if (refreshToken.isExpired()) {
             log.warn("Refresh token expired for user: {}", refreshToken.getUser().getUsername());
             auditService.logSecurityEvent("REFRESH_TOKEN_EXPIRED", 

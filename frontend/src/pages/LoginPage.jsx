@@ -4,7 +4,7 @@ import { Eye, EyeOff, Mail, Lock, HeartPulse } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Card, { CardContent } from '../components/ui/Card';
-import { getUserRole, getDashboardPath } from '../utils/auth';
+import { getUserRole, getDashboardPath, setTokens } from '../utils/auth';
 import apiClient from '../utils/apiClient';
 
 const LoginPage = () => {
@@ -26,9 +26,11 @@ const LoginPage = () => {
       });
 
       if (response.data?.data?.accessToken) {
-        // Store tokens - apiClient interceptor will use them
-        localStorage.setItem('accessToken', response.data.data.accessToken);
-        localStorage.setItem('refreshToken', response.data.data.refreshToken);
+        // Store tokens for this tab session - apiClient interceptor will use them
+        setTokens({
+          accessToken: response.data.data.accessToken,
+          refreshToken: response.data.data.refreshToken,
+        });
 
         // Decode role and redirect to correct dashboard
         const role = getUserRole();

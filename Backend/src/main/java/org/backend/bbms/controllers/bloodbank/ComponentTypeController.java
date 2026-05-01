@@ -18,7 +18,6 @@ import java.util.List;
 @RequestMapping("/api/bloodbank/component-types")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = "*")
 public class ComponentTypeController {
 
     private final ComponentTypeService componentTypeService;

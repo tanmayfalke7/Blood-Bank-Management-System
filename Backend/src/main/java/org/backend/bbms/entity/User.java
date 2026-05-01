@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 @Data
@@ -34,6 +36,10 @@ public class User {
     private boolean active;
 
     private boolean emailVerified;
+
+    private LocalDateTime emailVerificationSentAt;
+
+    private int passwordResetVersion;
 
     public enum Roles {
         ADMIN,

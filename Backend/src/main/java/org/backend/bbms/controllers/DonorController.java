@@ -14,7 +14,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/donors")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class DonorController {
     private final DonorService donorService;
 

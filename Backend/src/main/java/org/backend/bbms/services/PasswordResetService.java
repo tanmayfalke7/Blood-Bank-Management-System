@@ -131,6 +131,13 @@ public class PasswordResetService {
             throw new ResourceNotFoundException("User not found");
         }
 
+        Integer resetVersion = jwtUtil.extractPasswordResetVersion(token);
+        if (resetVersion == null || resetVersion != user.getPasswordResetVersion()) {
+            auditService.logSecurityEvent("PASSWORD_RESET_REUSED_TOKEN", user.getUsername(),
+                    "Used password reset token with stale reset version", "WARN");
+            throw new BadRequestException("Invalid or expired reset token");
+        }
+
         // Validate new password against policy
         PasswordPolicyValidator.ValidationResult validation = 
                 passwordPolicyValidator.validate(request.getNewPassword());
@@ -142,6 +149,7 @@ public class PasswordResetService {
 
         // Update password
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setPasswordResetVersion(user.getPasswordResetVersion() + 1);
         userRepository.save(user);
 
         // Audit log
@@ -192,7 +200,14 @@ public class PasswordResetService {
      */
     public boolean isResetTokenValid(String token) {
         try {
-            return jwtUtil.validateToken(token) && jwtUtil.isPasswordResetToken(token);
+            if (!jwtUtil.validateToken(token) || !jwtUtil.isPasswordResetToken(token)) {
+                return false;
+            }
+
+            String username = jwtUtil.extractUsername(token);
+            User user = userRepository.findByUsername(username);
+            Integer resetVersion = jwtUtil.extractPasswordResetVersion(token);
+            return user != null && resetVersion != null && resetVersion == user.getPasswordResetVersion();
         } catch (Exception e) {
             return false;
         }

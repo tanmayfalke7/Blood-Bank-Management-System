@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -41,6 +43,9 @@ public class EmailVerificationService {
         if (user.isEmailVerified()) {
             return;
         }
+
+        user.setEmailVerificationSentAt(LocalDateTime.now());
+        userRepository.save(user);
 
         String token = jwtUtil.generateEmailVerificationToken(user);
         String verificationLink = frontendUrl + "/verify-email?token=" + token;
