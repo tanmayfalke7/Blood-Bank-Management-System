@@ -8,6 +8,7 @@ import org.backend.bbms.DTO.ApiResponse;
 import org.backend.bbms.DTO.AuthResponse;
 import org.backend.bbms.DTO.LoginRequest;
 import org.backend.bbms.DTO.PasswordResetRequest;
+import org.backend.bbms.DTO.RegisterRequest;
 import org.backend.bbms.DTO.TokenRefreshRequest;
 import org.backend.bbms.DTO.TokenRefreshResponse;
 import org.backend.bbms.entity.RefreshToken;
@@ -51,10 +52,11 @@ public class AuthController {
      * Register a new user
      */
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user, HttpServletRequest request) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest registerRequest,
+                                      HttpServletRequest request) {
         String ipAddress = getClientIp(request);
         
-        User saved = userService.register(user);
+        User saved = userService.register(registerRequest);
         saved.setPassword(null);
         
         auditService.logSecurityEvent("USER_REGISTERED", saved.getUsername(), 

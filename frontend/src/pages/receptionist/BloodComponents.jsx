@@ -130,8 +130,8 @@ export default function BloodComponents() {
                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                   {inv.componentTypeName || inv.type || 'Component'}
                 </p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{inv.totalAvailable ?? inv.count ?? 0}</p>
-                <p className="text-xs text-gray-500">{inv.totalVolumeMl ?? 0} ml total</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">{inv.availableCount ?? inv.totalCount ?? inv.count ?? 0}</p>
+                <p className="text-xs text-gray-500">{inv.reservedCount ?? 0} reserved</p>
               </CardContent>
             </Card>
           ))}

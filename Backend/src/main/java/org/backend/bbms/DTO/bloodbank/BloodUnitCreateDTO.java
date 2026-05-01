@@ -27,7 +27,6 @@ public class BloodUnitCreateDTO {
     @NotNull(message = "Blood group is required")
     private Donor.BloodGroup bloodGroup;
 
-    @NotNull(message = "Rh factor is required")
     private BloodUnit.RhFactor rhFactor;
 
     @NotNull(message = "Volume is required")

@@ -2,6 +2,7 @@ package org.backend.bbms.controllers;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.backend.bbms.DTO.DonorUpdateRequest;
 import org.backend.bbms.entity.Donor;
 import org.backend.bbms.entity.User;
 import org.backend.bbms.services.DonorService;
@@ -36,7 +37,7 @@ public class DonorController {
     }
 
     @PutMapping("/updateDonor/{id}")
-    public ResponseEntity<?>updateDonorData(@PathVariable long id, @RequestBody Donor donor){
+    public ResponseEntity<?>updateDonorData(@PathVariable long id, @RequestBody DonorUpdateRequest donor){
         Donor updatedDonor = donorService.updateDonor(id, donor);
         return ResponseEntity.status(200).body(updatedDonor);
     }

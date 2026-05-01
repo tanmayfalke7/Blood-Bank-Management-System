@@ -26,6 +26,14 @@ public class BloodRequest {
 
     private String bloodGroup;
     private int unitsRequested;
+    private String componentType;
+    private String urgency;
+
+    @Column(length = 1000)
+    private String notes;
+
+    @Column(length = 500)
+    private String rejectionReason;
 
     private String status;
     // PENDING, APPROVED, REJECTED, COMPLETED

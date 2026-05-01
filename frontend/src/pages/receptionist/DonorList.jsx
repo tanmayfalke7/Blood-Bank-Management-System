@@ -24,8 +24,8 @@ export default function DonorList() {
   if (eligFilter === 'ELIGIBLE') filtered = filtered.filter(d => d.eligible !== false);
   if (eligFilter === 'INELIGIBLE') filtered = filtered.filter(d => d.eligible === false);
   if (search) filtered = filtered.filter(d =>
-    d.name?.toLowerCase().includes(search.toLowerCase()) ||
-    d.email?.toLowerCase().includes(search.toLowerCase())
+    (d.name || d.user?.username || '').toLowerCase().includes(search.toLowerCase()) ||
+    (d.user?.email || '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -35,7 +35,6 @@ export default function DonorList() {
         <p className="text-sm text-gray-500 mt-1">All registered donors and eligibility status</p>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -86,21 +85,21 @@ export default function DonorList() {
                   <tr><td colSpan={5} className="text-center text-gray-400 py-10">No donors found</td></tr>
                 )}
                 {filtered.map((donor, idx) => (
-                  <tr key={donor.id ?? idx} className="hover:bg-gray-50 transition-colors">
+                  <tr key={donor.donorId ?? idx} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shrink-0">
-                          {donor.name ? donor.name[0].toUpperCase() : '?'}
+                          {(donor.name || donor.user?.username || '?')[0].toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-semibold text-gray-800">{donor.name || '—'}</p>
-                          <p className="text-xs text-gray-400">{donor.email || '—'}</p>
+                          <p className="font-semibold text-gray-800">{donor.name || donor.user?.username || '-'}</p>
+                          <p className="text-xs text-gray-400">{donor.user?.email || '-'}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-4">
                       <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                        <span className="text-xs font-bold text-white">{donor.bloodGroup}</span>
+                        <span className="text-xs font-bold text-white">{donor.bloodGroup || '-'}</span>
                       </div>
                     </td>
                     <td className="px-5 py-4">
@@ -112,8 +111,8 @@ export default function DonorList() {
                         {donor.eligible !== false ? 'Eligible' : 'Ineligible'}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-gray-600">{donor.user?.phone || '—'}</td>
-                    <td className="px-5 py-4 text-gray-500 text-xs">{donor.lastDonationDate || '—'}</td>
+                    <td className="px-5 py-4 text-gray-600">{donor.user?.phone || '-'}</td>
+                    <td className="px-5 py-4 text-gray-500 text-xs">{donor.lastDonationDate || '-'}</td>
                   </tr>
                 ))}
               </tbody>

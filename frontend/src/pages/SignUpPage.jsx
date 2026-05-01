@@ -47,6 +47,7 @@ const SignUpPage = () => {
     try {
       // Map form data to backend User entity
       const payload = {
+        fullName: formData.fullName,
         username: formData.email.split('@')[0], // Generate username from email
         email: formData.email,
         phone: formData.phone,
@@ -144,7 +145,6 @@ const SignUpPage = () => {
                     <option value="Donor">Donor</option>
                     <option value="Receptionist">Receptionist</option>
                     <option value="Hospital Staff">Hospital Staff</option>
-                    <option value="Admin">Admin</option>
                   </select>
                 </div>
               </div>
