@@ -89,6 +89,7 @@ public class BloodUnitService {
 
         // Update donor's last donation date
         donor.setLastDonationDate(dto.getCollectionDate());
+        donor.setEligible(false);
         donorRepository.save(donor);
 
         log.info("Blood unit registered successfully with ID: {}", savedUnit.getBloodUnitId());
@@ -232,6 +233,15 @@ public class BloodUnitService {
         }
 
         BloodUnit updatedUnit = bloodUnitRepository.save(bloodUnit);
+
+        if (newStatus == BloodUnit.BloodUnitStatus.TESTED_NEGATIVE) {
+            bloodUnit.getDonor().setEligible(true);
+            donorRepository.save(bloodUnit.getDonor());
+        } else if (newStatus == BloodUnit.BloodUnitStatus.TESTED_POSITIVE ||
+                newStatus == BloodUnit.BloodUnitStatus.DISCARDED) {
+            bloodUnit.getDonor().setEligible(false);
+            donorRepository.save(bloodUnit.getDonor());
+        }
 
         // Create history entry
         createHistoryEntry(updatedUnit, oldStatus, newStatus, currentUser, dto.getNotes());

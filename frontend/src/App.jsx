@@ -95,6 +95,10 @@ function App() {
             element={<AdminRoute><InventoryManagement /></AdminRoute>}
           />
           <Route
+            path="admin/storage"
+            element={<AdminRoute><StorageLocations /></AdminRoute>}
+          />
+          <Route
             path="admin/reports"
             element={<ProtectedRoute allowedRoles={['ADMIN', 'BLOOD_BANK']}><Reports /></ProtectedRoute>}
           />

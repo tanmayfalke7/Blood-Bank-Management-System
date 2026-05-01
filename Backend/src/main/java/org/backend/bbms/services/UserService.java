@@ -70,7 +70,7 @@ public class UserService {
             Donor donor = Donor.builder()
                     .user(savedUser)
                     .name(firstNonBlank(request.getFullName(), savedUser.getUsername()))
-                    .eligible(true)
+                    .eligible(false)
                     .createdAt(LocalDate.now())
                     .age(0)
                     .build();

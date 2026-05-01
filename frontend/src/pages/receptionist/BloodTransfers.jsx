@@ -66,7 +66,7 @@ export default function BloodTransfers() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [receiveModal, setReceiveModal] = useState(null); // { transfer }
-  const [receiveForm, setReceiveForm] = useState({ receivedDate: '', itemConditions: '', notes: '' });
+  const [receiveForm, setReceiveForm] = useState({ receivedDate: '', conditionOnReceipt: '', notes: '' });
 
   const fetchAll = useCallback(() => {
     setLoading(true);
@@ -115,6 +115,10 @@ export default function BloodTransfers() {
     }
     const items = form.transferItems.filter(it => (it.bloodUnitId || it.componentId) && it.quantity);
     if (items.length === 0) { toast.error('Add at least one unit or component.'); return; }
+    if (items.some(it => it.bloodUnitId && it.componentId)) {
+      toast.error('Each transfer item can reference either a blood unit or a component, not both.');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -148,14 +152,23 @@ export default function BloodTransfers() {
   };
 
   const openReceive = (t) => {
-    setReceiveForm({ receivedDate: new Date().toISOString().slice(0, 10), itemConditions: '', notes: '' });
+    setReceiveForm({ receivedDate: new Date().toISOString().slice(0, 10), conditionOnReceipt: '', notes: '' });
     setReceiveModal({ transfer: t });
   };
 
   const handleReceive = async (e) => {
     e.preventDefault();
     try {
-      await apiClient.post(`/api/bloodbank/transfers/${receiveModal.transfer.transferId}/receive`, receiveForm);
+      const itemConditions = (receiveModal.transfer.transferItems || []).map(item => ({
+        transferItemId: item.transferItemId,
+        conditionOnReceipt: receiveForm.conditionOnReceipt || 'Received in acceptable condition',
+        notes: receiveForm.notes || null,
+      }));
+      await apiClient.post(`/api/bloodbank/transfers/${receiveModal.transfer.transferId}/receive`, {
+        receivedDate: receiveForm.receivedDate,
+        itemConditions,
+        notes: receiveForm.notes || null,
+      });
       toast.success('Transfer received.');
       setReceiveModal(null);
       fetchAll();
@@ -389,7 +402,7 @@ export default function BloodTransfers() {
             </div>
             <form onSubmit={handleReceive} className="p-6 space-y-4">
               <Input label="Received Date" type="date" value={receiveForm.receivedDate} onChange={e => setReceiveForm(f => ({ ...f, receivedDate: e.target.value }))} required />
-              <Input label="Item Conditions" value={receiveForm.itemConditions} onChange={e => setReceiveForm(f => ({ ...f, itemConditions: e.target.value }))} placeholder="e.g. Seal intact, temperature normal" />
+              <Input label="Item Conditions" value={receiveForm.conditionOnReceipt} onChange={e => setReceiveForm(f => ({ ...f, conditionOnReceipt: e.target.value }))} placeholder="e.g. Seal intact, temperature normal" />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
                 <textarea rows={2} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white" value={receiveForm.notes} onChange={e => setReceiveForm(f => ({ ...f, notes: e.target.value }))} />

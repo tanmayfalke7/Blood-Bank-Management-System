@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { CheckCircle2, Search, XCircle } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
 
@@ -11,6 +11,7 @@ export default function DonorList() {
   const [bgFilter, setBgFilter] = useState('ALL');
   const [eligFilter, setEligFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
     apiClient.get('/api/donors/getAllDonors')
@@ -27,6 +28,19 @@ export default function DonorList() {
     (d.name || d.user?.username || '').toLowerCase().includes(search.toLowerCase()) ||
     (d.user?.email || '').toLowerCase().includes(search.toLowerCase())
   );
+
+  const updateEligibility = async (donor, eligible) => {
+    setUpdatingId(donor.donorId);
+    try {
+      const res = await apiClient.put(`/api/donors/updateDonor/${donor.donorId}`, { eligible });
+      const updated = res.data?.data ?? res.data;
+      setDonors(prev => prev.map(item => item.donorId === donor.donorId ? updated : item));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -78,11 +92,12 @@ export default function DonorList() {
                   <th className="px-5 py-3 text-left">Eligibility</th>
                   <th className="px-5 py-3 text-left">Contact</th>
                   <th className="px-5 py-3 text-left">Last Donation</th>
+                  <th className="px-5 py-3 text-left">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {filtered.length === 0 && (
-                  <tr><td colSpan={5} className="text-center text-gray-400 py-10">No donors found</td></tr>
+                  <tr><td colSpan={6} className="text-center text-gray-400 py-10">No donors found</td></tr>
                 )}
                 {filtered.map((donor, idx) => (
                   <tr key={donor.donorId ?? idx} className="hover:bg-gray-50 transition-colors">
@@ -113,6 +128,24 @@ export default function DonorList() {
                     </td>
                     <td className="px-5 py-4 text-gray-600">{donor.user?.phone || '-'}</td>
                     <td className="px-5 py-4 text-gray-500 text-xs">{donor.lastDonationDate || '-'}</td>
+                    <td className="px-5 py-4">
+                      <button
+                        type="button"
+                        disabled={updatingId === donor.donorId}
+                        onClick={() => updateEligibility(donor, donor.eligible === false)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                          donor.eligible !== false
+                            ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        } disabled:opacity-60`}
+                      >
+                        {donor.eligible !== false ? (
+                          <><XCircle className="w-3.5 h-3.5" /> Mark Ineligible</>
+                        ) : (
+                          <><CheckCircle2 className="w-3.5 h-3.5" /> Mark Eligible</>
+                        )}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

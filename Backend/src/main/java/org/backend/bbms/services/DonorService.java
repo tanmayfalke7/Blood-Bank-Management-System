@@ -41,6 +41,7 @@ public class DonorService {
         if (updatedDonor.getAddress() != null) donor.setAddress(updatedDonor.getAddress());
         if (updatedDonor.getLastDonationDate() != null) donor.setLastDonationDate(updatedDonor.getLastDonationDate());
         if (updatedDonor.getDateOfBirth() != null) donor.setDateOfBirth(updatedDonor.getDateOfBirth());
+        if (updatedDonor.getEligible() != null) donor.setEligible(updatedDonor.getEligible());
         if (updatedDonor.getPhone() != null && donor.getUser() != null) {
             donor.getUser().setPhone(updatedDonor.getPhone().trim());
             userRepository.save(donor.getUser());

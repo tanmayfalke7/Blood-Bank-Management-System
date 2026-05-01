@@ -6,12 +6,22 @@ import Input from '../../components/ui/Input';
 import apiClient from '../../utils/apiClient';
 import { useToast } from '../../components/ui/ToastProvider';
 
-const COMPONENT_PRESETS = [
-  { typeId: 1, code: 'RBC',       label: 'Packed Red Cells', defaultMl: 250 },
-  { typeId: 2, code: 'FFP',       label: 'Fresh Frozen Plasma', defaultMl: 200 },
-  { typeId: 3, code: 'PLATELETS', label: 'Platelet Concentrate', defaultMl: 50 },
-  { typeId: 4, code: 'CRYO',      label: 'Cryoprecipitate', defaultMl: 15 },
-];
+const componentDefaults = (type) => {
+  const name = String(type.name || '').toUpperCase();
+  if (name.includes('RED') || name.includes('PRBC') || name.includes('RBC')) {
+    return { code: 'RBC', label: type.name || 'Packed Red Cells', defaultMl: 250 };
+  }
+  if (name.includes('PLASMA') || name.includes('FFP')) {
+    return { code: 'FFP', label: type.name || 'Fresh Frozen Plasma', defaultMl: 200 };
+  }
+  if (name.includes('PLATELET') || name.includes('PLT')) {
+    return { code: 'PLATELETS', label: type.name || 'Platelet Concentrate', defaultMl: 50 };
+  }
+  if (name.includes('CRYO')) {
+    return { code: 'CRYO', label: type.name || 'Cryoprecipitate', defaultMl: 15 };
+  }
+  return { code: 'COMP', label: type.name || 'Component', defaultMl: 100 };
+};
 
 const STATUS_TONE = {
   AVAILABLE: 'bg-emerald-100 text-emerald-700 border-emerald-200',
@@ -31,6 +41,7 @@ export default function BloodComponents() {
   const toast = useToast();
   const [components, setComponents] = useState([]);
   const [inventory, setInventory] = useState([]);
+  const [componentTypes, setComponentTypes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showSeparate, setShowSeparate] = useState(false);
   const [wholeUnits, setWholeUnits] = useState([]);
@@ -39,17 +50,26 @@ export default function BloodComponents() {
     bloodUnitId: '',
     separationDate: new Date().toISOString().slice(0, 10),
     separationTime: new Date().toTimeString().slice(0, 5),
-    selected: { 1: true, 2: true, 3: false, 4: false },
-    volumes: Object.fromEntries(COMPONENT_PRESETS.map(p => [p.typeId, p.defaultMl])),
-    codes: Object.fromEntries(COMPONENT_PRESETS.map(p => [p.typeId, ''])),
+    selected: {},
+    volumes: {},
+    codes: {},
   });
+
+  const componentPresets = useMemo(
+    () => componentTypes.map(type => ({
+      typeId: type.componentTypeId,
+      ...componentDefaults(type),
+    })),
+    [componentTypes]
+  );
 
   const fetchAll = useCallback(() => {
     setLoading(true);
     Promise.allSettled([
       apiClient.get('/api/bloodbank/components?page=0&size=30&sortBy=componentId&sortDir=DESC'),
       apiClient.get('/api/bloodbank/components/inventory'),
-    ]).then(([listRes, invRes]) => {
+      apiClient.get('/api/bloodbank/component-types/active'),
+    ]).then(([listRes, invRes, typeRes]) => {
       if (listRes.status === 'fulfilled') {
         const payload = listRes.value.data?.data ?? listRes.value.data;
         setComponents(payload?.content || (Array.isArray(payload) ? payload : []));
@@ -58,25 +78,53 @@ export default function BloodComponents() {
         const payload = invRes.value.data?.data ?? invRes.value.data;
         setInventory(Array.isArray(payload) ? payload : []);
       }
+      if (typeRes.status === 'fulfilled') {
+        const payload = typeRes.value.data?.data ?? typeRes.value.data;
+        setComponentTypes(Array.isArray(payload) ? payload : []);
+      }
     }).finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (componentPresets.length === 0) return;
+    setForm(f => {
+      const selected = { ...f.selected };
+      const volumes = { ...f.volumes };
+      const codes = { ...f.codes };
+      componentPresets.forEach((preset, index) => {
+        if (selected[preset.typeId] == null) selected[preset.typeId] = index < 2;
+        if (volumes[preset.typeId] == null) volumes[preset.typeId] = preset.defaultMl;
+        if (codes[preset.typeId] == null) codes[preset.typeId] = '';
+      });
+      return { ...f, selected, volumes, codes };
+    });
+  }, [componentPresets]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const openSeparate = () => {
     setShowSeparate(true);
-    apiClient.get('/api/bloodbank/units/status/AVAILABLE')
-      .then(res => {
-        const payload = res.data?.data ?? res.data;
-        setWholeUnits((Array.isArray(payload) ? payload : []).filter(u => u.isWholeBlood !== false));
-      })
-      .catch(() => setWholeUnits([]));
+    Promise.allSettled([
+      apiClient.get('/api/bloodbank/units/status/AVAILABLE'),
+      apiClient.get('/api/bloodbank/units/status/TESTED_NEGATIVE'),
+    ]).then((results) => {
+      const units = results.flatMap(result => {
+        if (result.status !== 'fulfilled') return [];
+        const payload = result.value.data?.data ?? result.value.data;
+        return Array.isArray(payload) ? payload : [];
+      });
+      const unique = new Map();
+      units
+        .filter(u => u.isWholeBlood !== false)
+        .forEach(u => unique.set(u.bloodUnitId, u));
+      setWholeUnits(Array.from(unique.values()));
+    }).catch(() => setWholeUnits([]));
   };
 
   const handleSeparate = async (e) => {
     e.preventDefault();
     if (!form.bloodUnitId) { toast.error('Select a whole-blood unit.'); return; }
-    const componentsToCreate = COMPONENT_PRESETS
+    const componentsToCreate = componentPresets
       .filter(p => form.selected[p.typeId])
       .map(p => ({
         componentTypeId: p.typeId,
@@ -215,7 +263,7 @@ export default function BloodComponents() {
                 </select>
                 {wholeUnits.length === 0 && (
                   <p className="mt-1 text-xs text-amber-600">
-                    No AVAILABLE whole-blood units found. Register and test a unit first.
+                    No AVAILABLE or TESTED NEGATIVE whole-blood units found. Register and test a unit first.
                   </p>
                 )}
               </div>
@@ -228,7 +276,12 @@ export default function BloodComponents() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Components to Create</label>
                 <div className="space-y-2">
-                  {COMPONENT_PRESETS.map(p => {
+                  {componentPresets.length === 0 && (
+                    <p className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+                      No active component types are configured.
+                    </p>
+                  )}
+                  {componentPresets.map(p => {
                     const on = !!form.selected[p.typeId];
                     return (
                       <div key={p.typeId} className={`border rounded-lg p-3 transition-colors ${on ? 'border-primary bg-highlight/30' : 'border-gray-200'}`}>

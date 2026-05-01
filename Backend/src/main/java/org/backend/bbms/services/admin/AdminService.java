@@ -80,11 +80,7 @@ public class AdminService {
 
     @Transactional
     public void updateUserRole(Long userId, User.Roles role) {
-        log.info("Updating role for user id: {} to {}", userId, role);
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-        user.setRoles(role);
-        userRepository.save(user);
+        throw new BadRequestException("User roles cannot be changed after registration");
     }
 
     // --- BLOOD REQUESTS ---

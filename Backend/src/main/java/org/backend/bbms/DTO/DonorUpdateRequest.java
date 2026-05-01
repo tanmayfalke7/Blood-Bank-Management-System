@@ -20,4 +20,5 @@ public class DonorUpdateRequest {
     private String address;
     private LocalDate lastDonationDate;
     private LocalDate dateOfBirth;
+    private Boolean eligible;
 }

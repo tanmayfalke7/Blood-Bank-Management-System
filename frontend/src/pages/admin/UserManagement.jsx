@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, UserCheck, UserX, ShieldCheck, Loader2 } from 'lucide-react';
+import { Search, UserCheck, UserX, Loader2 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import apiClient from '../../utils/apiClient';
 
@@ -50,17 +50,6 @@ export default function UserManagement() {
     finally { setActionLoading(null); }
   };
 
-  const changeRole = async (id, newRole) => {
-    setActionLoading(id + '_role');
-    try {
-      await apiClient.put(`/api/admin/users/${id}/role`,
-        { role: newRole }
-      );
-      setUsers(prev => prev.map(u => u.userId === id ? { ...u, roles: newRole } : u));
-    } catch (e) { console.error(e); }
-    finally { setActionLoading(null); }
-  };
-
   return (
     <div className="space-y-6">
       <div>
@@ -102,13 +91,12 @@ export default function UserManagement() {
                   <th className="px-5 py-3 text-left">User</th>
                   <th className="px-5 py-3 text-left">Role</th>
                   <th className="px-5 py-3 text-left">Status</th>
-                  <th className="px-5 py-3 text-left">Change Role</th>
                   <th className="px-5 py-3 text-left">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {filtered.length === 0 && (
-                  <tr><td colSpan={5} className="text-center text-gray-400 py-10">No users found</td></tr>
+                  <tr><td colSpan={4} className="text-center text-gray-400 py-10">No users found</td></tr>
                 )}
                 {filtered.map(user => (
                   <tr key={user.userId} className="hover:bg-gray-50 transition-colors">
@@ -132,16 +120,6 @@ export default function UserManagement() {
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${user.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>
                         {user.active ? 'Active' : 'Inactive'}
                       </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <select
-                        value={user.roles || 'DONOR'}
-                        onChange={e => changeRole(user.userId, e.target.value)}
-                        disabled={actionLoading === `${user.userId}_role`}
-                        className="text-xs border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
-                      >
-                        {ROLES.map(r => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}
-                      </select>
                     </td>
                     <td className="px-5 py-4">
                       <button
