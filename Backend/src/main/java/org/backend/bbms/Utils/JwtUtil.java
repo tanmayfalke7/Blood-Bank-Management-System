@@ -20,7 +20,7 @@ public class JwtUtil {
     private long expiration;
 
     // Password reset token expiry (5 minutes)
-    private static final long RESET_TOKEN_EXPIRATION = 5 * 60 * 1000;
+    private static final long RESET_TOKEN_EXPIRATION = 30 * 60 * 1000;
 
     private Key getKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
